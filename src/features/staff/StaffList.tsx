@@ -189,13 +189,13 @@ export function StaffList() {
             <Link className="th" href={`${root}/edit/${p.slug}`} tabIndex={-1} aria-hidden="true"><Photo id={p.photos[0] || 'up-ph'} /></Link>
             <div className="tx">
               <Link className="nm" href={`${root}/edit/${p.slug}`}>{p.name}</Link>
-              <small>{p.ref} · {sectorText(p)}{p.private_name ? ` · ${p.private_name}` : ''}<span className="loc-s"> · {p.city}</span></small>
+              <small>{p.ref} · {sectorText(p)}{p.private_name ? ` · ${p.private_name}` : ''}<span className="loc-s"><i aria-hidden="true"> · </i>{p.city}</span></small>
             </div>
           </div>
         </td>
         <td className="c-loc"><b>{p.city}</b><small>{p.country}</small></td>
-        <td className="c-num"><b>{priceText(p)}</b></td>
-        <td className="c-y">
+        <td className="c-num" data-l="Asking price"><b>{priceText(p)}</b></td>
+        <td className="c-y" data-l="Yield">
           <b>{p.yield_pct != null ? p.yield_pct.toFixed(1) + '%' : 'No yield'}</b>
           {p.yield_pct != null && <span className="yb" aria-hidden="true"><i style={{ width: `${Math.round(Math.max(6, Math.min(100, ((p.yield_pct - 3) / 8) * 100)))}%` }} /></span>}
         </td>

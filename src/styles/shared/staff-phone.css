@@ -1,0 +1,64 @@
+/* Staff desk on a phone: each investment is one clear record, in the table view and in the cards view. Loads after staff.css and mobile.css. */
+@media (max-width: 40rem) {
+  /* ---- table view: one record per investment, with its figures labelled ---- */
+  .adm .admtable { margin-top: 1rem; background: none; border: 0; box-shadow: none; overflow: visible; }
+  .adm .admtable tbody { gap: 1rem; }
+  .adm .admtable tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 0; padding: 0; overflow: hidden; background: var(--white); border: 1px solid var(--line-dark); box-shadow: 0 1px 0 rgb(32 35 32 / .04); }
+  .adm .admtable tbody tr td, .adm .admtable tbody tr:hover td, .adm .admtable tbody tr td:first-child, .adm .admtable tbody tr:hover td:first-child { padding: 0; background: none; border: 0; box-shadow: none; }
+
+  .adm .admtable tbody tr td.c-op { grid-column: 1 / -1; padding: 1rem; min-width: 0; }
+  .adm .admtable .opc { align-items: center; gap: 1rem; }
+  .adm .admtable .opc .th img { width: 5.75rem; height: 4.25rem; }
+  .adm .admtable .nm { font-size: 1.25rem; line-height: 1.2; }
+  .adm .admtable .c-op .tx { gap: .3rem; min-width: 0; }
+  .adm .admtable .c-op small { margin: 0; font-size: var(--t-14); line-height: 1.35; }
+  .adm .admtable .loc-s { display: block; }
+  .adm .admtable .loc-s i { display: none; }
+
+  .adm .admtable tbody tr td.c-num, .adm .admtable tbody tr td.c-y { display: block; grid-row: 2; padding: .85rem 1rem 1rem; border-top: 1px solid var(--line); }
+  .adm .admtable tbody tr td.c-num { grid-column: 1; }
+  .adm .admtable tbody tr td.c-y { grid-column: 2; min-width: 0; box-shadow: inset 1px 0 var(--line); }
+  .adm .admtable td.c-num::before, .adm .admtable td.c-y::before { content: attr(data-l); display: block; margin-bottom: .3rem; font-size: var(--t-12); font-weight: 600; color: var(--grey); }
+  .adm .admtable td.c-num b, .adm .admtable td.c-y b { display: block; font-size: 1.5rem; line-height: 1.1; white-space: normal; }
+  .adm .admtable td.c-y .yb { width: 100%; max-width: 7rem; margin-top: .55rem; }
+
+  .adm .admtable tbody tr td.c-vis, .adm .admtable tbody tr td.c-st { display: flex; align-items: center; grid-row: 3; min-height: 3.25rem; padding: .6rem 1rem; border-top: 1px solid var(--line); }
+  .adm .admtable tbody tr td.c-vis { grid-column: 1; }
+  .adm .admtable tbody tr td.c-st { grid-column: 2; flex-wrap: wrap; gap: .1rem .6rem; box-shadow: inset 1px 0 var(--line); }
+  .adm .admtable td.c-st small { display: inline; margin: 0; }
+
+  .adm .admtable tbody tr td.c-int { display: block; grid-column: 1 / -1; grid-row: 4; background: var(--surface); border-top: 1px solid var(--line); }
+  .adm .admtable td.c-int .ist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .adm .admtable td.c-int .ist > span { justify-content: center; gap: .35rem; padding: .75rem .25rem; font-size: var(--t-14); cursor: default; }
+  .adm .admtable td.c-int .ist > span + span { box-shadow: inset 1px 0 var(--line); }
+  .adm .admtable td.c-int .ist em { display: inline; }
+  .adm .admtable td.c-int b::after, .adm .admtable td.c-int b:nth-of-type(n)::after { content: none; }
+  .adm .admtable td.c-int b { min-width: 0; font-size: var(--t-16); }
+
+  .adm .admtable tbody tr td.c-act { grid-column: 1 / -1; grid-row: 5; padding: .85rem 1rem 1rem; border-top: 1px solid var(--line); text-align: left; }
+  .adm .admtable .c-act .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .adm .admtable .c-act .acts > .edit { grid-column: 1 / -1; }
+  .adm .admtable tbody tr[data-row] .c-act .rb { min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--ink); background: var(--white); color: var(--ink); opacity: 1; }
+  .adm .admtable tbody tr[data-row] .c-act .rb span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; font-size: var(--t-14); font-weight: 600; line-height: 1.15; text-align: left; white-space: normal; }
+  .adm .admtable tbody tr[data-row] .c-act .rb.edit { margin: 0; background: var(--ink); color: var(--white); }
+  .adm .admtable tbody tr[data-row] .c-act .rb.danger { color: var(--red-dark, #a80d2f); border-color: currentColor; }
+  .adm .admtable tbody tr[data-row] .c-act .rb[data-sure] { background: var(--red); color: var(--white); border-color: var(--red); }
+  .adm [data-tip]::before, .adm [data-tip]::after { display: none; }
+
+  .adm .admtable tr.st-archived .nm { color: var(--grey); }
+
+  /* ---- cards view ---- */
+  .admcards { gap: 1.25rem; margin-top: 1.25rem; }
+  .ac-ph { aspect-ratio: 16 / 10; }
+  .ac-hov .rb { width: 2.75rem; min-height: 2.75rem; }
+  .ac-tags .tg { min-height: 2rem; font-size: var(--t-14); }
+  .ac-b { padding: 1.1rem 1.1rem 1.2rem; }
+  .ac h3 { font-size: 1.5rem; }
+  .ac-n { align-items: end; }
+  .ac-n > span::before { content: 'Asking price'; display: block; margin-bottom: .2rem; font: 600 var(--t-12)/1.2 var(--sans); color: var(--grey); }
+  .ac-n small { font-size: var(--t-14); }
+  .ac-i > span { padding: .85rem .25rem; }
+  .ac-add { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; justify-items: start; place-content: center start; gap: .15rem 1rem; min-height: 0; padding: 1.1rem; text-align: left; }
+  .ac-add i { grid-row: 1 / 3; width: 3rem; height: 3rem; }
+  .ac-add span { max-width: none; }
+}

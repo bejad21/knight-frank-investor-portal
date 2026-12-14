@@ -18,7 +18,7 @@ export interface Profile {
 export const PROFILES: Profile[] = [
   {
     id: 'sovereign', org: 'Sample Sovereign Fund', contact: 'Elena Vance', role: 'Director, direct real estate',
-    email: 'investor@example.com', since: 'March 2025', phone: '+44 7700 900321',
+    email: 'investor@sample.kf', since: 'March 2025', phone: '+44 7700 900321',
     mandate: { regions: ['europe', 'uk', 'middle_east'], sectors: ['industrial_logistics_dc', 'offices', 'hotels'], min: 50e6, max: 150e6, cur: 'USD', y: 6, tenure: 'freehold' },
   },
   {
