@@ -1,4 +1,4 @@
-:root { --z-tray: 20; --z-drawer: 30; --z-lightbox: 50; --drawer: 27rem; --ink-95: rgb(32 35 32 / .96); }
+:root { --z-tray: 20; --z-drawer: 38; --z-lightbox: 50; --drawer: 27rem; --ink-95: rgb(32 35 32 / .96); }
 
 .top .askai { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--white); font-weight: 600; font-size: var(--t-14); transition: background var(--fast), color var(--fast); }
 .top .askai:hover, .top .askai[aria-expanded=true] { background: var(--white); color: var(--ink); }
