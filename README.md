@@ -65,7 +65,7 @@ Press **Ask AI** and ask in plain English, for example "compare the three highes
 
 ## On a phone
 
-The same pages reflow for phones and tablets.
+The portal works on phones and tablets as well as on a computer. The same pages reflow to the screen: on a phone the menu sits behind a button, the main links move to a bar along the bottom, and each investment shows its photograph above the figures.
 
 <img src="docs/screenshots/phone-discover.jpg" alt="Discover on a phone" width="200"> <img src="docs/screenshots/phone-investments.jpg" alt="Investments on a phone" width="200">
 

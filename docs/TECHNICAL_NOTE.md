@@ -4,7 +4,7 @@ Written for the Knight Frank team reviewing this prototype. Every property, pric
 
 ## In short
 
-This is a working investor portal with three designs (A, B and C) that share the same pages and data. An investor signs in, searches and filters investments, opens a listing, saves a shortlist, compares options, checks a portfolio and asks an AI assistant questions. Knight Frank staff have their own desk for adding and editing listings. Confidential details are held back by the database, not just hidden on the page.
+This is a working investor portal with three designs (A, B and C) that share the same pages and data. An investor signs in, searches and filters investments, opens a listing, saves a shortlist, compares options, checks a portfolio and asks an AI assistant questions. It is built to be used on a phone or a tablet as well as on a computer: the same pages reflow to the screen. Knight Frank staff have their own desk for adding and editing listings. Confidential details are held back by the database, not just hidden on the page.
 
 ## Time spent
 
