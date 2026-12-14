@@ -189,7 +189,13 @@
 .drawer .eg { margin-top: 0; gap: .3rem .9rem; font-size: var(--t-12); }
 .drawer .note { font-size: var(--t-12); color: var(--grey); }
 body.ai-open { --open: 1; }
-@media (min-width: 75rem) { body.ai-open #app { margin-right: var(--drawer); } body.ai-open .tray { translate: calc(-50% - var(--drawer) / 2) 0; } }
+@media (min-width: 100rem) {
+  body.ai-open #app { margin-right: var(--drawer); }
+  body.ai-open .tray { translate: calc(-50% - var(--drawer) / 2) 0; }
+  body.ai-open .top .wrap { gap: 1rem; }
+  body.ai-open .top nav { gap: 1.25rem; }
+  body.ai-open .top .askai, body.ai-open .top .kf-cmdk kbd { display: none; }
+}
 
 @media (max-width: 75rem) {
   .split { grid-template-columns: 1fr; }
