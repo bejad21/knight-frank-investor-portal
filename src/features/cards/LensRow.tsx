@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { kind, place } from '@/lib/format';
 import { incomeOf, pct, priceOf, sqm } from '@/lib/money';
@@ -12,16 +13,20 @@ import { Kci, Money, PopButton } from './parts';
 const counter = (p: Property) => (at: number) =>
   p.photos.length > 1 ? <span className="ctr kc-ctr" aria-live="polite"><b>{at + 1}</b><i>/</i><span>{p.photos.length}</span></span> : null;
 
+/** On a phone a row goes straight to the investment, as in designs B and C; the panel over the map is for larger screens. */
+const onPhone = () => matchMedia('(max-width: 40rem)').matches;
+
 /** Design A's split-view list row, called "Lens": the whole photograph beside the figures. Choosing it opens the panel over the map. */
 export function LensRow({ p, selected, onOpen }: { p: Property; selected: boolean; onOpen: (slug: string) => void }) {
   const c = useCard(p);
+  const router = useRouter();
   return (
     <article
       className={`card kc kc-row${selected ? ' sel' : ''}`}
       data-card
       data-s={p.slug}
       onClickCapture={(e) => {
-        if (!(e.target as Element).closest('.csl')) return;
+        if (!(e.target as Element).closest('.csl') || onPhone()) return;
         e.preventDefault();
         e.stopPropagation();
         onOpen(p.slug);
@@ -30,7 +35,7 @@ export function LensRow({ p, selected, onOpen }: { p: Property; selected: boolea
       <Carousel p={p} className="kc-ph car" media tail={counter(p)} />
       <div className="kc-bd">
         <div className="kc-top"><CardChips p={p} /></div>
-        <h3><button type="button" className="kc-open" data-lens={p.slug} onClick={() => onOpen(p.slug)}>{p.name}</button></h3>
+        <h3><button type="button" className="kc-open" data-lens={p.slug} onClick={() => (onPhone() ? router.push(c.href) : onOpen(p.slug))}>{p.name}</button></h3>
         <p className="kc-loc"><Kci k="pin" />{kind(p)} in {place(p)}</p>
         <dl className="kc-figs">
           <div><dt>Asking price</dt><dd><Money value={priceOf(p, c.settings)} /></dd></div>
