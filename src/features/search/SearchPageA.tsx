@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -494,10 +494,8 @@ function Tags({ p }: { p: Property }) {
 
 function Rows({ list }: { list: Property[] }) {
   const { design, settings, mandate } = usePortal();
-  const anyMiss = list.some((p) => fit(p, mandate).miss.length);
   return (
     <>
-      {anyMiss && <p className="tkey"><i aria-hidden="true" />Marked cells do not meet all five points of your mandate.</p>}
       <div className="scroll" tabIndex={0} role="region" aria-label="Investments table">
         <table className="tbl">
           <thead>
