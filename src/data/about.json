@@ -1,0 +1,74 @@
+{
+ "Investment summary": [
+  "A short account of the investment: what is for sale, who occupies it, how the income is secured and why Knight Frank thinks it is worth a look.",
+  [
+   "The asset and its location",
+   "Tenancy and income at a glance",
+   "Why now, and the process to bid"
+  ]
+ ],
+ "Photographs and plans": [
+  "Floor plans for each level, the site plan and a set of photographs taken for the sale.",
+  [
+   "Site plan and boundaries",
+   "Floor plans, one sheet per level",
+   "Exterior and interior photographs"
+  ]
+ ],
+ "Title summary": [
+  "A lawyer's summary of who owns the property and what rights and charges affect it.",
+  [
+   "Registered owner and tenure",
+   "Charges, easements and covenants",
+   "Anything that must be cleared before completion"
+  ]
+ ],
+ "Draft sale contract": [
+  "The contract Knight Frank proposes. Bidders mark up the draft and return it with their offer.",
+  [
+   "Price, deposit and completion",
+   "Warranties and limits on them",
+   "Conditions the buyer must meet"
+  ]
+ ],
+ "Lease summaries": [
+  "One page for every lease: rent, term, breaks, reviews and who pays for repairs.",
+  [
+   "Rent and review dates",
+   "Break options and expiry",
+   "Repairing and insurance obligations"
+  ]
+ ],
+ "Building survey": [
+  "An independent surveyor's view of the condition of the building and what it will need to spend over ten years.",
+  [
+   "Structure, services and finishes",
+   "Defects and recommended work",
+   "Ten-year capital plan"
+  ]
+ ],
+ "Energy certificate": [
+  "The energy rating of the building, with the work that would improve it.",
+  [
+   "Current rating and score",
+   "Recommended improvements",
+   "Expected effect on running costs"
+  ]
+ ],
+ "Investment memorandum": [
+  "The full case for investing: market, asset, income, risks and the financial model behind the asking price.",
+  [
+   "Market and location",
+   "Income, costs and the five-year view",
+   "Risks and how they are managed"
+  ]
+ ],
+ "Cash-flow summary": [
+  "Year-by-year income and costs, shown as a table.",
+  [
+   "Rent received and costs paid",
+   "Capital spending",
+   "Net income each year"
+  ]
+ ]
+}

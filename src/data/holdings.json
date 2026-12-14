@@ -1,0 +1,98 @@
+[
+ {
+  "id": "h1",
+  "name": "Sample Wharf Offices",
+  "region": "uk",
+  "asset_class": "offices",
+  "country": "United Kingdom",
+  "acquired_on": "2019-03-14",
+  "acquisition_price_usd": 182000000,
+  "valuation_usd": 205000000,
+  "net_income_usd": 11900000,
+  "lease_expiry": "2033-06-30"
+ },
+ {
+  "id": "h2",
+  "name": "Sample Dockside Logistics",
+  "region": "europe",
+  "asset_class": "industrial_logistics_dc",
+  "country": "Netherlands",
+  "acquired_on": "2020-09-01",
+  "acquisition_price_usd": 96000000,
+  "valuation_usd": 118000000,
+  "net_income_usd": 6800000,
+  "lease_expiry": "2031-09-30"
+ },
+ {
+  "id": "h3",
+  "name": "Sample Plaza Retail Centre",
+  "region": "europe",
+  "asset_class": "retail",
+  "country": "Spain",
+  "acquired_on": "2017-11-20",
+  "acquisition_price_usd": 140000000,
+  "valuation_usd": 128000000,
+  "net_income_usd": 9100000,
+  "lease_expiry": "2028-03-31"
+ },
+ {
+  "id": "h4",
+  "name": "Sample Harbour Hotel",
+  "region": "uk",
+  "asset_class": "hotels",
+  "country": "United Kingdom",
+  "acquired_on": "2018-06-05",
+  "acquisition_price_usd": 88000000,
+  "valuation_usd": 95000000,
+  "net_income_usd": 5900000,
+  "lease_expiry": "2040-12-31"
+ },
+ {
+  "id": "h5",
+  "name": "Sample Midtown Offices",
+  "region": "usa",
+  "asset_class": "offices",
+  "country": "United States",
+  "acquired_on": "2021-05-10",
+  "acquisition_price_usd": 210000000,
+  "valuation_usd": 189000000,
+  "net_income_usd": 12600000,
+  "lease_expiry": "2030-04-30"
+ },
+ {
+  "id": "h6",
+  "name": "Sample Distribution Park",
+  "region": "usa",
+  "asset_class": "industrial_logistics_dc",
+  "country": "United States",
+  "acquired_on": "2022-02-02",
+  "acquisition_price_usd": 150000000,
+  "valuation_usd": 171000000,
+  "net_income_usd": 8900000,
+  "lease_expiry": "2034-02-28"
+ },
+ {
+  "id": "h7",
+  "name": "Sample Marina Mixed Use",
+  "region": "asia",
+  "asset_class": "mixed_use",
+  "country": "Singapore",
+  "acquired_on": "2019-08-15",
+  "acquisition_price_usd": 120000000,
+  "valuation_usd": 132000000,
+  "net_income_usd": 7200000,
+  "lease_expiry": "2032-08-31"
+ },
+ {
+  "id": "h8",
+  "name": "Sample Gulf Offices",
+  "region": "middle_east",
+  "asset_class": "offices",
+  "country": "United Arab Emirates",
+  "acquired_on": "2023-01-18",
+  "acquisition_price_usd": 85000000,
+  "valuation_usd": 96000000,
+  "net_income_usd": 6400000,
+  "lease_expiry": "2029-01-31"
+ }
+]
