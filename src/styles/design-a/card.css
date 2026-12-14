@@ -95,7 +95,9 @@
 
 /* Lens: the split view's list. Each row is the whole photograph beside the figures. Choosing a row opens it over the map. */
 @media (min-width: 75.01rem) { .split:has(.kc-row) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; } }
-.split .cards:has(> .kc-row) { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.split .cards:has(> .kc-row), .mandate .cards:has(> .kc-row), .slp .cards:has(> .kc-row) { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+div.cards.crows:has(> .kc-row) { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+@media (min-width: 90rem) { div.cards.crows:has(> .kc-row), .mandate .cards:has(> .kc-row), .slp .cards:has(> .kc-row) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; } }
 .card.kc.kc-row { container-type: inline-size; position: relative; grid-template-columns: minmax(12rem, min(44%, 24rem)) minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: 1.25rem 1rem; border-bottom: 1px solid var(--line); background: #fff; transition: background-color .25s, box-shadow .25s; }
 .card.kc.kc-row:hover { background: var(--surface); }
 .card.kc.kc-row.on { outline: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }

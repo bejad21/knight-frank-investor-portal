@@ -70,7 +70,7 @@ test('the pager moves to the next page and the first card changes', async ({ pag
 
 test('the yield basis switch changes the figures and is remembered', async ({ page }) => {
   await page.goto(URL);
-  const y = page.locator('.cards .card .kc-big .y dd').first();
+  const y = page.locator('.cards .card .kc-figs .key dd').first();
   const before = await y.innerText();
   await page.locator('.sum .opt').getByRole('button', { name: 'After buying costs' }).click();
   await expect(y).not.toHaveText(before);

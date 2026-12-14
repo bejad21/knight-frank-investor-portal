@@ -36,7 +36,7 @@ export function HomeA() {
 
   const best = ALL.filter((p) => p.status === 'available')
     .sort((a, b) => fit(b, mandate).met - fit(a, mandate).met || (b.yield_pct ?? 0) - (a.yield_pct ?? 0))
-    .slice(0, design.key === 'b' ? 5 : 4);
+    .slice(0, design.key === 'c' ? 4 : 5);
   const [lead, ...rest] = best;
 
   return (
@@ -98,7 +98,7 @@ export function HomeA() {
               <div className="icons wide"><SaveButton p={lead} text /><CompareButton p={lead} text /></div>
             </div>
           </div>
-          <div className="cards">{rest.map((p) => <ListingCard key={p.slug} p={p} />)}</div>
+          <div className="cards">{rest.map((p) => <ListingCard key={p.slug} p={p} row />)}</div>
           <p className="more">
             <Link className="btn more-btn" href={`${root}/search${filtersToQuery({ view: 'cards', sort: 'fit' })}`}>
               View more recommendations

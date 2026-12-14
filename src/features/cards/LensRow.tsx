@@ -17,9 +17,10 @@ const counter = (p: Property) => (at: number) =>
 const onPhone = () => matchMedia('(max-width: 40rem)').matches;
 
 /** Design A's split-view list row, called "Lens": the whole photograph beside the figures. Choosing it opens the panel over the map. */
-export function LensRow({ p, selected, onOpen }: { p: Property; selected: boolean; onOpen: (slug: string) => void }) {
+export function LensRow({ p, selected = false, onOpen: open }: { p: Property; selected?: boolean; onOpen?: (slug: string) => void }) {
   const c = useCard(p);
   const router = useRouter();
+  const onOpen = open ?? (() => router.push(c.href));
   return (
     <article
       className={`card kc kc-row${selected ? ' sel' : ''}`}

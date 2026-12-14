@@ -117,11 +117,11 @@ export function ShortlistPage({ initialTab }: { initialTab?: Tab }) {
       <div className="slp" role="tabpanel" id="pp-saved" aria-labelledby="pt-saved" hidden={on !== 'saved'}>
         <section className="saved" aria-labelledby="sh">
           <h2 id="sh">Your shortlist</h2>
-          {mine.length ? <div className="cards">{mine.map((p) => <ListingCard key={p.slug} p={p} />)}</div> : (
+          {mine.length ? <div className="cards">{mine.map((p) => <ListingCard key={p.slug} p={p} row />)}</div> : (
             <div className="empty"><h2>Your shortlist is empty</h2><p>Use the bookmark on any investment to keep it here.</p><p><Link className="btn" href={`${root}/search`}>Browse investments</Link></p></div>
           )}
         </section>
-        <section className="recs" aria-labelledby="rh"><h2 id="rh">Recommended for your mandate</h2><div className="cards">{recs.map((p) => <ListingCard key={p.slug} p={p} />)}</div></section>
+        <section className="recs" aria-labelledby="rh"><h2 id="rh">Recommended for your mandate</h2><div className="cards">{recs.map((p) => <ListingCard key={p.slug} p={p} row />)}</div></section>
       </div>
       <div className="slp" role="tabpanel" id="pp-compare" aria-labelledby="pt-compare" hidden={on !== 'compare'}>
         <Compare ids={idsParam ? idsParam.split(',').filter(Boolean) : []} onUrl={urlIds} onPdf={(list, lead) => { toast('Preparing your PDF'); comparePdf(list, lead, { s: settings, m: mandate, who: `${profile.contact}, ${profile.org}` }).then(() => { logAct(`Downloaded a comparison of ${list.length}`); toast('Downloaded. Check your downloads folder'); }); }} />

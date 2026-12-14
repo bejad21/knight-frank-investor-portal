@@ -287,7 +287,7 @@ function Field({ icon, label, children }: { icon: string; label: string; childre
 function Results({ f, view, hits, shown, root, onCount }: { f: Filters; view: View; hits: Property[]; shown: Property[]; root: string; onCount: (t: string | null) => void }) {
   if (!hits.length) return <Empty f={f} />;
   if (view === 'table') return <Rows list={hits} />;
-  if (view === 'cards') return <div className="cards">{shown.map((p) => <ListingCard key={p.slug} p={p} />)}</div>;
+  if (view === 'cards') return <div className="cards crows">{shown.map((p) => <ListingCard key={p.slug} p={p} row />)}</div>;
   if (view === 'map') {
     return (
       <div className="mapcol" style={{ position: 'relative', height: '70vh' }}>
