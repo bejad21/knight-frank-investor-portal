@@ -143,7 +143,7 @@ export function DataRoom({ p }: { p: Property }) {
       </ol>
       <p className="wm">Every file is stamped with your name, company and the date. Knight Frank sees who opened what.</p>
       <ul className="log">
-        {(log[p.slug] || []).map((l) => <li key={l}>{l}</li>)}
+        {(log[p.slug] || []).map((l, i) => <li key={`${i}-${l}`}>{l}</li>)}
         {signedIt && nd && <li>{nd.at}: you signed the NDA</li>}
       </ul>
     </section>
