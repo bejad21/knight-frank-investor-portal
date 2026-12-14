@@ -2,25 +2,7 @@
 
 import { computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { useEffect } from 'react';
-
-/** Plain-English meanings shown beside figures. The key is the label text, lower-cased. */
-const TERMS: Record<string, string> = {
-  'levered irr': 'The yearly return on your own money once the loan is counted. Borrowing lifts it when the property earns more than the loan costs.',
-  'unlevered irr': 'The yearly return if you bought with cash and no loan. It shows how good the property is on its own.',
-  'equity multiple': 'Total cash back divided by the equity you put in. 2.0× means you get twice your money back over the hold.',
-  'cash yield, year 1': 'Income left after paying loan interest in the first year, as a share of the equity you put in.',
-  'equity needed': 'The part of the price and buying costs that the loan does not cover. This is the cash you provide.',
-  'interest cover': 'Net income divided by the yearly interest bill. Lenders usually ask for at least 1.25× (1.4× for hotels).',
-  'debt yield': 'Net income as a share of the loan. A quick test of how safe the loan is for the lender, whatever the interest rate.',
-  'average income term': 'The average time left on the leases, weighted by how much income each one pays. Longer means more certain income.',
-  'income yield': 'Yearly net income as a share of the price or value.',
-  'largest three': 'The share of total value held in your three biggest holdings. Lower means more spread.',
-  'largest holding': 'The share of total value held in your single biggest holding.',
-  'equal-sized holdings': 'How many holdings you would have if all were the same size. Closer to your real count means better spread.',
-  'yield, as quoted': 'Net income divided by the asking price, as the seller states it.',
-  'yield, after buying costs': 'Net income divided by the price plus the usual buying costs (tax, fees) for that country.',
-  'net income': 'Rent and other income after the costs of running the property, before tax and loan interest.',
-};
+import { TERMS } from '@/lib/glossary';
 
 const INFO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="kf-i"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
 

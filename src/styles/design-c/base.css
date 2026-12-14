@@ -1,3 +1,5 @@
+@font-face { font-family: Newsreader; src: url(/assets/fonts/dirham.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+20C3; }
+@font-face { font-family: Switzer; src: url(/assets/fonts/dirham.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+20C3; }
 @font-face { font-family: Newsreader; src: url(/assets/fonts/newsreader-latin-ext.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
 @font-face { font-family: Newsreader; src: url(/assets/fonts/newsreader-latin.woff2) format('woff2'); font-weight: 400 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
 @font-face { font-family: Switzer; src: url(/assets/fonts/switzer-variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }

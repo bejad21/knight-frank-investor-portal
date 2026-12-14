@@ -156,6 +156,27 @@ export function AssistantDrawer() {
     show(log.current.map((m) => (m === wait ? answer : m)));
   }, [loadEngine, openDrawer, show, undo]);
 
+  // The buttons under an answer act on that answer's own list, so an older answer still means what it showed.
+  const act = useCallback(async (kind: 'add' | 'compare', m: Answer) => {
+    if (busy.current || !m.list?.length) return;
+    const slugs = m.list.map((p) => p.slug);
+    const wait: Msg = { pending: true };
+    busy.current = true;
+    show([...log.current, { you: kind === 'add' ? 'Add these to my shortlist' : 'Compare these' }, wait]);
+    let answer: Answer;
+    try {
+      const ready = await loadEngine();
+      ready.refresh();
+      answer = ready.agent.act(kind, slugs) ?? { text: 'I could not do that. Please try again.', via: 'guard', tools: [] };
+    } catch (e) {
+      console.error(e);
+      engine.current = null;
+      answer = { text: 'Something went wrong on my side. Please try again.', via: 'guard', tools: [] };
+    }
+    busy.current = false;
+    show(log.current.map((x) => (x === wait ? answer : x)));
+  }, [loadEngine, show]);
+
   // Fetched as soon as the drawer opens, so the first question does not wait for it.
   const [labels, setLabels] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -222,10 +243,10 @@ export function AssistantDrawer() {
       <div className="acts">
         {m.go && <Link className="btn" href={href(m.go)}>{m.goLabel || 'Open the comparison'}</Link>}
         {!!m.list && m.list.length > 1 && !m.receipt && (
-          <button className="btn ghost" onClick={() => void ask('Add them to my shortlist')}>Add {m.list.length > 5 ? 'all ' + m.list.length : 'these'} to shortlist</button>
+          <button className="btn ghost" onClick={() => void act('add', m)}>Add {m.list.length > 5 ? 'all ' + m.list.length : 'these'} to shortlist</button>
         )}
         {!!m.list && m.list.length > 1 && !m.go && !m.receipt && (
-          <button className="btn ghost" onClick={() => void ask(`Compare the first ${Math.min(4, m.list!.length)}`)}>Compare</button>
+          <button className="btn ghost" onClick={() => void act('compare', m)}>Compare</button>
         )}
         {m.f && <Link className="btn ghost" href={mapHref(m.f)}>Show on the map</Link>}
         {m.alts?.map(([label, q]) => <button className="btn ghost" key={label} onClick={() => void ask(q)}>{label}</button>)}

@@ -1,7 +1,7 @@
 import { FX } from './domain';
 import type { Property, Settings } from './types';
 
-const SYMBOL: Record<string, string> = { USD: '$', EUR: '€', GBP: '£' };
+const SYMBOL: Record<string, string> = { USD: '$', EUR: '€', GBP: '£', AED: '\u20C3\u00A0' };
 const SQFT = 10.7639;
 
 export const convert = (v: number, from: string, to: string): number => (v * FX[from]) / FX[to];
