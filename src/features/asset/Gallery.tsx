@@ -18,6 +18,8 @@ export function Gallery({ p, start, onClose }: { p: Property; start: number; onC
   const [i, setI] = useState(start);
   const [t, setT] = useState({ z: 1, x: 0, y: 0 });
   const drag = useRef<{ sx: number; sy: number } | null>(null);
+  const ptrs = useRef(new Map<number, [number, number]>());
+  const pinch = useRef(0);
   const n = p.photos.length;
   const id = p.photos[i];
 
@@ -32,11 +34,11 @@ export function Gallery({ p, start, onClose }: { p: Property; start: number; onC
 
   const show = (k: number) => { setI((k + n) % n); setT({ z: 1, x: 0, y: 0 }); };
   /** Zoom keeping the point under the cursor still. */
-  const zoomAt = (nz: number, cx: number, cy: number) => {
+  const zoomAt = (nz: number, cx: number, cy: number, factor = false) => {
     const r = img.current?.getBoundingClientRect();
     if (!r) return;
-    const z = Math.min(4, Math.max(1, nz));
     setT((cur) => {
+      const z = Math.min(4, Math.max(1, factor ? cur.z * nz : nz));
       const px = (cx - r.left) / cur.z;
       const py = (cy - r.top) / cur.z;
       const x = cur.x + (cx - r.left) - px * z - ((cx - r.left) - px * cur.z);
@@ -48,6 +50,14 @@ export function Gallery({ p, start, onClose }: { p: Property; start: number; onC
     const r = view.current?.getBoundingClientRect();
     if (!r) return;
     zoomAt(v === '0' ? 1 : t.z * (v === '+' ? 1.5 : 1 / 1.5), r.left + r.width / 2, r.top + r.height / 2);
+  };
+
+  const endPointer = (pid: number) => {
+    ptrs.current.delete(pid);
+    pinch.current = 0;
+    drag.current = null;
+    const rest = [...ptrs.current.values()][0];
+    if (rest && t.z > 1) drag.current = { sx: rest[0] - t.x, sy: rest[1] - t.y };
   };
 
   const credit = CREDITS[id];
@@ -89,12 +99,25 @@ export function Gallery({ p, start, onClose }: { p: Property; start: number; onC
           style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.z})` }}
           onDoubleClick={(e) => zoomAt(t.z > 1 ? 1 : 2.5, e.clientX, e.clientY)}
           onPointerDown={(e: RPointerEvent<HTMLImageElement>) => {
-            if (t.z === 1) return;
-            drag.current = { sx: e.clientX - t.x, sy: e.clientY - t.y };
+            ptrs.current.set(e.pointerId, [e.clientX, e.clientY]);
             e.currentTarget.setPointerCapture(e.pointerId);
+            if (ptrs.current.size === 2) {
+              const [a, b] = [...ptrs.current.values()];
+              pinch.current = Math.hypot(a[0] - b[0], a[1] - b[1]);
+              drag.current = null;
+            } else if (t.z > 1) drag.current = { sx: e.clientX - t.x, sy: e.clientY - t.y };
           }}
-          onPointerMove={(e) => { if (drag.current) setT((c) => ({ ...c, x: e.clientX - drag.current!.sx, y: e.clientY - drag.current!.sy })); }}
-          onPointerUp={() => { drag.current = null; }}
+          onPointerMove={(e) => {
+            if (ptrs.current.has(e.pointerId)) ptrs.current.set(e.pointerId, [e.clientX, e.clientY]);
+            if (ptrs.current.size === 2) {
+              const [a, b] = [...ptrs.current.values()];
+              const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+              if (pinch.current > 0 && d > 0) zoomAt(d / pinch.current, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, true);
+              pinch.current = d;
+            } else if (drag.current) setT((c) => ({ ...c, x: e.clientX - drag.current!.sx, y: e.clientY - drag.current!.sy }));
+          }}
+          onPointerUp={(e) => endPointer(e.pointerId)}
+          onPointerCancel={(e) => endPointer(e.pointerId)}
         />
         <button className="nav next" aria-label="Next photograph" onClick={() => show(i + 1)}>›</button>
       </div>
