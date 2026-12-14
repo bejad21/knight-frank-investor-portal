@@ -1,0 +1,107 @@
+/* Design B: Clear: listing card. Generated from docs/design-b/card-mockups (option 1). */
+.kc { --hair: #e6e5e2; --paper: #f6f5f3; --green: #1d6a43; --out: cubic-bezier(.16, 1, .3, 1); --soft: cubic-bezier(.4, 0, .2, 1); }
+:where(.card.kc) :where(h3, p, dl, dd, ul) { margin: 0; padding: 0; }
+:where(.card.kc) ul { list-style: none; }
+:where(.card.kc) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.card.kc) a { color: inherit; text-decoration: none; }
+.card.kc { display: grid; grid-template-columns: none; grid-template-areas: none; gap: 0; padding: 0; border: 0; align-items: stretch; align-content: stretch; translate: none; }
+.card.kc:hover, .card.kc.on { translate: none; }
+.card.kc .csl img { aspect-ratio: auto; height: 100%; width: 100%; object-fit: cover; object-position: 50% 40%; }
+.card.kc .kci { width: 1.25rem; height: 1.25rem; flex: none; }
+.card.kc .kc-im { display: inline-flex; align-items: center; gap: .3rem; font-size: .8125rem; font-weight: 500; color: var(--grey); }
+.card.kc .kc-im .kci { width: .9rem; height: .9rem; }
+.card.kc .pop .kc-ico .kci:last-child { animation: kcpop .5s var(--out); }
+@keyframes kcpop { 0% { scale: .5; } 55% { scale: 1.25; } 100% { scale: 1; } }
+.cards:not(.mandate .cards) { gap: 3rem 1.75rem; }
+@media (max-width: 40rem) { .cards:not(.mandate .cards) { gap: 2rem; } }
+.card.kc.on { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+
+/* Side by side: the whole photograph on the left, every figure on the right. The two halves wrap into one column when the card is narrow. */
+.card.kc.kc-clear { container-type: inline-size; position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.cards:has(> .card.kc-clear) { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+@media (min-width: 75.01rem) {
+  .cards:has(> .card.kc-clear) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split:has(.kc-clear) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+.split .cards:has(> .card.kc-clear) { grid-template-columns: minmax(0, 1fr); }
+
+.kc-clear .kc-media { flex: 3 1 18rem; min-width: 0; display: flex; flex-direction: column; background: var(--stone); }
+.kc-clear .kc-ph { position: relative; flex: 1 0 auto; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; color: #fff; isolation: isolate; }
+.kc-clear .trk { position: absolute; inset: 0; }
+.kc-clear .csl { position: relative; isolation: isolate; height: 100%; overflow: hidden; }
+/* Where the photograph does not reach, a soft enlarged copy of it carries its colours to the edges. */
+.kc-clear .csl::before { content: ""; position: absolute; inset: -2rem; z-index: -1; background: var(--bg) center / cover; filter: blur(26px) saturate(1.15) brightness(.92); }
+.card.kc.kc-clear .csl img { object-fit: contain; object-position: 50% 50%; background: none; scale: 1; }
+
+.kc-clear .cv { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-top: -1.25rem; padding: 0; border: 0; border-radius: 50%; background: rgb(20 22 20 / .55); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background-color .2s, color .2s, opacity .2s, scale .15s; }
+.kc-clear .cv.prev { left: .6rem; } .kc-clear .cv.next { right: .6rem; }
+.kc-clear .cv:hover:not(:disabled), .kc-clear .cv:active:not(:disabled), .kc-clear .cv:focus-visible { background: #fff; color: var(--ink); box-shadow: 0 6px 16px -6px rgb(20 22 20 / .5); }
+.kc-clear .cv:active:not(:disabled) { scale: .92; }
+.kc-clear .cv:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.kc-clear .cv:disabled { opacity: 0; pointer-events: none; }
+.kc-clear .cv .kci { width: 1rem; height: 1rem; }
+.kc-clear .cv svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; width: 1rem; height: 1rem; }
+
+/* The photograph counter, set apart from the picture on a dark glass pill. */
+.kc-clear .kc-ctr { position: absolute; z-index: 2; right: .75rem; bottom: .75rem; left: auto; top: auto; display: inline-flex; align-items: baseline; gap: .3em; min-height: 0; padding: .4rem .7rem; background: rgb(20 22 20 / .62); color: rgb(255 255 255 / .75); font: 500 .8125rem/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); pointer-events: none; }
+.kc-clear .kc-ctr b { min-width: .6em; font-weight: 600; font-size: 1rem; color: #fff; text-align: center; }
+.kc-clear .kc-ctr i { font-style: normal; opacity: .6; }
+
+.kc-clear .kc-body { flex: 2 1 15rem; min-width: 0; display: flex; flex-direction: column; padding: 1rem 1.1rem 1.1rem; }
+.kc-clear .kc-tl { display: contents; }
+.kc-clear .kc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; min-height: 1.5rem; }
+.kc-clear .kc-chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 1.5rem; font-size: .8125rem; font-weight: 600; line-height: 1; }
+.kc-clear .kc-chip.type { margin-right: auto; color: var(--grey); }
+.kc-clear .kc-chip .kci { width: 1rem; height: 1rem; }
+.kc-clear .kc-chip.new, .kc-clear .kc-chip.dark, .kc-clear .kc-chip.plain { padding: 0 .55rem; }
+.kc-clear .kc-chip.new { background: var(--red); color: #fff; }
+.kc-clear .kc-chip.dark { background: var(--ink); color: #fff; }
+.kc-clear .kc-chip.plain { box-shadow: inset 0 0 0 1px var(--ink); }
+.kc-clear h3 { margin-top: .55rem; font: 400 1.5rem/1.12 var(--serif); letter-spacing: -.005em; text-wrap: balance; }
+.kc-clear h3 a { background: linear-gradient(var(--red), var(--red)) 0 100% / 0 2px no-repeat; transition: background-size .5s var(--out); padding-bottom: 1px; }
+.kc-clear:hover h3 a, .kc-clear h3 a:focus-visible { background-size: 100% 2px; }
+.kc-clear .kc-loc { display: flex; align-items: flex-start; gap: .35rem; margin-top: .35rem; font-size: .875rem; line-height: 1.35; color: var(--grey); }
+.kc-clear .kc-loc .kci { width: 1rem; height: 1rem; margin-top: .05rem; color: var(--ink); }
+
+.card.kc.kc-clear .kc-figs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: end; margin-top: .75rem; padding-block: .65rem; border-block: 1px solid var(--line); }
+.card.kc.kc-clear .kc-figs > div { min-width: 0; padding: 0; border: 0; }
+.card.kc.kc-clear .kc-figs dt { display: block; font-size: .75rem; font-weight: 500; color: var(--grey); }
+.card.kc.kc-clear .kc-figs dd { font: 400 clamp(1.35rem, 4.2cqw, 1.75rem)/1.15 var(--serif); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.card.kc.kc-clear .kc-figs dd small { font: 600 .6875rem/1 var(--sans); letter-spacing: .04em; color: var(--grey); margin-right: .3em; }
+.card.kc.kc-clear .kc-figs .na { display: block; font: 400 .875rem/1.3 var(--sans); color: var(--grey); white-space: normal; }
+.card.kc.kc-clear .kc-figs .key { text-align: right; }
+.card.kc.kc-clear .kc-figs .key dd { font-weight: 500; }
+.kc-clear .kc-figs .key dd::after { content: ""; display: block; width: 2rem; height: 2px; margin-left: auto; background: var(--red); transition: width .5s var(--out); }
+.kc-clear:hover .kc-figs .key dd::after { width: 100%; }
+
+.kc-clear .kc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .75rem; margin-top: .75rem; }
+.kc-clear .kc-facts li { display: flex; align-items: flex-start; gap: .4rem; font-size: .8125rem; font-weight: 600; line-height: 1.3; }
+.kc-clear .kc-facts .kci { width: 1.05rem; height: 1.05rem; margin-top: .1rem; color: var(--grey); }
+.kc-clear .kc-facts span { display: block; font-size: .75rem; font-weight: 400; color: var(--grey); }
+
+.kc-clear .kc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .75rem; margin-top: auto; padding-top: .9rem; }
+.kc-clear .kc-fit { display: inline-flex; align-items: center; gap: .55rem; font-size: .8125rem; font-weight: 600; }
+.kc-clear .kc-pips { display: inline-flex; gap: 3px; }
+.kc-clear .kc-pips i { width: .55rem; height: .75rem; background: var(--line); }
+.kc-clear .kc-pips i.on { background: var(--ink); }
+.kc-clear .kc-fit.all .kc-pips i.on { background: var(--red); }
+.kc-clear .kc-acc { display: inline-flex; align-items: center; gap: .35rem; font-size: .8125rem; font-weight: 600; }
+.kc-clear .kc-acc .kci { width: 1rem; height: 1rem; }
+.kc-clear .kc-acc.kc-ok { color: var(--green); }
+
+.kc-clear .kc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .75rem; }
+.card.kc.kc-clear .kc-btn { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: 0 .5rem; font-size: .8125rem; font-weight: 600; box-shadow: inset 0 0 0 1px var(--ink); transition: background-color .2s, color .2s, scale .15s; }
+.card.kc.kc-clear .kc-btn:hover, .card.kc.kc-clear .kc-btn[aria-pressed=true] { background: var(--ink); color: #fff; }
+.card.kc.kc-clear .kc-btn:active { scale: .97; }
+.kc-clear .kc-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.kc-clear .kc-ico { display: grid; place-items: center; }
+.kc-clear .kc-ico .kci { grid-area: 1 / 1; width: 1.1rem; height: 1.1rem; transition: opacity .2s, scale .35s var(--out); }
+.kc-clear .kc-ico .kci:last-child { opacity: 0; scale: .6; }
+.kc-clear [aria-pressed=true] .kc-ico .kci:first-child { opacity: 0; scale: .6; }
+.kc-clear [aria-pressed=true] .kc-ico .kci:last-child { opacity: 1; scale: 1; }
+
+.card.kc-clear { transition: translate .5s var(--out), box-shadow .45s var(--soft); }
+.card.kc-clear:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -28px rgb(32 35 32 / .55); }
+@media (hover: none) { .kc-clear .cv { display: none; } .card.kc-clear:hover { translate: none; } }
+@media (prefers-reduced-motion: reduce) { .kc-clear *, .kc-clear *::after { transition: none !important; animation: none !important; } .card.kc-clear, .card.kc-clear:hover { transition: none; translate: none; } }

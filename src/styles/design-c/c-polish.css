@@ -1,0 +1,70 @@
+/* Removable layer: delete this file and js/c-polish.js to go back. */
+
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1); }
+
+.dd-list { animation: dd-wipe .26s var(--ease-out) both; transform-origin: top; scrollbar-width: thin; scrollbar-color: var(--line-dark) transparent; }
+@keyframes dd-wipe { from { clip-path: inset(0 0 100% 0); opacity: .4; } to { clip-path: inset(0); opacity: 1; } }
+.dd-list li { transition: background .12s; }
+.dd-b { transition: border-color var(--fast), box-shadow .2s var(--ease-out); }
+.dd-b[aria-expanded=true] { box-shadow: 0 0 0 3px rgb(32 35 32 / .08); }
+.dd.big .dd-b[aria-expanded=true] { box-shadow: none; }
+
+.seg.has-thumb { position: relative; isolation: isolate; }
+.seg.has-thumb > button { position: relative; z-index: 1; background: transparent; }
+.seg.has-thumb > button:hover { background: transparent; }
+.seg.has-thumb > button[aria-pressed=true] { color: var(--white); background: transparent; }
+.seg.has-thumb > button:not([aria-pressed=true]):hover { color: var(--red); }
+/* The thumb is a full-size black layer showing only the chosen button's box (clip-path edges in exact CSS pixels).
+   A scaled 1px box is snapped to whole device pixels and paints about 20% too narrow at 125% display scaling, so nothing here is scaled. */
+.seg-thumb { position: absolute; z-index: 0; inset: 0; background: var(--ink); clip-path: inset(0 100% 0 0); pointer-events: none; transition: clip-path .42s var(--ease-out); }
+.returns .seg.has-thumb { border: 1px solid var(--ink); }
+.returns .seg.has-thumb > button { border-color: transparent; margin-left: 0; }
+
+[data-nav] #app > main { animation: pg-in .5s var(--ease-out) backwards; }
+[data-nav] .cards > *, [data-nav] .regions li, [data-nav] .recent li, [data-nav] .sectors li { animation: rise .6s var(--ease-out) backwards; }
+[data-nav] .cards > :nth-child(1), [data-nav] .regions li:nth-child(1) { animation-delay: .04s; }
+[data-nav] .cards > :nth-child(2), [data-nav] .regions li:nth-child(2) { animation-delay: .09s; }
+[data-nav] .cards > :nth-child(3), [data-nav] .regions li:nth-child(3) { animation-delay: .14s; }
+[data-nav] .cards > :nth-child(4), [data-nav] .regions li:nth-child(4) { animation-delay: .19s; }
+[data-nav] .cards > :nth-child(5), [data-nav] .regions li:nth-child(5) { animation-delay: .24s; }
+[data-nav] .cards > :nth-child(n+6), [data-nav] .regions li:nth-child(n+6) { animation-delay: .28s; }
+@keyframes pg-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 .75rem; } }
+
+.btn { transition: background var(--fast), color var(--fast), border-color var(--fast), translate .12s var(--ease-out); }
+.btn:active { translate: 0 1px; }
+:where(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.top :where(a, button):focus-visible, .dark :where(a, button):focus-visible { outline-color: var(--white); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-list, [data-nav] #app > main, [data-nav] .cards > *, [data-nav] .regions li, [data-nav] .recent li, [data-nav] .sectors li { animation: none !important; }
+  .seg-thumb, .dd-list li, .btn { transition: none; }
+}
+
+.convo .kf { gap: .9rem; line-height: 1.55; }
+.convo .kf > p:not(.alead):not(.chips):not(.cite):not(.via):not(.receipt) { max-width: 62ch; font-size: var(--t-14); color: var(--ink-2, var(--ink)); text-wrap: pretty; }
+.convo .kf > p.alead { font: 500 var(--t-18)/1.35 var(--serif); color: var(--ink); text-wrap: pretty; }
+.convo .kf > p.alead::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .55rem; background: var(--red); transform: rotate(45deg) translateY(-.1rem); }
+.convo .kf strong { font-weight: 600; color: var(--ink); }
+.convo .al { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: al; }
+.convo .al > li { position: relative; padding: .7rem 0 .7rem 1.7rem; border-bottom: 1px solid var(--line); font-size: var(--t-14); line-height: 1.45; color: var(--ink); text-wrap: pretty; counter-increment: al; }
+.convo ul.al > li::before { content: ""; position: absolute; left: .25rem; top: 1.15rem; width: .38rem; height: .38rem; background: var(--red); rotate: 45deg; }
+.convo ol.al > li::before { content: counter(al); position: absolute; left: 0; top: .62rem; width: 1.2rem; font: 500 var(--t-16)/1.2 var(--serif); color: var(--red); font-variant-numeric: tabular-nums; }
+.convo .al > li:has(> b) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .65rem; row-gap: .05rem; }
+.convo .al > li > b { flex: 0 1 auto; font-weight: 600; }
+.convo .al > li > .det { flex: 0 1 auto; font-size: var(--t-12); line-height: 1.45; color: var(--grey); }
+.convo .kf dl dd { text-wrap: pretty; }
+
+.drawer .ideas-wrap { display: grid; gap: .5rem; justify-items: start; }
+.drawer .ideas { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem; padding: 0 .7rem 0 .6rem; border: 1px solid var(--line-dark); background: var(--white); font-size: var(--t-12); font-weight: 600; transition: border-color var(--fast), background var(--fast); }
+.drawer .ideas:hover, .drawer .ideas[aria-expanded=true] { border-color: var(--ink); }
+.drawer .ideas > svg:first-child { width: .95rem; height: .95rem; fill: none; stroke: var(--red); stroke-width: 1.4; stroke-linejoin: round; }
+.drawer .ideas .chv { width: .6rem; fill: none; stroke: var(--red); stroke-width: 2; transition: rotate var(--fast); }
+.drawer .ideas[aria-expanded=true] .chv { rotate: 180deg; }
+.drawer .ideas-list { width: 100%; max-height: 13rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; border: 1px solid var(--ink); background: var(--white); }
+.drawer .ideas-list[hidden] { display: none; }
+.drawer .ideas-list li + li { border-top: 1px solid var(--line); }
+.drawer .ideas-list button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.75rem; padding: .5rem .8rem; text-align: left; font-size: var(--t-14); line-height: 1.35; }
+.drawer .ideas-list button:hover { background: var(--surface); }
+.drawer .ideas-list button svg { flex: none; width: .9rem; fill: none; stroke: var(--red); stroke-width: 1.5; }
+.drawer.fresh .ideas-wrap { display: none; }

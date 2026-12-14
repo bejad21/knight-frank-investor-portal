@@ -1,0 +1,88 @@
+/* the logo plate: client logos always sit on white, so any logo reads on our dark header */
+.plate { --s: 1.6rem; display: inline-flex; align-items: center; gap: calc(var(--s) * .4); min-height: calc(var(--s) * 1.5); padding: calc(var(--s) * .2) calc(var(--s) * .45); background: var(--white); color: var(--ink); line-height: 1; vertical-align: middle; }
+.plate.sm { --s: 1.45rem; } .plate.md { --s: 1.9rem; } .plate.lg { --s: 2.3rem; }
+.lg-mark svg { display: block; width: var(--s); height: var(--s); }
+.wm { white-space: nowrap; }
+.wm-sovereign { font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: calc(var(--s) * .4); color: #0b5a52; }
+.wm-pension { font-family: var(--serif); font-weight: 600; font-size: calc(var(--s) * .72); color: #1d3763; letter-spacing: -.005em; }
+.wm-family { font-family: var(--serif); font-weight: 400; font-size: calc(var(--s) * .72); color: #8a5a1f; letter-spacing: .02em; }
+
+.tav { display: inline-grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--stone, #e9eae8); color: var(--ink); font-size: .75rem; font-weight: 700; letter-spacing: .02em; }
+.tav.kf { background: var(--ink); color: var(--white); }
+.tav.lg { width: 3.25rem; height: 3.25rem; font-size: 1rem; }
+.tav.xl { width: 6rem; height: 6rem; font-size: 1.9rem; font-family: var(--serif); font-weight: 500; }
+
+.cm-wrap { position: relative; padding-left: 1.25rem; margin-left: .25rem; flex: none; }
+.cm-wrap::before { content: ''; position: absolute; left: 0; top: 50%; height: 2.25rem; translate: 0 -50%; border-left: 1px solid rgb(255 255 255 / .35); }
+.clientmark { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; color: var(--white); }
+.clientmark .pf { font-size: var(--t-12); color: #cfd1cf; line-height: 1.15; max-width: 4.2rem; }
+.clientmark .chv { width: .7rem; height: .5rem; flex: none; fill: none; stroke: var(--red); stroke-width: 2; transition: rotate var(--fast); }
+.clientmark[aria-expanded=true] .chv { rotate: 180deg; }
+.clientmark:hover .plate, .clientmark[aria-expanded=true] .plate { outline: 2px solid var(--white); outline-offset: 2px; }
+.clientmark:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+
+.menu.team { width: 25rem; padding-bottom: .9rem; }
+.menu.team .tp-id { display: grid; justify-items: start; gap: .55rem; padding: 1.1rem 1.1rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line); margin-top: -.35rem; }
+.menu.team .tp-id p { display: block; font-size: var(--t-14); color: var(--ink-2); }
+.menu.team .tp-id p b { display: block; font-size: var(--t-16); color: var(--ink); }
+.menu.team .tp-id .plate { border: 1px solid var(--line); }
+.menu.team .tp-rm { display: flex; gap: 1rem; align-items: center; padding: .3rem 1.1rem .8rem; }
+.menu.team .tp-rm div { display: grid; gap: .1rem; font-size: var(--t-14); line-height: 1.3; }
+.menu.team .tp-rm b { font-size: var(--t-16); }
+.menu.team .tp-rm span { color: var(--ink-2); }
+.menu.team .tp-rm small { color: var(--grey); font-size: var(--t-12); }
+.tacts { display: flex; gap: .5rem; padding: 0 1.1rem .4rem; }
+.menu .tacts .mi { flex: 1 1 0; justify-content: center; gap: .45rem; width: auto; min-height: 2.5rem; padding: 0 .4rem; border: 1px solid var(--ink); font-size: var(--t-14); font-weight: 600; }
+.menu .tacts .mi:hover { background: var(--ink); color: var(--white); }
+.menu .tacts .mi:hover svg { stroke: var(--white); }
+.menu.team .tp-team { padding: 0 1.1rem; }
+.menu.team .tp-team li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: var(--t-14); }
+.menu.team .tp-team small { display: block; color: var(--grey); font-size: var(--t-12); margin: 0; }
+.menu.team .tp-team em { font-size: var(--t-12); font-weight: 600; padding: .1rem .5rem; border: 1px solid var(--line-dark); font-style: normal; color: var(--ink); }
+.menu.team .tp-more { margin-top: .5rem; border-top: 1px solid var(--line); font-size: var(--t-14); font-weight: 600; }
+.menu.team .tp-more svg { margin-left: auto; }
+.menu.team .tp-more:hover span { text-decoration: underline; text-underline-offset: .25em; }
+.menu.team .tp-note { padding: .25rem 1.1rem 0; color: var(--grey); font-size: var(--t-12); }
+
+.team .phead { margin-bottom: 2rem; }
+.tgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem); gap: 3rem; align-items: start; padding-bottom: 3rem; }
+.team .pmain { grid-column: 1; gap: 3rem; }
+.team .pmain h2 { font-size: var(--t-22, 1.375rem); padding-bottom: .75rem; margin-bottom: 0; border-bottom: 1px solid var(--ink); }
+.kf-main { display: flex; gap: 1.5rem; align-items: center; padding: 1.4rem 0 1.2rem; }
+.kf-main > div { display: grid; gap: .2rem; }
+.kf-main b { font: 500 var(--t-22, 1.375rem)/1.2 var(--serif); }
+.kf-main span { color: var(--ink-2); }
+.kf-main small { display: inline-flex; align-items: center; gap: .4rem; color: var(--grey); font-size: var(--t-14); }
+.kf-main small svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.team .chans { margin-bottom: 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.team .ch { grid-template-columns: auto 1fr; } .team .ch .cha { display: none; }
+.top .wrap > p { white-space: nowrap; }
+.kf-others { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 2rem; border-top: 1px solid var(--line); }
+.kf-others li { display: flex; align-items: center; gap: .75rem; padding: .85rem 0; border-bottom: 1px solid var(--line); font-size: var(--t-14); }
+.kf-others small { display: block; color: var(--grey); font-size: var(--t-12); }
+.ptable { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+.ptable th { padding: 1rem .75rem .6rem 0; text-align: left; font-size: var(--t-12); font-weight: 600; color: var(--grey); }
+.ptable td { padding: .8rem .75rem .8rem 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.pn { display: inline-flex; align-items: center; gap: .75rem; }
+.role { display: inline-block; padding: .1rem .55rem; border: 1px solid var(--ink); font-size: var(--t-12); font-weight: 600; white-space: nowrap; }
+.role.v { border-color: var(--line-dark); color: var(--ink-2); font-weight: 500; }
+.team .pmain .note { margin-top: 1rem; max-width: 62ch; }
+
+.sheet { position: sticky; top: 6rem; display: grid; gap: .9rem; padding: 2rem 2rem 1.5rem; background: var(--white); border: 1px solid var(--line-dark); box-shadow: 0 30px 60px -36px rgb(32 35 32 / .45); }
+.sh-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--ink); margin-bottom: .5rem; }
+.sh-top .plate { border: 1px solid var(--line); padding-inline: .6rem; }
+.sh-for { font-size: var(--t-14); color: var(--grey); }
+.sh-name { font: 500 var(--t-28, 1.75rem)/1.12 var(--serif); margin-top: -.5rem; }
+.sh-p { color: var(--ink-2); max-width: 46ch; font-size: var(--t-14); }
+.sh-dl { display: grid; margin-top: .25rem; }
+.sh-dl > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--line); font-size: var(--t-14); }
+.sh-dl dt { color: var(--grey); }
+.sh-dl dd { font-weight: 500; }
+.sh-foot { margin-top: .4rem; padding-top: .9rem; border-top: 1px solid var(--line); font-size: var(--t-12); color: var(--grey); }
+
+@media (max-width: 82rem) { .clientmark .pf { display: none; } }
+@media (max-width: 64rem) { .tgrid { grid-template-columns: 1fr; } .sheet { position: static; } }
+@media (max-width: 52rem) { .clientmark .wm, .clientmark .chv { display: none; } .clientmark .plate { padding: calc(var(--s) * .2); } .cm-wrap { padding-left: .75rem; } .menu.team { width: min(25rem, calc(100vw - 1rem)); } }
+@media (max-width: 80rem) { .team .chans { grid-template-columns: 1fr; } }
+@media (max-width: 36rem) { .tav.xl { width: 4.5rem; height: 4.5rem; font-size: 1.5rem; } .kf-main { flex-direction: column; align-items: flex-start; } .sh-dl > div { grid-template-columns: 1fr; gap: .1rem; } .ptable th:nth-child(2), .ptable td:nth-child(2) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .clientmark .chv { transition: none; } }

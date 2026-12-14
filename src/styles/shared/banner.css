@@ -1,0 +1,98 @@
+/* The banner (Design C): one dark bar with a red light that glides to whatever you point at, a lighter height once you scroll,
+   a red reading line, menus that unfold from under it, and prices shown by their symbol. */
+:root { --bn-out: cubic-bezier(.16, 1, .3, 1); --bn-bottom: 5.25rem; }
+html { scroll-padding-top: 5rem; }
+.top.dark { position: sticky; top: 0; z-index: 35; background: linear-gradient(180deg, #282c28, var(--ink)); box-shadow: inset 0 -1px rgb(255 255 255 / .09); }
+.top .wrap { transition: min-height .4s var(--bn-out); }
+
+/* who the portal is prepared for */
+.top .clientmark { gap: .65rem; min-height: 2.75rem; padding: 0 .4rem; transition: background-color .2s; }
+.top .clientmark:hover, .top .clientmark[aria-expanded=true] { background: rgb(255 255 255 / .08); }
+.bn-mark { display: block; flex: none; width: 2.1rem; height: 2.1rem; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / .35); }
+.bn-mark svg { display: block; width: 100%; height: 100%; }
+.bn-cli { display: grid; text-align: left; line-height: 1.25; white-space: nowrap; }
+.bn-cli b { font-size: .875rem; font-weight: 600; }
+.bn-cli small { display: flex; align-items: center; gap: .35rem; font-size: .75rem; color: rgb(255 255 255 / .65); }
+.bn-cli small::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: #e8b64c; }
+
+.bn-globe { display: none; }
+.bn-prog { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--red); transform-origin: 0 50%; scale: var(--p, 0) 1; pointer-events: none; }
+.bn-glide { display: none; }
+
+@media (min-width: 56.01rem) {
+  .top .wrap { min-height: 5.25rem; }
+  .top.bn-small { margin-bottom: 1.25rem; }
+  .top.bn-small .wrap { min-height: 4rem; }
+  .top .wrap > a:first-child img { width: auto; height: 2.7rem; transition: height .4s var(--bn-out); }
+  .top.bn-small .wrap > a:first-child img { height: 2.1rem; }
+  .top .cm-wrap { padding-left: 1rem; border-left: 1px solid rgb(255 255 255 / .22); }
+
+  .top nav { position: relative; align-self: stretch; align-items: stretch; gap: 0; margin-inline: auto; font-size: var(--t-16); }
+  .top nav > a { position: relative; align-items: center; padding: 0 1.05rem; border: 0; white-space: nowrap; color: rgb(255 255 255 / .74); transition: color .2s; }
+  .top nav > a:hover, .top nav > a[aria-current] { color: #fff; }
+  .top nav b { min-width: 1.35rem; background: var(--red); color: #fff; font-weight: 700; }
+  .bn-glide { display: block; position: absolute; left: 0; bottom: 0; width: var(--w, 0); height: 3px; pointer-events: none; translate: var(--x, 0) 0; transition: translate .45s var(--bn-out), width .45s var(--bn-out); }
+  .bn-glide::before { content: ''; position: absolute; inset: 0 .6rem; background: var(--red); }
+
+  .top .tools { gap: .55rem; }
+  .top .kf-cmdk, .top .askai, .top .mbtn.set { min-height: 2.85rem; margin: 0; border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); background: transparent; transition: box-shadow .2s, background-color .2s; }
+  .top .kf-cmdk:hover, .top .mbtn.set:hover, .top .mbtn.set[aria-expanded=true] { box-shadow: inset 0 0 0 1px #fff; background: rgb(255 255 255 / .06); }
+  .top .askai { position: relative; overflow: hidden; padding: 0 1rem; background: var(--red); box-shadow: none; }
+  .top .askai:hover, .top .askai[aria-expanded=true] { background: var(--red-dark); color: #fff; }
+  .top .askai::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .42) 50%, transparent 65%); translate: -110% 0; animation: bn-sheen 5s ease-in-out infinite; pointer-events: none; }
+  .top .askai:hover svg { animation: bn-twinkle .7s var(--bn-out); }
+  .top .mbtn.acct { gap: .4rem; min-height: 2.85rem; padding: 0; border: 0; }
+  .top .mbtn.acct .who { display: none; }
+  .top .mbtn.acct .av { width: 2.5rem; height: 2.5rem; background: #fff; color: var(--ink); transition: box-shadow .3s var(--bn-out); }
+  .top .mbtn.acct:hover .av, .top .mbtn.acct[aria-expanded=true] .av { box-shadow: 0 0 0 4px rgb(255 255 255 / .2); }
+}
+@media (min-width: 72.01rem) {
+  .top .mbtn > svg.bn-globe { display: block; width: 1.2rem; height: 1.2rem; fill: currentColor; stroke: none; rotate: none; }
+}
+@media (min-width: 56.01rem) and (max-width: 100rem) { .top .kf-cmdk { width: 2.85rem; justify-content: center; padding: 0; } .top .kf-cmdk span, .top .kf-cmdk kbd { display: none; } }
+@media (min-width: 56.01rem) and (max-width: 82rem) { .bn-cli { display: none; } .top nav > a { padding: 0 .65rem; } .top .askai span { white-space: nowrap; } }
+@media (min-width: 56.01rem) and (max-width: 64rem) { .top nav > a { padding: 0 .45rem; font-size: var(--t-14); } .top .cm-wrap { padding-left: .5rem; } .top .askai { padding: 0 .7rem; } .top .askai span { display: none; } }
+@media (max-width: 56rem) { .bn-cli { display: none; } }
+
+@keyframes bn-sheen { 0%, 70% { translate: -110% 0; } 100% { translate: 110% 0; } }
+@keyframes bn-twinkle { 50% { rotate: 25deg; scale: 1.35; } }
+
+/* the header menus unfold from under the bar, over a dimmed page */
+@media (min-width: 56.01rem) {
+  body > .menu:is(.set, .acct, .team) { top: var(--bn-bottom) !important; max-height: calc(100vh - var(--bn-bottom) - .5rem) !important; border-width: 0; box-shadow: 0 30px 50px -30px rgb(0 0 0 / .55); animation: bn-unfold .45s var(--bn-out); }
+  body:has(> .menu:is(.set, .acct, .team))::after { content: ''; position: fixed; z-index: 30; inset: var(--bn-bottom) 0 0; background: rgb(18 20 18 / .45); animation: bn-fade .35s; }
+}
+@keyframes bn-unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -4rem 0); } }
+@keyframes bn-fade { from { opacity: 0; } }
+
+/* currency, area and yield */
+.menu.set { width: 22rem; padding-bottom: .9rem; }
+.bn-cur { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; padding: .15rem 1rem .25rem; }
+.menu .bn-cur .mi { position: relative; display: grid; justify-items: center; align-content: center; gap: .15rem; width: 100%; min-height: 4.6rem; padding: .55rem .25rem; text-align: center; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .2s, background-color .2s, color .2s, translate .35s var(--bn-out); }
+.menu .bn-cur .mi:hover { translate: 0 -2px; background: var(--white); box-shadow: inset 0 0 0 1px var(--ink); }
+.menu .bn-cur .mi b { display: grid; place-items: center; height: 1.9rem; font: 400 1.6rem/1 var(--serif); }
+.menu .bn-cur .mi b svg { width: 1.45rem; height: 1.45rem; fill: currentColor; }
+.menu .bn-cur .mi span { font-size: var(--t-12); font-weight: 600; letter-spacing: .02em; color: var(--grey); }
+.menu .bn-cur .mi[aria-checked=true] { background: var(--ink); color: #fff; box-shadow: inset 0 -3px var(--red); }
+.menu .bn-cur .mi[aria-checked=true] span { color: rgb(255 255 255 / .8); }
+.bn-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: .15rem 1rem .25rem; }
+.menu .bn-seg .mi { justify-content: center; width: 100%; min-height: 2.6rem; padding: .3rem .5rem; font-size: var(--t-14); font-weight: 600; text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
+.menu .bn-seg .mi:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.menu .bn-seg .mi[aria-checked=true] { background: var(--ink); color: #fff; box-shadow: none; }
+.menu.set .mi:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.bn-note { margin: .6rem 0 0; padding: 0 1rem; font-size: var(--t-12); color: var(--grey); }
+
+/* things that stick to the top of the page now stop under the bar */
+.side { top: 5.25rem; }
+@media (min-width: 64.01rem) { .split .mapcol { top: 4.75rem; height: calc(100vh - 5.5rem); } }
+.jump { top: 4rem; }
+.admedit .admprev.side { top: 5.25rem; }
+.av-fl { top: 5rem; }
+.av-day { top: 4rem; }
+
+@media print { .top.dark { position: static; } .bn-prog { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .top .wrap, .top .wrap > a:first-child img, .bn-glide, .menu .bn-cur .mi { transition: none !important; }
+  .top .askai::after { animation: none; }
+  body > .menu:is(.set, .acct, .team), body::after { animation: none !important; }
+}

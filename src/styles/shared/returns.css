@@ -1,0 +1,12 @@
+.returns .out { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.returns .out > div { min-width: 0; }
+.returns .stress { margin: 1.25rem 0 0; max-width: 62ch; font-size: var(--t-16); line-height: 1.5; }
+.returns .rcharts.one { display: block; margin-top: 1.5rem; }
+.returns .rcharts.one .rc { max-width: 46rem; }
+.returns .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.returns .ctl details.adj { margin: 0; }
+.returns .ctl details.adj[open] { flex: 1 1 100%; }
+.returns details.adj { margin-top: 1rem; }
+.returns .lendsens .lend { margin-top: 1rem; }
+.returns .lendsens .fcap { margin-top: 1.5rem; }
+@media (max-width: 64rem) { .returns .out { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
