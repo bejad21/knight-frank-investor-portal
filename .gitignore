@@ -1,0 +1,58 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Confidential brief: never commit or publish
+Knight_Frank_*
+
+# Screenshots of third-party sites: never commit or publish
+docs/research/
+
+# Local settings and build output
+.claude/settings.local.json
+node_modules/
+.next/
+
+# Local browser-tool logs
+.playwright-mcp/
+
+# Switzer (ITF Free Font Licence 2.0) forbids redistribution: never commit the files
+src/fonts/switzer/
+docs/design/assets/fonts/switzer-variable.woff2
+
+# Test and quality output
+/test-results/
+/playwright-report/
+design-extract-output/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+supabase/apply_all.sql
+.shots/
+AGENTS.md
+
+# Kontur population files for the local area job (large; fetched by scripts/area_population.py)
+docs/design/server/area-cache/
+
+# Design C+ copy: same licence rule for Switzer, and scratch npm installs
+docs/design-a/assets/fonts/switzer-variable.woff2
+docs/design-a/_vendor-src/node_modules/
+src/server/ai/router-cache.json
+
+# Switzer copies in every design folder (licence), generated site copies and the local archive of the old app
+docs/design-c/assets/fonts/switzer-variable.woff2
+docs/design-b/assets/fonts/switzer-variable.woff2
+public/assets/fonts/switzer-variable.woff2
+/_archive/
+.vercel/
+
+# The test session (holds a sign-in cookie)
+tests/.auth/
+
+# Local AI-tool settings, notes and logs: kept on the author's machine
+.claude/
+.impeccable/
+.mcp.json
+CLAUDE.md
+skills-lock.json
