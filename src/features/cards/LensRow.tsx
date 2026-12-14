@@ -78,7 +78,7 @@ export function LensPanel({ p, onClose }: { p: Property; onClose: () => void }) 
       <div className="lp-media"><Carousel p={p} className="kc-ph car" tail={counter(p)} /></div>
       <div className="lp-bd">
         <div className="kc-top"><CardChips p={p} /></div>
-        <h2>{p.name}</h2>
+        <h2><Link className="lp-name" href={c.href} data-hero>{p.name}</Link></h2>
         <p className="kc-loc"><Kci k="pin" />{kind(p)} in {place(p)}</p>
         <p className="lp-sum">{p.summary}</p>
         <dl className="lp-big">
