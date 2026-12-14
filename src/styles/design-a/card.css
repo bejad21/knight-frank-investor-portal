@@ -210,3 +210,17 @@
 .split .peek:not(.many) img { display: block; width: 100%; height: auto; min-height: 0; }
 .split .peek:not(.many) > span { display: block; padding: .6rem .75rem .7rem; }
 .kc-row .kc-tl, .lp .kc-tl { display: contents; }
+
+/* Phones: the photograph stays clear and the figures sit below it, not over it. */
+@media (max-width: 40rem) {
+  .kc-plate .kc-ph { aspect-ratio: auto; overflow: visible; background: #fff; color: var(--ink); }
+  .kc-plate .trk { height: auto; aspect-ratio: 4 / 3; background: var(--ink); }
+  .kc-plate .kc-ph::after { inset: 0 0 auto 0; aspect-ratio: 4 / 3; background: linear-gradient(180deg, rgb(14 16 14 / .45), transparent 30%); }
+  .kc-plate .cv { top: 37.5cqw; }
+  .kc-plate .kc-cap { position: static; padding: 1rem 1.15rem 1.1rem; pointer-events: auto; }
+  .kc-plate h3 { text-shadow: none; }
+  .kc-plate .kc-loc { color: var(--grey); }
+  .kc-plate .kc-big { border-top-color: var(--line); }
+  .kc-plate .kc-big dt, .kc-plate .kc-big dd small, .kc-plate .kc-big .na { color: var(--grey); }
+}
+@media (max-width: 40rem) { .card.kc.kc-row .csl img { object-fit: cover; } }
