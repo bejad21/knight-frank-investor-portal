@@ -1,10 +1,10 @@
 # Technical note: Knight Frank investment portal prototype
 
-Written for the Knight Frank team reviewing this prototype. Every property, price, figure and advisor in it is made-up sample data.
+Written for the Knight Frank team reviewing this prototype. Every property, price, figure and advisor in it is made-up sample data. The live site is at https://knight-frank-investor-portal.vercel.app.
 
 ## In short
 
-This is a working investor portal with three designs (A, B and C) that share the same pages and data. An investor signs in, searches and filters investments, opens a listing, saves a shortlist, compares options, checks a portfolio and asks an AI assistant questions. It is built to be used on a phone or a tablet as well as on a computer: the same pages reflow to the screen. Knight Frank staff have their own desk for adding and editing listings. Confidential details are held back by the database, not just hidden on the page.
+This is a working investor portal with three designs (A, B and C). They differ on the home and investment pages; everything else, including the data, is the same. An investor signs in, searches and filters investments, opens a listing, saves a shortlist, compares options, checks a portfolio and asks an AI assistant questions. It is built to be used on a phone or a tablet as well as on a computer: the same pages reflow to the screen. Knight Frank staff have their own desk for adding and editing listings. Confidential details are held back by the database, not just hidden on the page.
 
 ## Time spent
 
@@ -22,7 +22,7 @@ Around 50 hours.
 | ECharts | Charts |
 | NVIDIA AI models | The assistant inside the portal |
 | Vitest and Playwright | Automatic tests |
-| Vercel | Planned hosting. It is not deployed yet |
+| Vercel | Hosting. The site is live |
 
 ## Where AI was used
 
@@ -75,7 +75,6 @@ The demo runs on NVIDIA. A second key takes over automatically if the first one 
 - Portfolio holdings come from a file in the app, although the database has a table for them.
 - The assistant's answering code was carried over from the prototype scripts and has not been rewritten in typed TypeScript.
 - A new Supabase project cannot yet be filled from this repository. The migrations create the tables and rules, but the script that loads the sample listings and demo accounts is not included.
-- It is not deployed, so there is no live link yet.
 
 ## What I would build next
 

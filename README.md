@@ -2,6 +2,10 @@
 
 A prototype portal where private investors browse global property investments, compare them, track their portfolio and ask an AI assistant questions. It's a job-application prototype, not a Knight Frank product. Every property, price, yield and advisor is made-up sample data.
 
+**Live site:** https://knight-frank-investor-portal.vercel.app (the demo investor account is pre-filled on the sign-in page).
+
+**Technical note:** [one-page PDF](docs/TECHNICAL_NOTE.pdf) or [the full text](docs/TECHNICAL_NOTE.md).
+
 <img src="docs/screenshots/investments-cards.jpg" alt="The Investments page showing photo cards with price, yield and tenure" width="900">
 
 ## Three designs, one product
@@ -79,7 +83,7 @@ The portal works on phones and tablets as well as on a computer. The same pages 
 - **AI** runs on a server route, so the model key never reaches the browser. The browser sends only the question and sample data. The gateway that talks to the model is in `src/server/ai`; it tries the first key and falls over to the second if the first is refused or rate limited.
 - **Maps** use MapLibre, plus Google street view on the investment page.
 - **Testing** is Playwright in Chromium and Vitest.
-- **Hosting** is planned on Vercel.
+- **Hosting** is on Vercel: https://knight-frank-investor-portal.vercel.app.
 
 ## Run it
 
@@ -98,7 +102,7 @@ Sign-in needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
 ## Deploy
 
-1. Push the repository to a private GitHub repo.
+1. Push the repository to a GitHub repo.
 2. Import it into Vercel. It detects Next.js.
 3. Under Environment Variables, add `AI_PROVIDER=nvidia`, `NVIDIA_API_KEY_1`, `NVIDIA_API_KEY_2`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DEMO_INVESTOR_PASSWORD`, `SUPABASE_SECRET_KEY` and `CRON_SECRET`, then deploy. The last two are for the daily job in `vercel.json` that stops a free database from pausing.
 
