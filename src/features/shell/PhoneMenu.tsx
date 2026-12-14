@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ALL, REGIONS, SECTORS } from '@/lib/domain';
-import { SECTOR_SHORT } from '@/lib/mandate';
 import { Chev } from './icons';
 import { usePortal } from './portal';
 
@@ -58,7 +56,6 @@ export function PhoneMenu({ open, onClose, openTeam }: { open: boolean; onClose:
   // A new page closes the menu.
   useEffect(onClose, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const counts = REGIONS.map(([k]) => ALL.filter((p) => p.region === k).length);
   const li = (href: string, label: string, n?: number): ReactNode => (
     <li key={href} className={n != null ? 'cn' : undefined}>
       <Link href={`${root}${href}`} onClick={onClose}>
@@ -67,26 +64,28 @@ export function PhoneMenu({ open, onClose, openTeam }: { open: boolean; onClose:
       </Link>
     </li>
   );
-  const group = (id: string, ico: string, title: string, href: string, sub: ReactNode, badge?: number, kind = '') => (
-    <div className={`mm-g${expanded === id ? ' on' : ''}`} data-g={id}>
+  const group = (id: string, ico: string, title: string, href: string, sub: ReactNode | null, badge?: number, kind = '') => (
+    <div className={`mm-g${sub && expanded === id ? ' on' : ''}${sub ? '' : ' mm-flat'}`} data-g={id}>
       <div className="mm-row">
         <Link className="mm-main" href={`${root}${href}`} onClick={onClose}>
           <Ico d={ico} />
           <span>{title}</span>
           {badge != null && <b>{badge}</b>}
         </Link>
-        <button
-          type="button"
-          className="mm-tg"
-          aria-expanded={expanded === id}
-          aria-controls={`mm-${id}`}
-          aria-label={`Show ${title} options`}
-          onClick={() => setExpanded(expanded === id ? null : id)}
-        >
-          <Chev className="mm-ch" />
-        </button>
+        {sub && (
+          <button
+            type="button"
+            className="mm-tg"
+            aria-expanded={expanded === id}
+            aria-controls={`mm-${id}`}
+            aria-label={`Show ${title} options`}
+            onClick={() => setExpanded(expanded === id ? null : id)}
+          >
+            <Chev className="mm-ch" />
+          </button>
+        )}
       </div>
-      <ul id={`mm-${id}`} className={`mm-sub ${kind}`}>{sub}</ul>
+      {sub && <ul id={`mm-${id}`} className={`mm-sub ${kind}`}>{sub}</ul>}
     </div>
   );
 
@@ -98,14 +97,8 @@ export function PhoneMenu({ open, onClose, openTeam }: { open: boolean; onClose:
             <span><small>Prepared for {profile.org}</small><b>Your Knight Frank team</b></span>
             <Chev className="mm-ch" />
           </button>
-          {group('reg', IC.reg, 'Discover', '/home', REGIONS.map(([k, n], i) => li(`/search?region=${k}&view=cards`, n, counts[i])), undefined, 'two')}
-          {group('opp', IC.opp, 'Investments', '/search?view=cards', [
-            li('/search?view=cards', 'All investments', ALL.length),
-            li('/search?view=map', 'On the map'),
-            li('/search?view=table', 'As a table'),
-            li('/search?sort=fit&view=cards', 'Closest to my mandate'),
-            ...SECTORS.map(([k, n]) => li(`/search?sector=${k}&view=cards`, SECTOR_SHORT[k] || n)),
-          ], undefined, 'two')}
+          {group('reg', IC.reg, 'Discover', '/home', null)}
+          {group('opp', IC.opp, 'Investments', '/search?view=cards', null)}
           {group('pf', IC.pf, 'Portfolio', '/portfolio', [['perf', 'Performance'], ['lease', 'Income and leases'], ['exp', 'Exposure'], ['mand', 'Your mandate'], ['hold', 'Holdings']].map(([k, n]) => li(`/portfolio?tab=${k}`, n)))}
           {group('sl', IC.sl, 'Shortlist', '/shortlist', [['saved', 'Saved'], ['compare', 'Compare'], ['mand', 'Mandate'], ['act', 'Activity']].map(([k, n]) => li(`/shortlist?tab=${k}`, n)), saved.length)}
           <div className="mm-act">
