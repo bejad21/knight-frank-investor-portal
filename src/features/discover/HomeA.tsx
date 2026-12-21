@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import gsap from 'gsap';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CompareButton, SaveButton } from '@/features/cards/buttons';
 import { FitText, PhotoBox } from '@/features/cards/PhotoBox';
@@ -147,8 +148,42 @@ function Hero() {
     return () => clearInterval(timer);
   }, []);
 
+  const section = useRef<HTMLElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const glide = useRef<HTMLLIElement>(null);
+  const [glides, setGlides] = useState(false);
+  const first = useRef(true);
+
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const check = () => setGlides(getComputedStyle(ul).gridTemplateColumns.trim().split(/\s+/).length === 1);
+    check();
+    addEventListener('resize', check);
+    return () => removeEventListener('resize', check);
+  }, []);
+
+  useEffect(() => {
+    const el = glide.current;
+    const on = list.current?.querySelector<HTMLElement>('a.on');
+    if (!glides || !el || !on) return;
+    const to = { y: on.offsetTop, height: on.offsetHeight };
+    if (first.current) { first.current = false; gsap.set(el, to); return; }
+    gsap.to(el, { ...to, duration: 0.55, ease: 'power3.out', overwrite: true });
+  }, [current, glides]);
+
+  useEffect(() => {
+    const root = section.current;
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const img = root.querySelector(`.stage img[data-r="${current}"]`);
+    const cap = root.querySelector('#cap');
+    if (img) gsap.fromTo(img, { scale: 1 }, { scale: 1.08, duration: 9, ease: 'power1.out', overwrite: true });
+    if (cap) gsap.fromTo(cap, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', overwrite: true });
+    return () => { if (cap) gsap.killTweensOf(cap); };
+  }, [current]);
+
   return (
-    <section className="hero hs-b">
+    <section ref={section} className={glides ? 'hero hs-b glides' : 'hero hs-b'}>
       <div className="stage">
         {REGIONS.map(([k, , id]) => (
           seen.has(k) ? <Photo key={k} id={id} big data-r={k} className={k === current ? 'on' : ''} /> : null
@@ -158,7 +193,7 @@ function Hero() {
           <p id="cap">{labelOf(REGIONS, current)}. {summary(current)}</p>
         </div>
       </div>
-      <ul className="regions dark" aria-label="Regions">
+      <ul ref={list} className="regions dark" aria-label="Regions">
         {REGIONS.map(([k, n, id]) => (
           <li key={k}>
             <Link
@@ -176,6 +211,7 @@ function Hero() {
             </Link>
           </li>
         ))}
+        {glides && <li ref={glide} className="reg-glide" aria-hidden="true" />}
       </ul>
     </section>
   );

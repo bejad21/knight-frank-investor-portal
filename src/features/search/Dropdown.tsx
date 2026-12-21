@@ -68,8 +68,8 @@ export function Dropdown({ name, value, choices, onChange, count, big }: Props) 
     list.current?.focus({ preventScroll: true });
     place();
     const away = (e: PointerEvent) => {
-      const t = e.target as Element;
-      if (!t.closest('.dd-list, .dd-b')) setOpen(false);
+      const t = e.target as Node;
+      if (!list.current?.contains(t) && !btn.current?.contains(t)) setOpen(false);
     };
     document.addEventListener('pointerdown', away);
     addEventListener('scroll', place, { passive: true });

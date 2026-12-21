@@ -1,0 +1,36 @@
+.dd:not(.big) .dd-b { position: relative; }
+.dd:not(.big) .dd-b::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); scale: 0 1; transform-origin: left; transition: scale .32s var(--ease); pointer-events: none; }
+.dd:not(.big) .dd-b:hover::after, .dd:not(.big) .dd-b:focus-visible::after, .dd:not(.big) .dd-b[aria-expanded=true]::after { scale: 1 1; }
+
+body .dd-list { box-shadow: 0 30px 64px -22px rgb(32 35 32 / .32), 0 10px 22px -12px rgb(32 35 32 / .16), 0 1px 3px rgb(32 35 32 / .06); }
+body .dd-list li { transition: background .12s, box-shadow .12s; }
+body .dd-list li.act { box-shadow: inset 2px 0 0 var(--red); }
+
+.hero .regions { position: relative; }
+.hero .regions a { position: relative; z-index: 1; }
+.hero.glides .regions a.on { background: transparent; }
+.reg-glide { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 0; background: var(--red); pointer-events: none; border: 0; }
+.regions li.reg-glide:first-child { border: 0; }
+
+@media (min-width: 56.01rem) {
+  .top nav > a:not([aria-current])::after { content: ''; position: absolute; left: .6rem; right: .6rem; bottom: 0; height: 1px; background: rgb(255 255 255 / .38); scale: 0 1; transition: scale .28s var(--ease); pointer-events: none; }
+  .top nav > a:not([aria-current]):hover::after { scale: 1 1; }
+}
+
+.kf-dock .kf-seg { padding: .5rem .65rem; }
+.kf-dock .kf-seg .lg { display: none; }
+.kf-dock .kf-seg .sh { display: inline; }
+@media (hover: hover) and (pointer: fine) {
+  .kf-dock:is(:hover, :focus-within) .kf-seg { padding-inline: .8rem; }
+  .kf-dock:is(:hover, :focus-within) .kf-seg .lg { display: inline; animation: kf-seg-in .22s var(--ease) both; }
+  .kf-dock:is(:hover, :focus-within) .kf-seg .sh { display: none; }
+}
+@keyframes kf-seg-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .dd:not(.big) .dd-b::after, .top nav > a::after, .kf-seg .lg { transition: none; animation: none; }
+}
+
+@media (min-width: 80rem) {
+  body .invbar .bar { flex: 0 1 49rem; }
+  body .invbar .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) auto; }
+}

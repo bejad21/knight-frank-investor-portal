@@ -5,6 +5,7 @@ import { leave, push } from '@/lib/sync';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import gsap from 'gsap';
 import { createPortal } from 'react-dom';
 import { ADVISORS } from '@/lib/domain';
 import { Channels, Tav, contactFor } from './Contact';
@@ -55,6 +56,14 @@ interface OpenMenu {
 
 export function Header({ nav }: { nav: NavKey }) {
   const { design, settings, saved, profile } = usePortal();
+  const count = useRef<HTMLElement>(null);
+  const savedBefore = useRef(saved.length);
+  useEffect(() => {
+    if (savedBefore.current === saved.length) return;
+    savedBefore.current = saved.length;
+    if (!count.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.fromTo(count.current, { scale: 1.45 }, { scale: 1, duration: 0.55, ease: 'back.out(2.4)', overwrite: true });
+  }, [saved.length]);
   const view = useDefaultView();
   const [menu, setMenu] = useState<OpenMenu | null>(null);
   const [phoneMenu, setPhoneMenu] = useState(false);
@@ -112,7 +121,7 @@ export function Header({ nav }: { nav: NavKey }) {
           <Link href={`${root}/search?view=${view}`} {...current('search')}>Investments</Link>
           <Link href={`${root}/portfolio`} {...current('portfolio')}>Portfolio</Link>
           <Link href={`${root}/shortlist`} {...current('shortlist')}>
-            Shortlist <b>{saved.length}</b>
+            Shortlist <b ref={count}>{saved.length}</b>
           </Link>
         </nav>
         <div className="tools">
