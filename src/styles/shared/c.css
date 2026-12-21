@@ -1143,7 +1143,7 @@ dialog.enq { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2r
 .lb .view img.in-r { animation: lbin-r .35s cubic-bezier(.22, 1, .36, 1); }
 @media (prefers-reduced-motion: reduce) { .lb .view img.in-l, .lb .view img.in-r { animation: none; } }
 .seam, .seam .wrap, .seam-in { pointer-events: none; }
-.seam-in > * { pointer-events: auto; }
+.seam-in > *, .seam .eg a, .seam .eg button { pointer-events: auto; }
 @media (min-width: 60.01rem) and (max-width: 75rem) {
   .seam .wrap { margin-left: var(--L); width: calc(100% - var(--L) - 26rem); padding-inline: 0 1.25rem; }
   .seam-in { grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); gap: 1rem; padding: .9rem .9rem .9rem 1.1rem; }
