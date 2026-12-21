@@ -235,3 +235,4 @@ div.cards.crows:has(> .kc-row) { grid-template-columns: minmax(0, 1fr); gap: 0; 
   .kc-plate .kc-big dt, .kc-plate .kc-big dd small, .kc-plate .kc-big .na { color: var(--grey); }
 }
 @media (max-width: 40rem) { .card.kc.kc-row .csl img { object-fit: cover; } }
+@media (max-width: 75rem) { div.cards.sim.crows > .kc-row:nth-child(n+4) { display: none; } }

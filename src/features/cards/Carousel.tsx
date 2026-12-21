@@ -21,7 +21,7 @@ export function Carousel({ p, className, head, tail, media }: { p: Property; cla
   const name = p.confidential ? p.ref : p.name;
   const href = `${design.root}/asset/${p.slug}`;
   const slide = (id: string, i: number) => (
-    <Link key={id + i} className="csl" style={{ '--bg': `url('${photoSrc(id)}')` } as CSSProperties} href={href} data-hero tabIndex={-1}>
+    <Link key={id + i} className="csl" style={{ '--bg': `url('${photoSrc(id)}')` } as CSSProperties} href={href} data-hero tabIndex={-1} aria-label={i === 0 ? name : undefined} aria-hidden={i === 0 ? undefined : true}>
       <img
         src={photoSrc(id)}
         srcSet={`${photoSrc(id)} 900w, ${photoSrc(id, true)} 2000w`}

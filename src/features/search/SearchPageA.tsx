@@ -43,7 +43,7 @@ export function Seg<K extends string>({ name, items, value, onPick }: { name: st
   return (
     <div className="seg" role="group" aria-label={name}>
       {items.map(([k, t, ic]) => (
-        <button key={k} type="button" aria-pressed={value === k} onClick={() => onPick(k)}>
+        <button key={k} type="button" aria-label={t} aria-pressed={value === k} onClick={() => onPick(k)}>
           {ic && <svg viewBox="0 0 20 20" aria-hidden="true">{IC[ic]}</svg>}
           <span>{t}</span>
         </button>
@@ -66,11 +66,10 @@ const pageOf = (f: Filters, n: number) => {
   return { pages, cur, from: (cur - 1) * PER, to: Math.min(n, cur * PER) };
 };
 
-/** True on a phone or small tablet, where Cards is offered before Split; read after mount. */
 function useNarrow(): boolean {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
-    const q = matchMedia('(max-width: 64rem)');
+    const q = matchMedia('(max-width: 75rem)');
     const set = () => setNarrow(q.matches);
     set();
     q.addEventListener('change', set);
@@ -83,13 +82,25 @@ function useNarrow(): boolean {
 function useWideDefault(): View {
   const [view, setView] = useState<View>('split');
   useEffect(() => {
-    const q = matchMedia('(min-width: 1200px)');
+    const q = matchMedia('(min-width: 75.01rem)');
     const set = () => setView(q.matches ? 'split' : 'cards');
     set();
     q.addEventListener('change', set);
     return () => q.removeEventListener('change', set);
   }, []);
   return view;
+}
+
+function useLensWide(): boolean {
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const q = matchMedia('(min-width: 75.01rem)');
+    const set = () => setWide(q.matches);
+    set();
+    q.addEventListener('change', set);
+    return () => q.removeEventListener('change', set);
+  }, []);
+  return wide;
 }
 
 /** Investments: filters, a summary line, and the results as split, cards, table or map. */
@@ -303,15 +314,19 @@ function SplitView({ f, hits, root, onCount }: { f: Filters; hits: Property[]; r
   const [area, setArea] = useState<AreaState>({ show: hits, narrowed: false });
   const [pg, setPg] = useState(Math.max(1, Number(f.pg) || 1));
   const { design } = usePortal();
-  const lens = design.key === 'a';
+  const lensWide = useLensWide();
+  const lens = design.key === 'a' && lensWide;
   const [picked, setPicked] = useState<string | null>(null);
   const key = area.show.map((p) => p.slug).join();
   const lastKey = useRef<string | null>(null);
+  const closing = useRef<Animation | null>(null);
   const pickedP = lens && picked ? hits.find((h) => h.slug === picked) : undefined;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** Opens an investment over the map, first bringing the map to the top of the screen so the panel is whole. */
   const open = (slug: string) => {
+    closing.current?.cancel();
+    closing.current = null;
     setPicked(slug);
     const col = document.querySelector<HTMLElement>('.split .mapcol');
     if (!col || matchMedia('(max-width: 75rem)').matches) return;
@@ -327,7 +342,13 @@ function SplitView({ f, hits, root, onCount }: { f: Filters; hits: Property[]; r
     };
     if (!el || calm()) { done(); return; }
     const a = el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 320, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'forwards' });
-    a.onfinish = () => { done(); setTimeout(() => a.cancel(), 80); };
+    closing.current = a;
+    a.onfinish = () => {
+      if (closing.current !== a) return;
+      closing.current = null;
+      done();
+      setTimeout(() => a.cancel(), 80);
+    };
   };
 
   // The panel slides in when something is chosen, and Escape closes it.
@@ -374,7 +395,7 @@ function SplitView({ f, hits, root, onCount }: { f: Filters; hits: Property[]; r
     <div className="split">
       <div className="lcol">
         <div className="cards">
-          {shown.length ? shown.map((c) => (lens ? <LensRow key={c.slug} p={c} selected={picked === c.slug} onOpen={open} /> : <ListingCard key={c.slug} p={c} />)) : (
+          {shown.length ? shown.map((c) => (lens ? <LensRow key={c.slug} p={c} selected={picked === c.slug} onOpen={open} /> : <ListingCard key={c.slug} p={c} row />)) : (
             <div className="nores" role="status">
               <h3>No investments in this map area</h3>
               <p>Move or zoom the map to look somewhere else. {hits.length} {hits.length === 1 ? 'investment matches' : 'investments match'} your search elsewhere.</p>

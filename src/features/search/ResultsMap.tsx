@@ -57,7 +57,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
   const marks = useRef<Marker[]>([]);
   const armed = useRef<string | null>(null);
   const [layer, setLayer] = usePersisted<Layer>('maplayer', 'map');
-  const [moveSearch, setMoveSearch] = usePersisted<boolean>('sam2', false);
+  const [moveSearch, setMoveSearch] = useState(false);
   const [here, setHere] = useState(false);
   const [pill, setPill] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -168,6 +168,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
 
   useEffect(() => {
     let dead = false;
+    let ro: ResizeObserver | undefined;
     (async () => {
       try {
         const ml = await import('maplibre-gl');
@@ -184,6 +185,8 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
           attributionControl: { compact: true },
         });
         map.current = m;
+        ro = new ResizeObserver(() => m.resize());
+        ro.observe(el.current);
         m.addControl(new ml.NavigationControl({ showCompass: layer === '3d', visualizePitch: true }), 'top-right');
         m.on('load', () => { fitAll(0); layout(); });
         m.on('moveend', (e) => {
@@ -205,6 +208,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
     window.addEventListener('kf:mapfit', onFit);
     return () => {
       dead = true;
+      ro?.disconnect();
       window.removeEventListener('kf:mapfit', onFit);
       marks.current.forEach((k) => k.remove());
       marks.current = [];
@@ -260,7 +264,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
       </div>
       <div className="mapbtns">
         <button className="btn here" hidden={!here} onClick={() => { refine(true); setHere(false); }}>Search this area</button>
-        <button className="btn ghost fit" onClick={() => window.dispatchEvent(new CustomEvent('kf:mapfit'))}>Show all {list.length}</button>
+        <button className="btn ghost fit" onClick={() => window.dispatchEvent(new CustomEvent('kf:mapfit'))} aria-label={`Show all ${list.length} on the map`}>Show all</button>
       </div>
       <LayerControl layer={layer} onPick={pick} />
       <label className="sam">
@@ -278,7 +282,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
         />{' '}
         Search as I move the map
       </label>
-      <p className="mcount" aria-live="polite" hidden={pill == null}>{pill}</p>
+      <p className="sr" aria-live="polite">{pill}</p>
     </>
   );
 }

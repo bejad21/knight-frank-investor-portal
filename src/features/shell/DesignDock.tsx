@@ -28,6 +28,7 @@ export function DesignDock() {
             <a
               key={key}
               className="kf-seg"
+              aria-label={label}
               href={here ? '#' : DESIGNS[key].root + tail}
               aria-current={here ? 'true' : undefined}
               onClick={(e) => {

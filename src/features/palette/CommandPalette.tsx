@@ -29,7 +29,7 @@ export function CommandPalette() {
   const opener = useRef<HTMLElement | null>(null);
 
   // Phones have no room for the split map, so browsing opens as cards there.
-  const view = typeof matchMedia === 'function' && matchMedia('(max-width: 64rem)').matches ? 'cards' : 'split';
+  const view = typeof matchMedia === 'function' && matchMedia('(max-width: 75rem)').matches ? 'cards' : 'split';
   const all = useMemo(() => (open ? entries(view, settings, staff) : []), [open, view, settings, staff]);
   const found = useMemo(() => findEntries(all, q), [all, q]);
 

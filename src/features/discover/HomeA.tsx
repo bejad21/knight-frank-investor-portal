@@ -65,7 +65,7 @@ export function HomeA() {
               {SECTORS.map(([k, n, id]) => (
                 <li key={k}>
                   <Link href={`${root}/search?sector=${k}&view=${view}`} aria-label={`${n}, ${opportunities(count('asset_class', k))}`}>
-                    <Photo id={id} big />
+                    <Photo id={id} />
                     <span className="lab">
                       <b>{SECTOR_SHORT[k]}</b>
                       <small>{opportunities(count('asset_class', k))}</small>
@@ -125,29 +125,33 @@ export function HomeA() {
   );
 }
 
+const REGION_KEYS = REGIONS.map(([k]) => k);
+
 /** The region slideshow: a new region every five seconds, paused while one of the region links is pointed at. */
 function Hero() {
   const { design } = usePortal();
   const view = useDefaultView();
   const [current, setCurrent] = useState('middle_east');
   const hold = useRef(false);
-  const keys = REGIONS.map(([k]) => k);
+  const [seen, setSeen] = useState(() => new Set([current, REGION_KEYS[(REGION_KEYS.indexOf(current) + 1) % REGION_KEYS.length]]));
+  useEffect(() => {
+    const next = REGION_KEYS[(REGION_KEYS.indexOf(current) + 1) % REGION_KEYS.length];
+    setSeen((s) => (s.has(current) && s.has(next) ? s : new Set([...s, current, next])));
+  }, [current]);
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setInterval(() => {
-      if (!hold.current && !document.hidden) setCurrent((c) => keys[(keys.indexOf(c) + 1) % keys.length]);
+      if (!hold.current && !document.hidden) setCurrent((c) => REGION_KEYS[(REGION_KEYS.indexOf(c) + 1) % REGION_KEYS.length]);
     }, 5000);
     return () => clearInterval(timer);
-    // The key list never changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <section className="hero hs-b">
       <div className="stage">
         {REGIONS.map(([k, , id]) => (
-          <Photo key={k} id={id} big data-r={k} className={k === current ? 'on' : ''} />
+          seen.has(k) ? <Photo key={k} id={id} big data-r={k} className={k === current ? 'on' : ''} /> : null
         ))}
         <div className="cap">
           <h1>Where are you looking to invest?</h1>

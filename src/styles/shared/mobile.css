@@ -361,7 +361,7 @@
 @media (max-width: 40rem) {
   .place { height: min(33rem, 74svh); background: var(--white); }
   .place .pane { inset: 0 0 3.5rem; }
-  .place .mosaic { height: calc(100% - 3.5rem); }
+  .place .mosaic { height: 100%; }
   .place .mosaic.m5, .place .mosaic.m4, .place .mosaic { grid-template-rows: minmax(0, 1fr) 5.5rem; }
   .place .mosaic.m5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .place .mosaic.m4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

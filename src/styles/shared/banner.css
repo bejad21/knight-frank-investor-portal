@@ -49,7 +49,7 @@ html { scroll-padding-top: 5rem; }
 @media (min-width: 72.01rem) {
   .top .mbtn > svg.bn-globe { display: block; width: 1.2rem; height: 1.2rem; fill: currentColor; stroke: none; rotate: none; }
 }
-@media (min-width: 56.01rem) and (max-width: 100rem) { .top .kf-cmdk { width: 2.85rem; justify-content: center; padding: 0; } .top .kf-cmdk span, .top .kf-cmdk kbd { display: none; } }
+@media (min-width: 56.01rem) { .top .kf-cmdk { width: 2.85rem; justify-content: center; padding: 0; } .top .kf-cmdk span, .top .kf-cmdk kbd { display: none; } }
 @media (min-width: 56.01rem) and (max-width: 82rem) { .bn-cli { display: none; } .top nav > a { padding: 0 .65rem; } .top .askai span { white-space: nowrap; } }
 @media (min-width: 56.01rem) and (max-width: 64rem) { .top nav > a { padding: 0 .45rem; font-size: var(--t-14); } .top .cm-wrap { padding-left: .5rem; } .top .askai { padding: 0 .7rem; } .top .askai span { display: none; } }
 @media (max-width: 56rem) { .bn-cli { display: none; } }
@@ -84,7 +84,7 @@ html { scroll-padding-top: 5rem; }
 
 /* things that stick to the top of the page now stop under the bar */
 .side { top: 5.25rem; }
-@media (min-width: 64.01rem) { .split .mapcol { top: 4.75rem; height: calc(100vh - 5.5rem); } }
+@media (min-width: 75.01rem) { .split .mapcol { top: 4.75rem; height: calc(100vh - 5.5rem); } }
 .jump { top: 4rem; }
 .admedit .admprev.side { top: 5.25rem; }
 .av-fl { top: 5rem; }

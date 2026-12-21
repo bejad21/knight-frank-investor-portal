@@ -42,7 +42,7 @@ export function Dropdown({ name, value, choices, onChange, count, big }: Props) 
     const h = Math.min(ul?.scrollHeight ?? 0, 18 * 16);
     const up = innerHeight - r.bottom < h + 12 && r.top > h;
     setPos({
-      left: Math.max(8, Math.min(r.left, innerWidth - Math.max(r.width, 200) - 8)),
+      left: Math.max(8, Math.min(r.left, innerWidth - Math.max(ul?.offsetWidth ?? 0, r.width, 200) - 8)),
       minWidth: Math.max(r.width, 176),
       ...(up ? { bottom: innerHeight - r.top + 4 } : { top: r.bottom + 4 }),
     });

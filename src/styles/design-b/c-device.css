@@ -87,3 +87,10 @@
 
 @media (min-width: 40.01rem) and (max-width: 60rem) { .place { height: min(34rem, 60vh); } .place .mosaic.m5, .place .mosaic.m4 { grid-template-rows: minmax(0, 1fr) 7rem; } }
 @media (min-width: 40.01rem) and (max-width: 60rem) { .place .mosaic { height: calc(100% - 4rem); } }
+
+@media (max-width: 22.49rem) {
+  body .top .wrap { gap: .4rem; padding-inline: .5rem; }
+  body .top .wrap > a:first-of-type img { width: 4.6rem; }
+  body .top .tools { gap: 0; }
+  body .top .tools > .kf-cmdk, body .top .tools > .askai, body .top .tools > .mbtn { width: 2.5rem; min-width: 2.5rem; padding-inline: 0; }
+}

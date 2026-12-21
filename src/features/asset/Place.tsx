@@ -106,7 +106,6 @@ export function Place({ p, onOpenPhoto }: { p: Property; onOpenPhoto: (i: number
                 </button>
               ))}
             </div>
-            <button className="allph" data-lb="0" onClick={() => onOpenPhoto(0)}>View {N} photographs</button>
           </>
         )}
         {view === 'map' && <DetailMap p={p} exact={exact} layer={layer} onLayer={(l) => { setLayer(l); remember('layer', l); }} />}
@@ -126,6 +125,7 @@ function DetailMap({ p, exact, layer, onLayer }: { p: Property; exact: boolean; 
     if (layer !== '3d') return;
     let map: MapLibreMap | null = null;
     let dead = false;
+    let ro: ResizeObserver | undefined;
     setFailed(false);
     (async () => {
       try {
@@ -138,11 +138,14 @@ function DetailMap({ p, exact, layer, onLayer }: { p: Property; exact: boolean; 
         pin.className = 'pin3d';
         pin.innerHTML = `${PIN_SVG}<span>${exact ? esc(p.name) : 'Approximate position'}</span>`;
         new ml.Marker({ element: pin, anchor: 'bottom' }).setLngLat([at[1], at[0]]).addTo(map);
+        const m3 = map;
+        ro = new ResizeObserver(() => m3?.resize());
+        ro.observe(host.current);
       } catch {
         if (!dead) setFailed(true);
       }
     })();
-    return () => { dead = true; map?.remove(); };
+    return () => { dead = true; ro?.disconnect(); map?.remove(); };
     // The pin position is fixed for an investment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layer, p.slug, exact]);
@@ -157,7 +160,7 @@ function DetailMap({ p, exact, layer, onLayer }: { p: Property; exact: boolean; 
             {failed && <p className="note" style={{ padding: '2rem' }}>The 3D map needs an internet connection.</p>}
           </div>
         ) : (
-          <div className="gframe"><iframe title={`${layer === 'sat' ? 'Satellite map' : 'Map'} of the area around ${p.name}`} src={src} referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+          <GFrame title={`${layer === 'sat' ? 'Satellite map' : 'Map'} of the area around ${p.name}`} src={src} />
         )}
       </div>
       <LayerControl layer={layer} onPick={onLayer} />
@@ -165,6 +168,27 @@ function DetailMap({ p, exact, layer, onLayer }: { p: Property; exact: boolean; 
       <a className="alt" target="_blank" rel="noopener" href={gmaps('map', at)}>Open in Google Maps</a>
     </>
   );
+}
+
+/**
+ * A Google embed that fills its box. The embed draws itself once at the size it first sees and never follows the box
+ * after that, so on a phone or tablet (tab switch, turning the screen, the address bar moving) it ended up filling only a
+ * corner. This waits for the box to hold still, then loads the embed again at the new size.
+ */
+function GFrame({ title, src }: { title: string; src: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState('');
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const read = () => { if (el.clientWidth > 8 && el.clientHeight > 8) setSize(`${Math.round(el.clientWidth / 8)}x${Math.round(el.clientHeight / 8)}`); };
+    const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(read, 300); });
+    ro.observe(el);
+    read();
+    return () => { clearTimeout(t); ro.disconnect(); };
+  }, []);
+  return <div className="gframe" ref={box}>{size && <iframe key={size} title={title} src={src} referrerPolicy="no-referrer-when-downgrade" allowFullScreen />}</div>;
 }
 
 function Street({ p, exact }: { p: Property; exact: boolean }) {
@@ -186,12 +210,11 @@ function Street({ p, exact }: { p: Property; exact: boolean }) {
   const walk = !pano || pano[2] === 1;
   return (
     <>
-      <div className="gframe"><iframe title={`Street view near ${p.name}. Drag to look around; select the road or an arrow to move.`} src={src} referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+      <GFrame title={`Street view near ${p.name}. Drag to look around; select the road or an arrow to move.`} src={src} />
       <p className="honest">
         {walk ? <><Sample what="Google street view, close to a sample location." /> Drag to look around, select the road or an arrow to move along the street.</>
           : <><b>Look around only.</b> Google has a single 360° photo near this sample location rather than a drivable street, so you can look around but not move. This comes from Google; the map layers show the area.</>}
       </p>
-      <a className="alt" target="_blank" rel="noopener" href={link}>Open in Google Maps</a>
     </>
   );
 }
