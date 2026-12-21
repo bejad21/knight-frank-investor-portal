@@ -5,6 +5,7 @@ import place from '@/data/place.json';
 import { LayerControl, type Layer } from '@/features/map/layers';
 import { Photo } from '@/features/shell/Photo';
 import { usePortal } from '@/features/shell/portal';
+import { closeCredit } from '@/lib/mapCredit';
 import type { Property } from '@/lib/types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 
@@ -133,6 +134,7 @@ function DetailMap({ p, exact, layer, onLayer }: { p: Property; exact: boolean; 
         await import('maplibre-gl/dist/maplibre-gl.css');
         if (dead || !host.current) return;
         map = new ml.Map({ container: host.current, style: 'https://tiles.openfreemap.org/styles/liberty', center: [at[1], at[0]], zoom: exact ? 16.2 : 13.6, pitch: 62, bearing: -20, cooperativeGestures: true, attributionControl: { compact: true } });
+        closeCredit(map);
         map.addControl(new ml.NavigationControl({ visualizePitch: true }), 'top-right');
         const pin = document.createElement('div');
         pin.className = 'pin3d';

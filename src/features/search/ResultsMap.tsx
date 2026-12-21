@@ -9,6 +9,7 @@ import { kind, place } from '@/lib/format';
 import { opportunities } from '@/lib/mandate';
 import { convert, money, priceYield, yieldOf } from '@/lib/money';
 import { usePersisted } from '@/lib/store';
+import { closeCredit } from '@/lib/mapCredit';
 import type { Property } from '@/lib/types';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 
@@ -185,6 +186,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
           attributionControl: { compact: true },
         });
         map.current = m;
+        closeCredit(m);
         ro = new ResizeObserver(() => m.resize());
         ro.observe(el.current);
         m.addControl(new ml.NavigationControl({ showCompass: layer === '3d', visualizePitch: true }), 'top-right');
@@ -280,7 +282,7 @@ export function ResultsMap({ list, withList, onArea, picked = null, onPick }: Pr
             toast(on ? 'The list now follows the map' : 'The list no longer follows the map');
           }}
         />{' '}
-        Search as I move the map
+        Search as I move
       </label>
       <p className="sr" aria-live="polite">{pill}</p>
     </>

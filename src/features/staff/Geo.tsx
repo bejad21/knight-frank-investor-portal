@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { STYLE_FLAT } from '@/features/map/layers';
 import { SEED, type Draft } from '@/lib/admin';
 import { REGIONS, labelOf } from '@/lib/domain';
+import { closeCredit } from '@/lib/mapCredit';
 import { AdmIcon } from './AdmIcon';
 
 const CC_BY_COUNTRY: Record<string, string> = { Singapore: 'SG', Japan: 'JP', 'Hong Kong SAR': 'HK', India: 'IN', Australia: 'AU', Netherlands: 'NL', Germany: 'DE', Spain: 'ES', France: 'FR', Italy: 'IT', 'United Kingdom': 'GB', 'United States': 'US', 'South Africa': 'ZA', Kenya: 'KE', Egypt: 'EG', 'United Arab Emirates': 'AE', 'Saudi Arabia': 'SA', Qatar: 'QA', Canada: 'CA', Brazil: 'BR', Mexico: 'MX' };
@@ -74,6 +75,7 @@ export function Geo({ f, set }: { f: Draft; set: (patch: Partial<Draft>) => void
         if (gone || !box.current) return;
         if (!map.current) {
           map.current = new ml.Map({ container: box.current, style: STYLE_FLAT, center: at, zoom: 15, attributionControl: { compact: true } });
+          closeCredit(map.current);
           map.current.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
           marker.current = new ml.Marker({ draggable: true, color: '#d0103a' }).setLngLat(at).addTo(map.current);
           marker.current.on('dragend', () => {

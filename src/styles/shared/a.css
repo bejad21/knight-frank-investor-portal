@@ -13,11 +13,26 @@
 .login figcaption { position: absolute; z-index: 1; left: var(--pad); bottom: 3rem; right: var(--pad); color: var(--white); }
 .login h1 { font-size: clamp(2.25rem, 4.2vw, 3.75rem); max-width: 14ch; line-height: 1.05; }
 .login section { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding: 3rem; }
-.login section > img { background: none; }
+.login section > img { background: none; margin-left: -.25rem; }
 .login form { display: grid; gap: 1.25rem; }
 .login h2 { font-size: var(--t-34); }
 .login input { color: var(--ink); min-height: 3.25rem !important; border-color: var(--white) !important; }
 .login .btn { min-height: 3.25rem; }
+.login .ff { position: relative; }
+.login .ff input { width: 100%; min-height: 3.5rem !important; padding: 1.35rem 3.25rem .4rem 1rem; background: var(--white); color: var(--ink); border: 1px solid var(--white) !important; font: inherit; font-size: 1rem; transition: box-shadow .2s; }
+.login .ff input:focus { outline: none; box-shadow: 0 0 0 3px rgb(255 255 255 / .28); }
+.login .ff label { position: absolute; left: 1rem; top: 1.05rem; color: #6d706d; font-size: 1rem; font-weight: 400; pointer-events: none; transform-origin: left; transition: top .25s, font-size .25s, color .25s; }
+.login .ff input:focus + label, .login .ff input:not(:placeholder-shown) + label { top: .5rem; font-size: .75rem; }
+.login .ff svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: #6d706d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.login .ff .eye { position: absolute; right: .35rem; top: .5rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; }
+.login .ff .eye svg { pointer-events: none; }
+.login .ff input:placeholder-shown ~ .eye { display: none; }
+.login .ff .eye:hover svg { stroke: var(--ink); }
+.login .ff .eye:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+.login .btn { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.login .btn svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: translate .3s; }
+.login .btn:hover svg { translate: 5px 0; }
+@media (prefers-reduced-motion: reduce) { .login .ff input, .login .ff label, .login .btn svg { transition: none; } }
 .login form p, .small { font-size: var(--t-14); color: #cfd1cf; }
 
 .hero { display: grid; grid-template-columns: 1fr 26rem; min-height: min(38rem, calc(100vh - 13rem)); }

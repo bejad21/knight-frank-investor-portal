@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SaveButton } from '@/features/cards/buttons';
-import { FitText } from '@/features/cards/PhotoBox';
 import { ListingCard } from '@/features/cards/ListingCard';
 import { LensPanel, LensRow } from '@/features/cards/LensRow';
 import { Photo } from '@/features/shell/Photo';
@@ -17,6 +16,7 @@ import { chips, cleanFilters, filtersToQuery, fit, readFilters, search } from '@
 import { understand } from '@/lib/understand';
 import type { Filters, Property } from '@/lib/types';
 import { Dropdown, type Choice } from './Dropdown';
+import { TableFit } from './TableFit';
 import { ResultsMap, markPin, type AreaState } from './ResultsMap';
 import { MI, filterCount, moreCount } from './more';
 import { MoreFilters } from './MoreFilters';
@@ -533,7 +533,6 @@ function Rows({ list }: { list: Property[] }) {
           </thead>
           <tbody>
             {list.map((p) => {
-              const miss = fit(p, mandate).miss.length > 0;
               return (
                 <tr key={p.slug}>
                   <th scope="row">
@@ -547,7 +546,7 @@ function Rows({ list }: { list: Property[] }) {
                   <td className="n">{incomeOf(p, settings)}</td>
                   <td className="n">{sqm(p.size_sqm, settings)}</td>
                   <td>{tenureOf(p)}</td>
-                  <td className={miss ? 'flag' : ''}><FitText p={p} /></td>
+                  <td><TableFit p={p} /></td>
                   <td><SaveButton p={p} /></td>
                 </tr>
               );

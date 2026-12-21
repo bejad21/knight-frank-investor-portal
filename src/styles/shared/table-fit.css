@@ -1,0 +1,9 @@
+.tf { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.tf-bar { display: inline-flex; gap: 3px; }
+.tf-bar i { width: .5rem; height: 1rem; background: var(--line); }
+.tf-bar i.on { background: var(--ink); }
+.tf.all .tf-bar i.on { background: var(--red); }
+.tf b { font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) {
+  .tbl .save::after, .tbl .save::before { display: none; }
+}

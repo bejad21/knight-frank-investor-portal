@@ -94,7 +94,7 @@ export function ShortlistPage({ initialTab }: { initialTab?: Tab }) {
 
   const mine = saved.map(bySlug).filter((p): p is NonNullable<typeof p> => !!p);
   const recs = ALL.filter((p) => !saved.includes(p.slug) && p.status === 'available')
-    .sort((a, b) => fit(b, mandate).met - fit(a, mandate).met || boost(b) - boost(a) || (b.yield_pct ?? 0) - (a.yield_pct ?? 0)).slice(0, design.key === 'b' ? 4 : 3);
+    .sort((a, b) => fit(b, mandate).met - fit(a, mandate).met || boost(b) - boost(a) || (b.yield_pct ?? 0) - (a.yield_pct ?? 0)).slice(0, design.key === 'c' ? 3 : 4);
 
   const TABS: [Tab, string, number | null][] = [['saved', 'Saved', mine.length], ['compare', 'Compare', cmp.length], ['mand', 'Mandate', null], ['act', 'Activity', null]];
   const on: Tab = TABS.some(([k]) => k === tabParam) ? (tabParam as Tab) : idsParam !== null ? 'compare' : (initialTab ?? 'saved');

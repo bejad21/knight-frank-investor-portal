@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { usePortal } from '@/features/shell/portal';
 import { Photo } from '@/features/shell/Photo';
 import { signIn } from './actions';
@@ -9,6 +9,7 @@ import { signIn } from './actions';
 export function Login() {
   const { design } = usePortal();
   const [state, action, busy] = useActionState(signIn, {});
+  const [show, setShow] = useState(false);
   return (
     <main id="main" className="login">
       <figure>
@@ -22,15 +23,22 @@ export function Login() {
         <form action={action}>
           <h2>Sign in</h2>
           <input type="hidden" name="root" value={design.root} />
-          <label className="field">
-            <span>Email</span>
-            <input type="email" name="email" autoComplete="username" required />
-          </label>
-          <label className="field">
-            <span>Password</span>
-            <input type="password" name="pw" autoComplete="current-password" required />
-          </label>
-          <button className="btn" aria-disabled={busy || undefined}>Sign in</button>
+          <div className="ff">
+            <input id="login-email" type="email" name="email" autoComplete="username" placeholder=" " required />
+            <label htmlFor="login-email">Email</label>
+          </div>
+          <div className="ff">
+            <input id="login-pw" type={show ? 'text' : 'password'} name="pw" autoComplete="current-password" placeholder=" " required />
+            <label htmlFor="login-pw">Password</label>
+            <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'Hide characters' : 'Show characters'} aria-pressed={show}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                {!show && <path d="M4 4l16 16" />}
+              </svg>
+            </button>
+          </div>
+          <button className="btn" aria-disabled={busy || undefined}>Sign in<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
           <p>Sign in with your sample account details.</p>
           {state.error && <p role="alert">{state.error}</p>}
         </form>
