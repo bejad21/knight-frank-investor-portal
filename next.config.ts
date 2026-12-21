@@ -14,6 +14,7 @@ const config: NextConfig = {
   /* lets the dev server answer a browser opened on 127.0.0.1, which the visual tests use */
   allowedDevOrigins: ['127.0.0.1'],
   devIndicators: false,
+  experimental: { globalNotFound: true },
   images: { unoptimized: true },
   /* the gateway code is loaded by file path at run time, so it must ship with the AI routes */
   outputFileTracingIncludes: {

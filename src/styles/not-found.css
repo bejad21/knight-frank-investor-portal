@@ -1,0 +1,28 @@
+@font-face { font-family: 'KF Serif'; src: url(/assets/fonts/newsreader-latin.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'KF Sans'; src: url(/assets/fonts/geist-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+.nf { --red: #d0103a; --red-dark: #a80d2f; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100svh; background: #202320; color: #fff; font-family: 'KF Sans', system-ui, sans-serif; }
+.nf-in { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: clamp(1.5rem, 6vw, 5rem); }
+.nf-logo { display: inline-block; align-self: flex-start; margin-bottom: clamp(1.5rem, 6vh, 4rem); }
+.nf-logo img { display: block; background: none; width: 7.5rem; height: auto; }
+.nf-code { margin: 0; font-size: .875rem; font-weight: 600; letter-spacing: .02em; color: rgb(255 255 255 / .6); }
+.nf h1 { margin: 0; max-width: 16ch; font: 500 clamp(2.25rem, 4.6vw, 4rem)/1.04 'KF Serif', Georgia, serif; letter-spacing: -.012em; text-wrap: balance; }
+.nf-say { margin: 0; max-width: 34ch; font-size: 1.0625rem; line-height: 1.5; color: rgb(255 255 255 / .8); }
+.nf-go { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.nf-b { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.4rem; font-size: 1rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; transition: background-color .16s, border-color .16s, color .16s; }
+.nf-red { background: var(--red); color: #fff; }
+.nf-red:hover { background: var(--red-dark); }
+.nf-ghost { border-color: rgb(255 255 255 / .5); color: #fff; }
+.nf-ghost:hover { background: #fff; color: #202320; border-color: #fff; }
+.nf-b:focus-visible, .nf-logo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.nf-ph { position: relative; min-height: 18rem; overflow: hidden; }
+.nf-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.nf-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, #202320, rgb(32 35 32 / 0) 35%); }
+
+@media (max-width: 48rem) {
+  .nf { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(14rem, 34svh); }
+  .nf-in { padding: 1.5rem; }
+  .nf-logo { margin-bottom: 1.5rem; }
+  .nf-ph::after { background: linear-gradient(to bottom, #202320, rgb(32 35 32 / 0) 30%); }
+}
+@media (max-width: 24rem) { .nf-b { flex: 1 1 100%; } }
