@@ -4,10 +4,11 @@ What each page does, in the order an investor meets them. All data is sample dat
 
 ## Header and account
 
-- Search box (Ctrl K) that reaches any page: investments, shortlist, activity, NDAs, profile, holdings.
+- Search button (or Ctrl K) that reaches any page: investments, shortlist, activity, NDAs, profile, holdings.
 - Currency switch, area units (sq m or sq ft) and yield basis (as quoted, or after buying costs). They apply to every page.
 - Account menu: profile (name, role, company, contact details, photo), messages you've sent to Knight Frank, documents you've downloaded, the staff desk and a reset for the sample data.
 - Messages to Knight Frank keep a record of what you sent, with a "Sent" label and the real date and time.
+- An address that doesn't exist shows a branded "page not found" screen with links back to Discover and Investments.
 
 ## Discover
 

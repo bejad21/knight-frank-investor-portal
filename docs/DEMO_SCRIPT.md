@@ -6,9 +6,9 @@ Written for the presenter. Everything shown is sample data and the page says so.
 
 | Min | Show | Say |
 |---|---|---|
-| 0:00 | `/a`: press **Sign in** | "A real sign-in. The demonstration details are filled in for you." |
+| 0:00 | `/a`: press **Sign in** | "A real sign-in. Type the sample investor details: investor@sample.kf and its password." |
 | 0:30 | Discover: pick a region, then an asset class | "The page opens with this investor's mandate and recommends investments, each with its reasons." |
-| 1:30 | Switch design with the control at the bottom left: B, then C, then back to A | "Three designs, one product. Only Discover and Investments differ." |
+| 1:30 | Switch design with the A B C control at the bottom left: B, then C, then back to A | "Three designs, one product. Only Discover and Investments differ." |
 | 2:30 | Investments: filters, then split, cards, table and map. Switch currency and yield basis | "Filters are in the address, so a view can be shared. Figures can be shown as quoted or after buying costs." |
 | 4:00 | Open Falcon Square Offices: photos, value drivers, peers and mandate fit, returns, the area | "Cautious, base and strong cases, and the figures behind them." |
 | 5:30 | Open Project Juniper: sign the sample NDA, open the data room, download a file | "Confidential listings show a code name and an approximate position. The real name and exact location are in a table the investor cannot read." |

@@ -2,7 +2,7 @@
 
 A prototype portal where private investors browse global property investments, compare them, track their portfolio and ask an AI assistant questions. It's a job-application prototype, not a Knight Frank product. Every property, price, yield and advisor is made-up sample data.
 
-**Live site:** https://knight-frank-investor-portal.vercel.app (the demo investor account is pre-filled on the sign-in page).
+**Live site:** https://knight-frank-investor-portal.vercel.app (sign in as `investor@sample.kf`; the password was sent with the application).
 
 **Technical note:** [one-page PDF](docs/TECHNICAL_NOTE.pdf) or [the full text](docs/TECHNICAL_NOTE.md).
 
@@ -10,7 +10,7 @@ A prototype portal where private investors browse global property investments, c
 
 ## Three designs, one product
 
-There are three versions. Only two pages differ: **Discover** (the home page) and **Investments** (search and results). Everything else is identical. A switch at the bottom left jumps between the designs and keeps your page.
+There are three versions. Only two pages differ: **Discover** (the home page) and **Investments** (search and results). Everything else is identical. A small A B C switch at the bottom left jumps between the designs and keeps your page. Point at it to see the full names.
 
 | | Discover | Investments |
 |---|---|---|
@@ -18,7 +18,7 @@ There are three versions. Only two pages differ: **Discover** (the home page) an
 | **B** (`/b`) | <img src="docs/screenshots/discover-b.jpg" alt="Design B Discover" width="280"><br>Full-width photo with Asset and Region tabs | <img src="docs/screenshots/investments-b.jpg" alt="Design B Investments" width="280"><br>Headline filters: "All assets in all regions" |
 | **C** (`/c`) | <img src="docs/screenshots/discover-c.jpg" alt="Design C Discover" width="280"><br>Dark index list with a rotating photo | <img src="docs/screenshots/investments-c.jpg" alt="Design C Investments" width="280"><br>Same filter row as A, compact cards |
 
-The sign-in screen is pre-filled with a sample investor. Press **Sign in**.
+Sign in as the sample investor, `investor@sample.kf`, or as staff, `admin@sample.kf`. The passwords were sent with the application.
 
 ## Pages
 
