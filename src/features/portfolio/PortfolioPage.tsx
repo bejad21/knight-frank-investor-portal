@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, type ReactNode } from 'react';
 import { Dropdown } from '@/features/search/Dropdown';
-import { PlusChart, rowsOf } from '@/features/plus/chart';
+import dynamic from 'next/dynamic';
+import { rowsOf } from '@/features/plus/chart-style';
+
+const PlusChart = dynamic(() => import('@/features/plus/chart').then((m) => m.PlusChart));
 import { usePortal } from '@/features/shell/portal';
 import { labelOf, REGIONS, SECTORS } from '@/lib/domain';
 import { date } from '@/lib/format';
@@ -104,7 +107,7 @@ function Perf({ m, pf, sig }: { m: PortfolioModel; pf: (n: number) => string; si
       <div className="two">
         <div>
           <h3>Change in value since purchase</h3>
-          <PlusChart kfc="gain" h={rowsOf(m.byGain.length)} sig={sig} option={() => gainChart(m, pf)}>
+          <PlusChart kfc="gain" h={rowsOf(m.byGain.length)} sig={sig} option={(w) => gainChart(m, pf, w)}>
             <ul className="div" aria-label="Change in value since purchase">
               {m.byGain.map((h) => <li key={h.id} className={h.gain < 0 ? 'neg' : ''}><span>{short(h.name)}</span><span className="dv" aria-hidden="true"><i style={{ width: `${(Math.abs(h.gain) / mg) * 50}%` }} /></span><b>{signed(h.gain)}</b></li>)}
             </ul>
@@ -112,7 +115,7 @@ function Perf({ m, pf, sig }: { m: PortfolioModel; pf: (n: number) => string; si
         </div>
         <div>
           <h3>Where the return came from</h3>
-          <PlusChart kfc="source" h={60} sig={sig} option={() => sourceChart(m, pf)}>
+          <PlusChart kfc="source" h={60} sig={sig} option={(w) => sourceChart(m, pf, w)}>
             <div className="sbar" role="img" aria-label="Income and change in value"><i className="t-ink" style={{ width: `${w}%` }} /><i className="t-red" style={{ width: `${(pos / (m.cum + pos)) * 100}%` }} /></div>
           </PlusChart>
           <p className="lg"><span><i className="t-ink" />Income received, about <b>{pf(m.cum)}</b></span><span><i className="t-red" />Change in value, <b>{m.cap >= 0 ? '+' : '−'}{pf(Math.abs(m.cap))}</b></span></p>

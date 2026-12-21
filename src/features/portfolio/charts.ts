@@ -1,5 +1,5 @@
 import type { EChartsCoreOption } from 'echarts/core';
-import { FONT, GREY, INK, RED, common, esc, sgn, tip } from '@/features/plus/chart';
+import { FONT, GREY, INK, RED, common, esc, sgn, tip } from '@/features/plus/chart-style';
 import { SECTOR_SHORT } from '@/lib/mandate';
 import { labelOf, SECTORS } from '@/lib/domain';
 import type { PortfolioModel, Share } from '@/lib/portfolio';
@@ -13,15 +13,16 @@ const shortName = (t: string) => {
   return (s && SECTOR_SHORT[s[0]]) || t;
 };
 
-export function gainChart(d: PortfolioModel, pf: Money): EChartsCoreOption {
+export function gainChart(d: PortfolioModel, pf: Money, w = 800): EChartsCoreOption {
   const H = d.byGain;
+  const narrow = w < 380;
   const vals = H.map((h) => +(h.gain * 100).toFixed(1));
   const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
   return {
-    ...common(), grid: { left: 150, right: 8, top: 4, bottom: 4 },
+    ...common(), grid: { left: narrow ? 104 : 150, right: narrow ? 30 : 8, top: 4, bottom: 4 },
     tooltip: tip({ trigger: 'item', formatter: (p: P) => { const h = H[p.dataIndex]; return `<b>${esc(h.name.replace('Sample ', ''))}</b><br>Cost ${pf(h.acquisition_price_usd)}, now ${pf(h.valuation_usd)}<br><b style="color:${h.gain < 0 ? RED : INK}">${sgn(h.gain * 100, 1)}</b> since purchase`; } }),
-    xAxis: { type: 'value', show: false, min: lo < 0 ? lo * 1.45 : 0, max: hi * 1.28 },
-    yAxis: { type: 'category', inverse: true, data: H.map((h) => h.name.replace('Sample ', '')), axisLine: { show: false, onZero: false }, axisTick: { show: false }, axisLabel: { color: INK, fontSize: 13, width: 134, overflow: 'break', margin: 14 } },
+    xAxis: { type: 'value', show: false, min: lo < 0 ? lo * (narrow ? 2.3 : 1.45) : 0, max: hi * (narrow ? 1.3 : 1.28) },
+    yAxis: { type: 'category', inverse: true, data: H.map((h) => h.name.replace('Sample ', '')), axisLine: { show: false, onZero: false }, axisTick: { show: false }, axisLabel: { color: INK, fontSize: narrow ? 12 : 13, width: narrow ? 96 : 134, overflow: 'break', margin: narrow ? 8 : 14 } },
     series: [{
       type: 'bar', barWidth: 14, cursor: 'default',
       data: vals.map((v) => ({ value: v, itemStyle: { color: v < 0 ? RED : INK }, label: { position: v < 0 ? 'left' : 'right' } })),
@@ -32,15 +33,19 @@ export function gainChart(d: PortfolioModel, pf: Money): EChartsCoreOption {
   };
 }
 
-export function sourceChart(d: PortfolioModel, pf: Money): EChartsCoreOption {
+export function sourceChart(d: PortfolioModel, pf: Money, w = 800): EChartsCoreOption {
   const inc = d.cum, cap = Math.max(d.cap, 0);
+  const narrow = (w * cap) / (inc + cap) < 84;
+  const capLabel = narrow
+    ? { show: true, position: 'top' as const, align: 'right' as const, offset: [((w * cap) / (inc + cap)) / 2, 0], color: INK, fontFamily: FONT, fontSize: 13, fontWeight: 600 }
+    : { show: true, position: 'insideLeft' as const, color: '#fff', fontFamily: FONT, fontSize: 13, fontWeight: 600 };
   return {
-    ...common(), grid: { left: 0, right: 0, top: 2, bottom: 2 },
+    ...common(), grid: { left: 0, right: 0, top: narrow ? 24 : 2, bottom: 2 },
     tooltip: tip({ trigger: 'item', formatter: (p: P) => `<b>${p.seriesName}</b><br>${pf(p.seriesName === 'Income received' ? d.cum : d.cap)}` }),
     xAxis: { type: 'value', show: false, max: inc + cap }, yAxis: { type: 'category', show: false, data: [''] },
     series: [
-      { name: 'Income received', type: 'bar', stack: 's', barWidth: 52, data: [inc], itemStyle: { color: INK, borderColor: '#fff', borderWidth: 1 }, label: { show: true, position: 'insideLeft', color: '#fff', fontFamily: FONT, fontSize: 13, fontWeight: 600, formatter: () => 'Income ' + pf(d.cum) } },
-      { name: 'Change in value', type: 'bar', stack: 's', barWidth: 52, data: [cap], itemStyle: { color: RED, borderColor: '#fff', borderWidth: 1 }, label: { show: true, position: 'insideLeft', color: '#fff', fontFamily: FONT, fontSize: 13, fontWeight: 600, formatter: () => (d.cap >= 0 ? '+' : '−') + pf(Math.abs(d.cap)) } },
+      { name: 'Income received', type: 'bar', stack: 's', barWidth: narrow ? 32 : 52, data: [inc], itemStyle: { color: INK, borderColor: '#fff', borderWidth: 1 }, label: { show: true, position: 'insideLeft', color: '#fff', fontFamily: FONT, fontSize: 13, fontWeight: 600, formatter: () => 'Income ' + pf(d.cum) } },
+      { name: 'Change in value', type: 'bar', stack: 's', barWidth: narrow ? 32 : 52, data: [cap], itemStyle: { color: RED, borderColor: '#fff', borderWidth: 1 }, label: { ...capLabel, formatter: () => (d.cap >= 0 ? '+' : '−') + pf(Math.abs(d.cap)) } },
     ],
   };
 }
