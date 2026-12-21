@@ -121,7 +121,7 @@ export function Header({ nav }: { nav: NavKey }) {
             <span>Search</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <button className="askai" aria-expanded="false" aria-controls="ai" onClick={() => window.dispatchEvent(new CustomEvent('kf:ai'))}>
+          <button className="askai" aria-label="Ask AI" aria-expanded="false" aria-controls="ai" onClick={() => window.dispatchEvent(new CustomEvent('kf:ai'))}>
             <Spark />
             <span>Ask AI</span>
           </button>

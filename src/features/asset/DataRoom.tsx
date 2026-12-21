@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { usePortal, type Nda } from '@/features/shell/portal';
 import { usePersisted } from '@/lib/store';
 import { LONG } from '@/lib/format';
@@ -72,6 +72,9 @@ export function DataRoom({ p }: { p: Property }) {
   const nd = useRoomAccess(p);
   const { get, log } = useRoomFiles(p);
   const [sig, setSig] = useState(profile.contact || '');
+  // The date is the visitor's own, so it is filled in the browser: the server's UTC date can differ and break hydration.
+  const [day, setDay] = useState('');
+  useEffect(() => setDay(today()), []);
   const open = !!nd;
   const signedIt = !!ndas[p.slug];
   const total = ROOM.reduce((n, g) => n + g[2].length, 0);
@@ -113,7 +116,7 @@ export function DataRoom({ p }: { p: Property }) {
             <label className="field"><span>Role</span><input name="role" required autoComplete="organization-title" defaultValue={profile.role} /></label>
             <label className="field"><span>Company</span><input name="org" required autoComplete="organization" defaultValue={profile.org} /></label>
             <label className="check"><input type="checkbox" name="ok" required /> I have authority to sign for my company and I agree to these terms</label>
-            <p className="sigpad" aria-live="polite"><small>Signature</small><span>{sig || 'Your name'}</span><small>{today()}</small></p>
+            <p className="sigpad" aria-live="polite"><small>Signature</small><span>{sig || 'Your name'}</span><small>{day}</small></p>
             <button className="btn">Sign and open the data room</button>
             <p className="note">Takes a few seconds. You can download a signed copy straight away.</p>
           </div>

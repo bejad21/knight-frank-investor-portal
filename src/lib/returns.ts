@@ -2,6 +2,7 @@ import type { Property } from './types';
 
 /** Internal rate of return of yearly cash flows, found by bisection; null when no rate between -95% and 150% fits. */
 export function irr(cf: number[]): number | null {
+  if (cf.length < 2) return null;
   const npv = (r: number) => cf.reduce((s, c, t) => s + c / (1 + r) ** t, 0);
   let lo = -0.95;
   let hi = 1.5;

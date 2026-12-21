@@ -75,7 +75,8 @@ export function AssistantDrawer() {
     const el = dialog.current;
     if (!el) return;
     if (open && !el.open) {
-      el.show();
+      if (matchMedia('(min-width: 100rem)').matches) el.show();
+      else el.showModal();
       input.current?.focus();
     } else if (!open && el.open) el.close();
     document.body.classList.toggle('ai-open', open);
@@ -262,7 +263,7 @@ export function AssistantDrawer() {
   const fresh = convo.length === 1 && 'hello' in convo[0];
 
   return (
-    <dialog id="ai" ref={dialog} className={`drawer${fresh ? ' fresh' : ''}`} aria-labelledby="aih" onClick={clicked}>
+    <dialog id="ai" ref={dialog} className={`drawer${fresh ? ' fresh' : ''}`} aria-labelledby="aih" onClick={clicked} onCancel={(e) => { e.preventDefault(); close(); }}>
       <header>
         <span className="aimark"><Spark /></span>
         <div><h2 id="aih">AI Copilot</h2><p>Screen, shortlist and compare in your own words. Sample data only.</p></div>

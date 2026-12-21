@@ -1,8 +1,11 @@
 /* Switzer (ITF Free Font Licence 2.0) must not be committed, so it is fetched from Fontshare before a build or dev run, or reused from a local copy. */
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const TARGET = 'public/assets/fonts/switzer-variable.woff2';
+// SHA-256 of Switzer-Variable.woff2 as served by Fontshare on 2026-12-20 (same file as the local copies and the live site).
+const EXPECTED_SHA256 = 'd1bf801ffb1a6096def70a7c532255722ad87d948b13a8a586e342f7091f8ee4';
 const LOCAL_COPIES = ['docs/design-a', 'docs/design-b', 'docs/design-c'].map((d) => `${d}/assets/fonts/switzer-variable.woff2`);
 
 if (!existsSync(TARGET)) {
@@ -18,5 +21,11 @@ if (!existsSync(TARGET)) {
     if (!entry) throw new Error('Switzer-Variable.woff2 not found in the archive');
     writeFileSync(TARGET, entry);
   }
+}
+const actual = createHash('sha256').update(readFileSync(TARGET)).digest('hex');
+if (actual !== EXPECTED_SHA256) {
+  const msg = `Switzer font does not match the pinned fingerprint (got ${actual}). Check that the new file is the one you want, then update EXPECTED_SHA256 in scripts/fetch-fonts.mjs.`;
+  if (process.env.SWITZER_STRICT === '1') throw new Error(msg);
+  console.warn('WARNING: ' + msg);
 }
 console.log('Switzer font ready at', TARGET);
