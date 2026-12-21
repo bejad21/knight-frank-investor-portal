@@ -26,7 +26,7 @@ The sign-in screen is pre-filled with a sample investor. Press **Sign in**.
 |---|---|
 | Discover | Pick a region or asset class, search by name, see investments recommended for your mandate |
 | Investments | Filters and sorting, then four views: split with map, cards, table and map. Switch between quoted yield and yield after buying costs |
-| Investment | Photos, map and street view, key facts, returns, data room, area figures, a question box, memorandum download |
+| Investment | Photos, map and street view, value drivers, a ranked comparison with similar investments, how it meets your mandate, returns, data room, area figures, a question box, memorandum download |
 | Shortlist | Saved investments, side-by-side compare (up to four), your mandate, activity |
 | Portfolio | Performance, income and leases, exposure, mandate, holdings, PDF download |
 | Staff desk | Add, edit, hide or archive investments. Changes show on the investor side straight away |
@@ -41,7 +41,7 @@ Currency and area units (sq m or sq ft) can be changed from the header and apply
 - See investments as a split list and map, cards, a table or a map.
 - Read returns under cautious, base and strong cases, or add your own estimate.
 - Compare up to four investments side by side and download the comparison as a PDF.
-- Set a mandate and see how many of your five criteria each investment meets.
+- Set a mandate and see how many of your five criteria each investment meets, and which ones it misses, on the investment page itself.
 - Track a portfolio: performance, income and leases, exposure and holdings.
 - Open a data room, sign a sample NDA and download a branded memorandum.
 - Ask the AI to search, compare, shortlist or explain a figure.
@@ -56,7 +56,11 @@ Page-by-page detail is in [docs/FEATURES.md](docs/FEATURES.md).
 <td><img src="docs/screenshots/compare.jpg" alt="Comparing three UK offices side by side" width="440"><br>Compare up to four side by side</td>
 </tr>
 <tr>
+<td><img src="docs/screenshots/investment-peers.jpg" alt="Investment page with a ranked peer list and the mandate panel open" width="440"><br>Against its peers, and the five mandate parts</td>
 <td><img src="docs/screenshots/portfolio.jpg" alt="Portfolio performance" width="440"><br>Portfolio</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/mandate.jpg" alt="Mandate settings with the live funnel" width="440"><br>Your mandate</td>
 <td><img src="docs/screenshots/staff-desk.jpg" alt="Staff desk table of investments" width="440"><br>Staff desk</td>
 </tr>
 </table>

@@ -10,7 +10,7 @@ Written for the presenter. Everything shown is sample data and the page says so.
 | 0:30 | Discover: pick a region, then an asset class | "The page opens with this investor's mandate and recommends investments, each with its reasons." |
 | 1:30 | Switch design with the control at the bottom left: B, then C, then back to A | "Three designs, one product. Only Discover and Investments differ." |
 | 2:30 | Investments: filters, then split, cards, table and map. Switch currency and yield basis | "Filters are in the address, so a view can be shared. Figures can be shown as quoted or after buying costs." |
-| 4:00 | Open Falcon Square Offices: photos, key facts, returns, the area | "Cautious, base and strong cases, and the figures behind them." |
+| 4:00 | Open Falcon Square Offices: photos, value drivers, peers and mandate fit, returns, the area | "Cautious, base and strong cases, and the figures behind them." |
 | 5:30 | Open Project Juniper: sign the sample NDA, open the data room, download a file | "Confidential listings show a code name and an approximate position. The real name and exact location are in a table the investor cannot read." |
 | 6:30 | **Ask AI**: "Show me all logistics assets in Europe yielding above 6.5%", then "Compare the three highest-yielding offices in the UK" | "Searching and arithmetic are done by code. The model helps with open questions, and its figures are checked." |
 | 8:00 | Shortlist: compare, mandate, activity | "Saved to the investor's account, so it follows them to another browser." |

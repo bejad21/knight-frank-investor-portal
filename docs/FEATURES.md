@@ -25,7 +25,9 @@ What each page does, in the order an investor meets them. All data is sample dat
 ## Investment page
 
 - Photo gallery, a map, and street view where it exists.
-- Key facts: price, size, tenure, income, occupancy, lease length and strategy.
+- Value drivers: what supports the price, such as the operator, the tenants or the scope to add income. Price, size, tenure, income, occupancy and lease length are in the overview beside it.
+- Against its peers: investments of the same asset type ranked by yield, price or price per area, with this one highlighted and a line for your minimum yield. Shows the top five, or all of them.
+- Your mandate: a panel in the side column that says how many of your five criteria this investment meets, with each part marked met or not met, and a link to edit the mandate.
 - Returns: cautious, base and strong cases. If the owner hasn't disclosed returns, you can add your own estimate in the currency the property is quoted in.
 - Data room: open files straight away, or after a sample NDA for confidential investments.
 - The area: people nearby, nearest station and airport, and country figures.
