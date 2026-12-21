@@ -8,7 +8,7 @@ import path from 'node:path';
 export const STATE = path.resolve('tests/.auth/state.json');
 export const STAFF = path.resolve('tests/.auth/staff.json');
 
-const password = () => fs.readFileSync('.env.local', 'utf8').match(/^DEMO_ADMIN_PASSWORD=(.*)$/m)?.[1].trim().replace(/^["']|["']$/g, '');
+const password = (key) => fs.readFileSync('.env.local', 'utf8').match(new RegExp(`^${key}=(.*)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
 
 export default async function signIn() {
   const site = process.env.SITE_URL || 'http://127.0.0.1:3000';
@@ -18,10 +18,8 @@ export default async function signIn() {
       const context = await browser.newContext();
       const page = await context.newPage();
       await page.goto(`${site}/a`, { waitUntil: 'networkidle' });
-      if (staff) {
-        await page.getByLabel('Email').fill('admin@sample.kf');
-        await page.getByLabel('Password').fill(password());
-      }
+      await page.getByLabel('Email').fill(staff ? 'admin@sample.kf' : 'investor@sample.kf');
+      await page.getByLabel('Password').fill(password(staff ? 'DEMO_ADMIN_PASSWORD' : 'DEMO_INVESTOR_PASSWORD'));
       await page.getByRole('button', { name: 'Sign in' }).click();
       await page.waitForURL(/\/a\/home/);
       const { cookies } = await context.storageState();

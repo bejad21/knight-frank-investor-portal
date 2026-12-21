@@ -40,6 +40,8 @@ test.afterAll(async () => {
 
 const signIn = async (page, design = 'a') => {
   await page.goto(`/${design}`, { waitUntil: 'networkidle' });
+  await page.getByLabel('Email').fill('investor@sample.kf');
+  await page.getByLabel('Password').fill(env.DEMO_INVESTOR_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(new RegExp(`/${design}/home`));
 };
@@ -53,6 +55,7 @@ test('a signed-out visitor is sent to sign in, on every design', async ({ page }
 
 test('a wrong password is refused and says so', async ({ page }) => {
   await page.goto('/a', { waitUntil: 'networkidle' });
+  await page.getByLabel('Email').fill('investor@sample.kf');
   await page.getByLabel('Password').fill('not-the-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'did not sign you in' })).toBeVisible();
