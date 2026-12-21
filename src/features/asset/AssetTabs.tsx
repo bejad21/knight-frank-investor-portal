@@ -27,7 +27,7 @@ export const areaPop = (p: Property): [number, number, number] | null => {
   return a && a.at && a.at[0] === p.latitude && a.at[1] === p.longitude ? a.pop : null;
 };
 
-export const TABS = [['facts', 'Key facts'], ['area', 'The area'], ['returns', 'Returns'], ['room', 'Data room'], ['ask', 'Ask a question']] as const;
+export const TABS = [['facts', 'Value drivers'], ['area', 'The area'], ['returns', 'Returns'], ['room', 'Data room'], ['ask', 'Ask a question']] as const;
 export type TabKey = (typeof TABS)[number][0];
 
 /** 1.2m, 340k: a count of people in the fewest characters. */
@@ -85,23 +85,14 @@ export function MoreTabs({ p, tab, onTab }: { p: Property; tab: TabKey; onTab: (
 }
 
 function Facts({ p }: { p: Property }) {
-  const facts = useFacts(p);
-  return (
-    <>
-      <section className="sheet">
-        <h2>Fact sheet</h2>
-        <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      </section>
-      <Specialist p={p} />
-    </>
-  );
+  return <Specialist p={p} />;
 }
 
 function Specialist({ p }: { p: Property }) {
   const s = specOf(p);
   return (
     <section className="spec" aria-labelledby="spech">
-      <h2 id="spech">Value drivers</h2>
+      <h2 id="spech" className="sr">Value drivers</h2>
       <div className="spec-g">
         <dl className="spec-t">
           {s.tiles.map(([k, v, h, c]) => (

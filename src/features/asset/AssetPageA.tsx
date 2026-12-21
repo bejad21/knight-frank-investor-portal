@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CompareButton, SaveButton } from '@/features/cards/buttons';
-import { FitText } from '@/features/cards/PhotoBox';
 import { ListingCard } from '@/features/cards/ListingCard';
 import { Tags } from '@/features/cards/Tags';
 import { usePortal } from '@/features/shell/portal';
@@ -14,10 +13,11 @@ import { incomeOf, priceOf, yieldOf } from '@/lib/money';
 import { similar } from '@/lib/similar';
 import type { Property } from '@/lib/types';
 import { MoreTabs, TABS, useFacts, type TabKey } from './AssetTabs';
+import { MandateFit } from './MandateFit';
+import { Peers } from './Peers';
 import { useRoomFiles, useRoomAccess } from './DataRoom';
 import { imWhenShort } from './files';
 import { Gallery } from './Gallery';
-import { Peers } from './PeersChart';
 import { Place } from './Place';
 import { Sic } from './Sic';
 
@@ -136,7 +136,6 @@ export function AssetPageA({ p }: { p: Property }) {
             {p.yield_pct ? (
               <section>
                 <h2>Against its peers</h2>
-                <p className="lede">{sector}, all regions, by price and yield</p>
                 <Peers p={p} />
               </section>
             ) : null}
@@ -150,11 +149,11 @@ export function AssetPageA({ p }: { p: Property }) {
             <div><dt>Net income</dt><dd>{incomeOf(p, settings)}</dd></div>
             <div><dt>Tenure</dt><dd>{tenureOf(p)}</dd></div>
           </dl>
-          <p className="mf"><FitText p={p} /></p>
+          <MandateFit p={p} />
           <ImBlock p={p} onRoom={() => openTab('room', true)} />
           <button className="btn ghost" data-dialog="enquire" data-slug={p.slug} onClick={dialog}>Speak to Knight Frank</button>
           <div className="icons wide"><SaveButton p={p} text /><CompareButton p={p} text /></div>
-          <p className="adv"><b>{advisor}</b>Your contact for this investment</p>
+          <p className="adv"><b>{advisor}</b>Your contact for this investment<span className="refno">Reference {p.ref}</span></p>
           <ul className="docs">
             <li><span>The area</span><button className="link" data-gotab="area" onClick={() => openTab('area', true)}>Population and transport</button></li>
             <li><span>Returns</span><button className="link" data-gotab="returns" onClick={() => openTab('returns', true)}>Model the IRR</button></li>
@@ -164,7 +163,7 @@ export function AssetPageA({ p }: { p: Property }) {
       </div>
       <section className="also">
         <h2>Similar investments</h2>
-        <div className="cards">{similar(p, design.key === 'b' ? 4 : 3).map((q) => <ListingCard key={q.slug} p={q} />)}</div>
+        <div className="cards crows sim">{similar(p, design.key === 'c' ? 3 : 4).map((q) => <ListingCard key={q.slug} p={q} row />)}</div>
       </section>
     </main>
   );

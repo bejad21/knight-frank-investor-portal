@@ -8,11 +8,18 @@ export const convert = (v: number, from: string, to: string): number => (v * FX[
 
 /** Compact money: 1.2bn, 14.5m, 800k. Other currencies get their code and a non-breaking space. */
 export function money(v: number | null | undefined, currency: string): string {
-  if (v == null) return 'Not disclosed';
-  const [n, u] = v >= 1e9 ? [v / 1e9, 'bn'] : v >= 1e6 ? [v / 1e6, 'm'] : [v / 1e3, 'k'];
-  const digits = u === 'bn' ? 2 : n < 100 && u === 'm' ? 1 : 0;
-  return (SYMBOL[currency] ?? currency + ' ') + Number(n.toFixed(digits)).toLocaleString('en-GB') + u;
+  if (v == null || !Number.isFinite(v)) return 'Not disclosed';
+  const unitOf = (x: number): [number, string] => (x >= 1e9 ? [x / 1e9, 'bn'] : x >= 1e6 ? [x / 1e6, 'm'] : x >= 1e3 ? [x / 1e3, 'k'] : [x, '']);
+  const digitsOf = (n: number, u: string) => (u === 'bn' ? 2 : n < 100 && u === 'm' ? 1 : 0);
+  const scale: Record<string, number> = { bn: 1e9, m: 1e6, k: 1e3, '': 1 };
+  let [n, u] = unitOf(Math.abs(v));
+  if (u !== 'bn' && Number(n.toFixed(digitsOf(n, u))) >= 1000) [n, u] = unitOf(Number(n.toFixed(digitsOf(n, u))) * scale[u]);
+  const shown = Number(n.toFixed(digitsOf(n, u))).toLocaleString('en-GB');
+  return (v < 0 ? '-' : '') + (SYMBOL[currency] ?? currency + ' ') + shown + u;
 }
+
+/** A whole amount with its currency sign and thousands separators, for figures such as a price for each square metre. */
+export const moneyFull = (v: number, currency: string): string => (SYMBOL[currency] ?? currency + ' ') + Math.round(v).toLocaleString('en-GB');
 
 export const shownCurrency = (p: Property, s: Settings): string => (s.cur === 'local' ? p.currency : s.cur);
 
