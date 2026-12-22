@@ -29,7 +29,7 @@ What each page does, in the order an investor meets them. All data is sample dat
 - Value drivers: what supports the price, such as the operator, the tenants or the scope to add income. Price, size, tenure, income, occupancy and lease length are in the overview beside it.
 - Against its peers: investments of the same asset type ranked by yield, price or price per area, with this one highlighted and a line for your minimum yield. Shows the top five, or all of them.
 - Your mandate: a panel in the side column that says how many of your five criteria this investment meets, with each part marked met or not met, and a link to edit the mandate.
-- Returns: cautious, base and strong cases. If the owner hasn't disclosed returns, you can add your own estimate in the currency the property is quoted in.
+- Returns: the yearly return against the strategy's usual target, under cautious, base or strong cases or your own assumptions, and a chart from your cash to the profit.
 - Data room: open files straight away, or after a sample NDA for confidential investments.
 - The area: people nearby, nearest station and airport, and country figures.
 - Ask a question: answers come straight from this investment's record, with prices in the header currency. A wider question, such as how it fits your mandate or how it compares with others, is passed to Ask AI, which opens and answers it.
@@ -40,6 +40,11 @@ What each page does, in the order an investor meets them. All data is sample dat
 
 - Saved: investments you've kept, with a note on how many of your five mandate criteria each meets.
 - Compare: two to four investments side by side against a reference, with better and worse marked. Download it as a PDF.
+- Recommended for you: investments that fit your mandate, at the end of the page, with a link to change the mandate.
+
+## Your account
+
+- Profile: name, role, company, contact details and photo.
 - Mandate: regions, asset classes, price range, minimum yield and tenure. Changing it updates the fit shown on every card.
 - Activity: what you've viewed, saved, downloaded and sent.
 

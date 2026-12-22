@@ -148,8 +148,19 @@ tr:hover .c-act .rb.ic, .c-act .rb.ic:focus-visible, .c-act .rb.ic[data-sure] { 
 .admedit.wiz .wizrail .done .sn { background: #1d6a43; color: var(--white); box-shadow: none; }
 .admedit.wiz .wizrail .cur .sn { background: var(--red); color: var(--white); box-shadow: none; }
 .admedit.wiz .wizrail .sn .ic { width: .85rem; height: .85rem; }
-@media (max-width: 62rem) { .admedit.wiz .wizrail .tt { display: none; } .admedit.wiz .wizrail .cur .tt { display: inline; } .admedit.wiz .admsteps ol { gap: .3rem; } .admedit.wiz .admgrid { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
-@media (max-width: 40rem) { .admedit.wiz .wizrail .cur .tt { display: none; } }
+.admedit.wiz .wizrail .done .sn b, .admedit.wiz .railnow { display: none; }
+@media (max-width: 62rem) {
+  .admedit.wiz .wizrail .tt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admedit.wiz .wizrail .done .sn .ic { display: none; }
+  .admedit.wiz .wizrail .done .sn b { display: inline; }
+  .admedit.wiz .wizrail button { padding-top: .7rem; }
+  .admedit.wiz .wizrail .sn { width: 1.75rem; height: 1.75rem; font-size: var(--t-14); }
+  .admedit.wiz .railnow { display: flex; align-items: baseline; gap: .6rem; margin: 1rem 0 0; }
+  .admedit.wiz .railnow b { font-size: var(--t-12); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--grey); }
+  .admedit.wiz .railnow span { font: 400 1.35rem/1.2 var(--serif); color: var(--ink); }
+  .admedit.wiz .admsteps ol { gap: .3rem; }
+  .admedit.wiz .admgrid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+}
 
 .admedit.wiz .admform { position: relative; overflow-x: clip; padding: clamp(1.25rem, 3vw, 2.5rem); background: var(--white); border: 0; box-shadow: inset 0 0 0 1px #e6e5e2; min-height: 30rem; display: flex; flex-direction: column; }
 .admedit.wiz .admform .sec { display: none; flex: 1; padding: 0; margin: 0; border: 0; align-content: start; gap: 1.5rem; }
@@ -180,10 +191,13 @@ tr:hover .c-act .rb.ic, .c-act .rb.ic:focus-visible, .c-act .rb.ic[data-sure] { 
 .admedit.wiz .field .dd-b { color: var(--ink); font-weight: 400; min-height: 0; padding: .95rem .9rem; border: 0; border-radius: 0; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); font-size: inherit; transition: box-shadow .2s; }
 .admedit.wiz .field .dd-b:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .admedit.wiz .field .dd-b[aria-expanded=true], .admedit.wiz .field .dd-b:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); outline: 0; }
-.admedit .admprev .pv .kc-figs > div { display: grid; gap: .1rem; }
-@media (max-width: 40rem) { .admedit .admprev .pv .kc-st { grid-template-columns: repeat(3, minmax(0, 1fr)); } .admedit .admprev .pv .kc-st > div { padding: .7rem .5rem .7rem .7rem; } .admedit .admprev .pv .kc-st dt { white-space: normal; flex-wrap: wrap; } .admedit .admprev .pv .kc-st dd { overflow-wrap: anywhere; } }
-.admedit .admprev .pv .kc-figs dd { font-size: clamp(1.05rem, 5.2cqw, 1.5rem); }
-@media (max-width: 40rem) { .admedit .admprev .pv .kc-figs { grid-template-columns: repeat(3, minmax(0, auto)); } .admedit .admprev .pv .kc-figs dt { white-space: normal; flex-wrap: wrap; } .admedit .admprev .pv .kc-figs > div { padding-right: .5rem; } .admedit .admprev .pv .kc-figs > div + div { padding-left: .5rem; } }
+@media (min-width: 62.01rem) { .admedit.wiz .admgrid:has(.pv.wide) { grid-template-columns: minmax(0, 1.1fr) minmax(22rem, 1fr); } }
+.admedit .admprev .pv { overflow: hidden; }
+.admedit .admprev .pv.wide .pvstage { width: 46rem; transform-origin: 0 0; }
+@media (max-width: 40rem) { .admedit .admprev .pv.wide .pvstage { width: auto; } }
+.admedit .admprev .pv:not(.wide) .kc-figs > div { display: grid; gap: .1rem; }
+.admedit .admprev .pv:not(.wide) .kc-figs dd { font-size: clamp(1.05rem, 5.2cqw, 1.5rem); }
+@media (max-width: 40rem) { .admedit .admprev .pv:not(.wide) .kc-figs { grid-template-columns: repeat(3, minmax(0, auto)); } .admedit .admprev .pv:not(.wide) .kc-figs dt { white-space: normal; flex-wrap: wrap; } .admedit .admprev .pv:not(.wide) .kc-figs > div { padding-right: .5rem; } .admedit .admprev .pv:not(.wide) .kc-figs > div + div { padding-left: .5rem; } }
 /* chips and asset-class tiles */
 .admedit.wiz .rchips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .admedit.wiz .rchip { position: relative; }

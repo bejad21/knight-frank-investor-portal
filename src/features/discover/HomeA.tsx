@@ -6,13 +6,14 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CompareButton, SaveButton } from '@/features/cards/buttons';
 import { FitText, PhotoBox } from '@/features/cards/PhotoBox';
 import { ListingCard } from '@/features/cards/ListingCard';
+import { RecsHead } from '@/features/cards/RecsHead';
 import { Photo, photoSrc } from '@/features/shell/Photo';
 import { usePortal } from '@/features/shell/portal';
 import { useDefaultView } from '@/features/shell/useDefaultView';
 import { Typeahead } from '@/features/search/Typeahead';
 import { useKeywordSearch } from '@/features/search/useKeywordSearch';
 import { ALL, REGIONS, SECTORS, bySlug, labelOf } from '@/lib/domain';
-import { mandateText, opportunities, SECTOR_SHORT } from '@/lib/mandate';
+import { opportunities, SECTOR_SHORT } from '@/lib/mandate';
 import { AskLine } from './HeroSearch';
 import { IndexHero } from './IndexHero';
 import { TabbedHero } from './TabbedHero';
@@ -81,10 +82,7 @@ export function HomeA() {
       )}
       <section className="mandate">
         <div className="wrap">
-          <div className="head">
-            <h2>Recommended for you</h2>
-            <p>{mandateText(mandate)}. <Link className="link" href={`${root}/shortlist?tab=mand`}>Change your mandate</Link></p>
-          </div>
+          <RecsHead className="head" />
           <div className="lead" data-card data-s={lead.slug}>
             <PhotoBox p={lead} />
             <div>
@@ -99,7 +97,7 @@ export function HomeA() {
               <div className="icons wide"><SaveButton p={lead} text /><CompareButton p={lead} text /></div>
             </div>
           </div>
-          <div className="cards">{rest.map((p) => <ListingCard key={p.slug} p={p} row />)}</div>
+          <div className="cards">{rest.map((p) => <ListingCard key={p.slug} p={p} />)}</div>
           <p className="more">
             <Link className="btn more-btn" href={`${root}/search${filtersToQuery({ view: 'cards', sort: 'fit' })}`}>
               View more recommendations

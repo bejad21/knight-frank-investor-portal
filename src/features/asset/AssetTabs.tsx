@@ -1,16 +1,15 @@
 'use client';
 
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import place from '@/data/place.json';
 import { usePortal } from '@/features/shell/portal';
 import { STRATEGIES, SECTORS, labelOf } from '@/lib/domain';
 import { askAsset, qaSuggest, type Answer } from '@/lib/ask';
 import { facts } from '@/lib/facts';
 import { LONG, date, kind, tenureOf } from '@/lib/format';
-import { cap } from '@/lib/mandate';
-import { afterCosts, moneyIn, pct, sqm } from '@/lib/money';
+import { afterCosts, areaIn, areaName, convert, money, moneyFull, moneyIn, pct, shownCurrency } from '@/lib/money';
 import { SCEN, TARGET_IRR, model, solveExit, type Assumptions } from '@/lib/returns';
-import { fit } from '@/lib/search';
 import { specOf, type SpecChart } from '@/lib/specifics';
 import type { Property } from '@/lib/types';
 import { DataRoom } from './DataRoom';
@@ -203,22 +202,63 @@ function Area({ p }: { p: Property }) {
   );
 }
 
-const HEAD_ORDER: Record<string, string[]> = { core: ['uirr', 'irr', 'mult'], core_plus: ['uirr', 'irr', 'mult'], value_add: ['irr', 'mult', 'uirr'], opportunistic: ['irr', 'mult', 'uirr'] };
-const HEAD: Record<string, [string, string]> = {
-  irr: ['Levered IRR', 'return on your equity, after the loan'],
-  uirr: ['Unlevered IRR', 'return with no loan'],
-  mult: ['Equity multiple', 'cash back for each 1 put in'],
-  coc: ['Cash yield, year 1', 'income after interest, on equity'],
+const RT_TERMS: Record<string, [string, string]> = {
+  irr: ['Levered IRR', 'The average yearly return on the cash you put in, after paying the loan’s interest and repaying it at the sale. It counts when money comes back as well as how much, so money received sooner is worth more.'],
+  mult: ['Equity multiple', 'Everything that comes back divided by the cash you put in. 1.27× means each 1 you put in returns 1.27. It ignores timing, so read it with the hold period.'],
+  equity: ['Equity required', 'Your own cash: the price plus buying costs, less the loan.'],
+  exit: ['Exit yield', 'The yield a buyer accepts when you sell: rent divided by price. A lower exit yield means a higher sale price.'],
 };
 
-const OkIcon = () => <svg className="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" /><path d="m5.2 8.2 2 2 3.6-4" /></svg>;
-const WarnIcon = () => <svg className="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.3 14.5 13.5h-13Z" /><path d="M8 6.6v3.1M8 11.5v.1" /></svg>;
+const InfoIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>;
 
-/** The returns calculator: scenario, assumptions, verdict, outputs, lender test and a sensitivity grid. */
 function Returns({ p }: { p: Property }) {
-  const { settings, mandate } = usePortal();
+  const { settings } = usePortal();
   const { net_income: inc, asking_price: price, yield_pct: y } = p;
   const [scen, setScen] = useState<string | null>('base');
+  const [open, setOpen] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const [hot, setHot] = useState<string | null>(null);
+  const bars = useRef<Record<string, HTMLElement | null>>({});
+  const box = useRef<HTMLDivElement>(null);
+  const touch = useRef(false);
+  useEffect(() => {
+    const bar = hot ? bars.current[hot] : null;
+    const el = box.current;
+    if (!bar || !el) return;
+    const stacked = parseFloat(getComputedStyle(el.parentElement as Element).getPropertyValue('--lw')) === 0;
+    const stop = autoUpdate(bar, el, () => computePosition(bar, el, { placement: stacked ? 'bottom' : 'top', middleware: [offset(10), flip({ padding: 8 }), shift({ padding: 8 })] })
+      .then(({ x, y: top }) => Object.assign(el.style, { left: x + 'px', top: top + 'px' })));
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setHot(null); };
+    const down = (e: PointerEvent) => { if (!(e.target as Element).closest?.('.rt-row')) setHot(null); };
+    addEventListener('keydown', key);
+    addEventListener('pointerdown', down);
+    return () => { stop(); removeEventListener('keydown', key); removeEventListener('pointerdown', down); };
+  }, [hot]);
+  const [tip, setTip] = useState<string | null>(null);
+  const btns = useRef<Record<string, HTMLButtonElement | null>>({});
+  const card = useRef<HTMLDivElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
+  const [pw, setPw] = useState(600);
+  useEffect(() => {
+    const el = plot.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setPw(Math.round(e.contentRect.width - parseFloat(getComputedStyle(el).getPropertyValue('--lw')) * parseFloat(getComputedStyle(document.documentElement).fontSize) || 0)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setDrawn(true))); return () => cancelAnimationFrame(id); }, []);
+  useEffect(() => {
+    const btn = tip ? btns.current[tip] : null;
+    const el = card.current;
+    if (!btn || !el) return;
+    const stop = autoUpdate(btn, el, () => computePosition(btn, el, { strategy: 'fixed', placement: 'bottom-start', middleware: [offset(8), flip(), shift({ padding: 12 })] })
+      .then(({ x, y: top }) => Object.assign(el.style, { left: x + 'px', top: top + 'px' })));
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setTip(null); btn.focus(); } };
+    const down = (e: PointerEvent) => { const t = e.target as Node; if (!el.contains(t) && !btn.contains(t)) setTip(null); };
+    addEventListener('keydown', key);
+    addEventListener('pointerdown', down);
+    return () => { stop(); removeEventListener('keydown', key); removeEventListener('pointerdown', down); };
+  }, [tip]);
   const baseY = Math.round((y ?? 0) * 4) / 4;
   const lo = Math.max(3, (y ?? 0) - 2);
   const hi = (y ?? 0) + 2;
@@ -228,135 +268,137 @@ function Returns({ p }: { p: Property }) {
 
   const tgt = TARGET_IRR[p.strategy] || 8;
   const r = model(p, o);
-  const f = (v: number | null) => (v == null ? 'n/a' : (v * 100).toFixed(1) + '%');
-  const ok = r.irr != null && r.irr * 100 >= tgt;
-  const mand = y >= mandate.y;
-  const fm = fit(p, mandate);
-  const name = scen ? SCEN[scen][0].toLowerCase() + ' case' : 'case you set';
+  const irr = r.irr == null ? null : r.irr * 100;
+  const ok = irr != null && irr >= tgt;
+  const m = (v: number) => moneyIn(v, p, settings);
+  const cur = shownCurrency(p, settings);
+  const cv = (v: number) => convert(v, p.currency, cur);
+  const amt = (v: number) => (v < 0 ? '−' : '') + money(Math.abs(v), cur);
+  const signed = (v: number) => (v < 0 ? '−' : '+') + money(Math.abs(v), cur);
+  const perArea = p.size_sqm ? moneyFull(cv(price) / areaIn(p.size_sqm, settings), cur) : null;
+  const caseName = scen ? SCEN[scen][0] + ' case' : 'Your case';
   const need = p.asset_class === 'hotels' ? 1.4 : 1.25;
-  const dyMin = p.asset_class === 'hotels' ? 10 : 8;
-  const dOk = r.dscr == null ? null : r.dscr >= need;
-  const yOk = r.dy == null ? null : r.dy >= dyMin;
-  const tot = r.inc + r.sale;
-  const mx = Math.max(tot, r.equity, 1);
-  const eIrr = solveExit(p, o, (m) => (m.irr ?? -1) * 100, tgt);
+  const eIrr = solveExit(p, o, (x) => (x.irr ?? -1) * 100, tgt);
   const set = (k: keyof Assumptions) => (e: { target: { value: string } }) => { setScen(null); setO((c) => ({ ...c, [k]: Number(e.target.value) })); };
   const pick = (k: string) => { const [, g, dx] = SCEN[k]; setScen(k); setO((c) => ({ ...c, g, exit: clampExit(baseY + dx) })); };
-  const stress = eIrr == null ? 'bad' : eIrr >= o.exit ? 'good' : 'warn';
-  const exits = [-0.5, -0.25, 0, 0.25, 0.5].map((d) => o.exit + d);
-  const growths = [o.g - 1, o.g, o.g + 1];
-  const order = HEAD_ORDER[p.strategy] || HEAD_ORDER.core;
-  const val: Record<string, string> = { irr: f(r.irr), uirr: f(r.uirr), mult: r.multiple.toFixed(2) + '×' };
+  const toggleTip = (k: string) => setTip((t) => (t === k ? null : k));
+
+  const E = cv(r.equity), R = cv(r.inc), S = cv(r.sale), gain = R + S - E;
+  const rows = [
+    { k: 'in', l: 'You put in', t: 'You put in', a: 0, b: -E, v: amt(-E), d: 'Your cash on day one: price and buying costs, less the loan.' },
+    { k: 'rent', l: 'Rent after interest', t: 'Rent after interest', a: -E, b: -E + R, v: signed(R), d: `${o.hold} years of rent, after paying the loan interest.` },
+    { k: 'sale', l: 'Sale, after the loan', t: 'Sale, after repaying the loan', a: -E + R, b: -E + R + S, v: signed(S), d: `Sold at a ${o.exit.toFixed(2)}% exit yield, less 2% selling costs and the loan.` },
+    { k: 'gain', l: gain >= 0 ? 'Profit' : 'Loss', t: gain >= 0 ? 'Profit' : 'Loss', a: 0, b: gain, v: amt(gain), d: gain >= 0 ? 'What you end up with above the cash you put in.' : 'What you end up short of the cash you put in.' },
+  ];
+  const ends = rows.flatMap((w) => [w.a, w.b]);
+  const span = Math.max(...ends) - Math.min(...ends) || 1;
+  const room = Math.max(...rows.map((w) => w.v.length)) * 8 + 14;
+  const pad = (span * room) / Math.max(pw - 2 * room, 80);
+  const d0 = Math.min(...ends) - pad, d1 = Math.max(...ends) + pad;
+  const X = (v: number) => ((v - d0) / (d1 - d0)) * 100;
+  const raw = (d1 - d0) / 5, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw) ?? raw;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(d0 / step) * step; t <= d1; t += step) if (X(t) > 7 && X(t) < 93) ticks.push(Math.abs(t) < step / 1e6 ? 0 : t);
+  const cases = Object.entries(SCEN).map(([k, [nm, g, dx]]) => [nm, model(p, { ...o, g, exit: clampExit(baseY + dx) })] as const);
+  const here: Record<string, string> = {
+    irr: o.ltv && r.uirr != null && irr != null ? `Borrowing ${o.ltv}% at ${o.rate.toFixed(2)}% ${irr >= r.uirr * 100 ? 'adds' : 'takes away'} ${Math.abs(irr - r.uirr * 100).toFixed(1)} points: ${(r.uirr * 100).toFixed(1)}% without a loan.` : 'With no loan, the return is the same as the property’s own return.',
+    mult: `Over ${o.hold} years here.`,
+    equity: `${m(r.equity)} here, with ${o.ltv}% borrowed.`,
+    exit: `This case assumes ${o.exit.toFixed(2)}%; the asset is bought at ${pct(y)}.`,
+  };
+  const term = (k: string, label = RT_TERMS[k][0]) => (
+    <button type="button" className="rt-term" ref={(el) => { btns.current[k] = el; }} aria-expanded={tip === k} aria-controls="rt-card" onClick={() => toggleTip(k)}>{label}</button>
+  );
 
   return (
-    <section className="returns" id="returns" data-slug={p.slug}>
+    <section className="returns rt" id="returns" data-slug={p.slug}>
       <h2>Returns on your terms</h2>
-      <p className="verdict" aria-live="polite">
-        {cap(name)}, held for {o.hold} years.{' '}
-        <span className={`chip2 ${ok ? 'good' : 'low'}`}>{ok ? <OkIcon /> : <WarnIcon />}{ok ? 'Above' : 'Below'} the {tgt}% target</span>{' '}
-        <span className={`chip2 ${mand ? 'good' : 'low'}`}>{mand ? <OkIcon /> : <WarnIcon />}{mand ? 'Meets' : 'Below'} your {mandate.y}% minimum yield</span>{' '}
-        <span className={`chip2 ${fm.miss.length ? 'low' : 'good'}`}>{fm.miss.length ? <WarnIcon /> : <OkIcon />}{`Meets ${fm.met} of 5 mandate points`}</span>
+      <p className="rt-lead">
+        <span>Yield after buying costs <b>{pct(afterCosts(p))}</b> (quoted {pct(y)})</span>
+        {perArea && <span>Price per {areaName(settings)} <b>{perArea}</b></span>}
       </p>
-      <div className="ctl">
-        <div className="seg" role="group" aria-label="Scenario">
+      <p className="rt-ans" aria-live="polite">
+        {irr == null ? 'No return can be worked out on these assumptions.'
+          : `An estimated ${irr.toFixed(1)}% a year on your money after the loan, ${Math.abs(irr - tgt).toFixed(1)} points ${ok ? 'above' : 'below'} the ${tgt}% a ${labelOf(STRATEGIES, p.strategy).toLowerCase()} investment usually aims for.`}
+      </p>
+      <p className="rt-asm">
+        {caseName}: rent grows {o.g.toFixed(2)}% a year and you sell after {o.hold} years at a {o.exit.toFixed(2)}% exit yield, {o.ltv ? `with ${o.ltv}% borrowed at a fixed ${o.rate.toFixed(2)}%, interest only` : 'with no loan'}.
+      </p>
+      <div className="rt-ctl">
+        <div className="seg" role="group" aria-label="Case">
           {Object.entries(SCEN).map(([k, v]) => <button key={k} type="button" aria-pressed={scen === k} onClick={() => pick(k)}>{v[0]}</button>)}
         </div>
-        <details className="adj">
-          <summary>Adjust the assumptions</summary>
-          <div className="inputs">
-            <label><span>Loan to value <output>{o.ltv}%</output></span><input type="range" min={0} max={65} step={5} value={o.ltv} onChange={set('ltv')} /></label>
-            <label><span>Interest rate <output>{o.rate.toFixed(2)}%</output></span><input type="range" min={2} max={9} step={0.25} value={o.rate} onChange={set('rate')} /></label>
-            <label><span>Hold <output>{o.hold} years</output></span><input type="range" min={3} max={10} step={1} value={o.hold} onChange={set('hold')} /></label>
-            <label><span>Income growth a year <output>{o.g.toFixed(2)}%</output></span><input type="range" min={-2} max={5} step={0.25} value={o.g} onChange={set('g')} /></label>
-            <label><span>Exit yield <output>{o.exit.toFixed(2)}%</output></span><input type="range" min={lo.toFixed(1)} max={hi.toFixed(1)} step={0.25} value={o.exit} onChange={set('exit')} /></label>
-            <TargetPrice p={p} />
-          </div>
-        </details>
+        <button type="button" className="rt-tog" aria-expanded={open} aria-controls={`rt-work-${p.slug}`} onClick={() => setOpen((v) => !v)}>Test your own assumptions</button>
       </div>
-      <dl className="out" aria-live="polite">
-        {order.map((k, i) => <div key={k} className={i === 0 ? 'first' : ''}><dt>{HEAD[k][0]}</dt><dd>{val[k]}</dd><small>{HEAD[k][1]}</small></div>)}
-        <div className="yl"><dt>Yield</dt><dd>{pct(y)}</dd><small>quoted, {pct(afterCosts(p))} after buying costs</small></div>
-      </dl>
-      <p className={`stress ${stress}`} aria-live="polite">
-        <Sic k="target" />
-        <span>
-          {eIrr == null ? `Even at the lowest exit yield tested the levered return stays below ${tgt}%, so this price does not reach the target on these assumptions.`
-            : eIrr >= o.exit ? <>To still reach {tgt}%, the exit yield can rise to <b>{eIrr.toFixed(2)}%</b>: <b>{(eIrr - o.exit).toFixed(2)} points</b> of headroom over the {o.exit.toFixed(2)}% you assumed.</>
-              : <>To reach {tgt}%, the exit yield would need to fall to <b>{eIrr.toFixed(2)}%</b>, which is <b>{(o.exit - eIrr).toFixed(2)} points</b> below the {o.exit.toFixed(2)}% you assumed.</>}
-        </span>
-      </p>
-      <div className="rflow">
-        <p className="fcap">Where the return comes from</p>
-        <div className="rf-bar" aria-hidden="true">
-          <div className="rbar">
-            <i className="inc" style={{ width: `${Math.max(0, (r.inc / mx) * 100)}%` }} />
-            <i className="sal" style={{ width: `${Math.max(0, (r.sale / mx) * 100)}%` }} />
-            <em style={{ left: `${(r.equity / mx) * 100}%` }}><span>Equity in <b>{moneyIn(r.equity, p, settings)}</b></span></em>
-          </div>
+      <div className="rt-work" id={`rt-work-${p.slug}`} hidden={!open}>
+        <div className="inputs">
+          <label><span>Loan to value <output>{o.ltv}%</output></span><input type="range" min={0} max={65} step={5} value={o.ltv} onChange={set('ltv')} /></label>
+          <label><span>Interest rate <output>{o.rate.toFixed(2)}%</output></span><input type="range" min={2} max={9} step={0.25} value={o.rate} onChange={set('rate')} /></label>
+          <label><span>Hold period <output>{o.hold} years</output></span><input type="range" min={3} max={10} step={1} value={o.hold} onChange={set('hold')} /></label>
+          <label><span>Rent growth a year <output>{o.g.toFixed(2)}%</output></span><input type="range" min={-2} max={5} step={0.25} value={o.g} onChange={set('g')} /></label>
+          <label><span>Exit yield <output>{o.exit.toFixed(2)}%</output></span><input type="range" min={lo.toFixed(1)} max={hi.toFixed(1)} step={0.25} value={o.exit} onChange={set('exit')} /></label>
         </div>
-        <p className="lg rf-lg"><span><i className="inc" />Income <b>{moneyIn(r.inc, p, settings)}</b></span><span><i className="sal" />Sale <b>{moneyIn(r.sale, p, settings)}</b></span></p>
-        <p className="rf-note" aria-live="polite">
-          Over {o.hold} years you collect {moneyIn(r.inc, p, settings)} of income after interest, and the sale adds {moneyIn(r.sale, p, settings)} after 2% selling costs and repaying the loan. You put in {moneyIn(r.equity, p, settings)}.{' '}
-          {r.sale > r.inc ? `${Math.round((r.sale / tot) * 100)}% of what comes back arrives at the sale, so the exit yield matters most.` : 'Most of what comes back is income.'}
-        </p>
+        <dl className="rt-sec" aria-live="polite">
+          <div><dt data-kf-t="1">Unlevered IRR</dt><dd>{r.uirr == null ? 'n/a' : (r.uirr * 100).toFixed(1) + '%'}</dd><small>The return before borrowing</small></div>
+          <div className={r.dscr != null && r.dscr < need ? 'bad' : ''}><dt data-kf-t="1">Interest cover</dt><dd>{r.dscr == null ? 'No loan' : r.dscr.toFixed(2) + '×'}</dd><small>{r.dscr == null ? 'Nothing for a lender to test' : `Lenders usually ask for at least ${need}×${p.asset_class === 'hotels' ? ' for a hotel' : ''}`}</small></div>
+        </dl>
       </div>
-      <details className="adj lendsens">
-        <summary>Lender test and sensitivity</summary>
-        <div className="lend">
-          <dl>
-            <div><dt>Equity required (incl. costs)</dt><dd>{moneyIn(r.equity, p, settings)}</dd><small>Your cheque, with buying costs</small></div>
-            <div className={dOk == null ? '' : dOk ? 'ok' : 'bad'}><dt>Interest cover</dt><dd>{r.dscr == null ? 'No loan' : r.dscr.toFixed(2) + '×'}</dd><small>{dOk == null ? '' : `Lenders ask for ${need}× or more`}</small></div>
-            <div className={yOk == null ? '' : yOk ? 'ok' : 'bad'}><dt>Debt yield</dt><dd>{r.dy == null ? 'No loan' : r.dy.toFixed(1) + '%'}</dd><small>{yOk == null ? '' : `Lenders ask for ${dyMin}% or more`}</small></div>
-          </dl>
-          <p className={r.dscr == null ? '' : dOk && yOk ? 'fine' : 'bad'}>
-            {r.dscr == null ? 'With no loan there is nothing for a lender to test.'
-              : dOk && yOk ? <><OkIcon />Inside typical institutional lender covenants ({need}× cover and a debt yield of {dyMin}% or more).</>
-                : <><WarnIcon />A lender is likely to push back: they usually ask for {need}× cover and a debt yield of {dyMin}% or more for {p.asset_class === 'hotels' ? 'a hotel' : 'this type of asset'}.</>}
-          </p>
+      <figure className="rt-fig">
+        <h3>From your cash to the profit</h3>
+        <p className="rt-fsub">{caseName}, over {o.hold} years. <span className="rt-hov">Hover or tab through the bars for detail.</span><span className="rt-tap">Tap a bar for detail.</span></p>
+        <div className="rt-wf" ref={plot}>
+          <div className="rt-axis" aria-hidden="true">
+            {ticks.map((t) => <span key={t} className={t === 0 ? 'zero' : ''} style={{ left: `${X(t)}%` }}><b>{t === 0 ? money(0, cur) : signed(t)}</b></span>)}
+            <span className="zero" style={{ left: `${X(0)}%` }} />
+          </div>
+          {rows.map((w, i) => (
+            <div key={w.k} className={`rt-row k-${w.k}${hot && hot !== w.k ? ' dim' : ''}`} tabIndex={0} role="img" aria-label={`${w.l}: ${w.v}. ${w.d}`}
+              onPointerDown={(e) => { touch.current = e.pointerType !== 'mouse'; }}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHot(w.k); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHot(null); }}
+              onClick={() => { if (touch.current) setHot((h) => (h === w.k ? null : w.k)); }}
+              onFocus={() => { if (!touch.current) setHot(w.k); }} onBlur={() => { if (!touch.current) setHot(null); }}>
+              <span className="rt-l">{w.l}</span>
+              <span className="rt-p">
+                <i className="rt-bar" ref={(el) => { bars.current[w.k] = el; }} style={{ left: `${X(drawn ? Math.min(w.a, w.b) : w.a)}%`, width: drawn ? `max(1px, ${Math.abs(X(w.b) - X(w.a))}%)` : 0 }} />
+                <b className={`rt-v ${w.b < w.a ? 'neg' : 'pos'}`} style={{ left: `${X(drawn ? w.b : w.a)}%` }}>{w.v}</b>
+                {i < 2 && <em className="rt-conn" style={{ left: `${X(w.b)}%` }} />}
+              </span>
+            </div>
+          ))}
+          {hot && (() => { const w = rows.find((x) => x.k === hot)!; return (
+            <div className="rt-tipbox" ref={box} aria-hidden="true"><b>{w.t}, {w.v.replace(/^\+/, '')}</b>{w.d}</div>
+          ); })()}
         </div>
-        <p className="fcap">Levered IRR by exit yield and income growth</p>
-        <div className="scroll" tabIndex={0} role="region" aria-label="IRR sensitivity">
-          <table className="sens">
-            <caption className="sr">Levered IRR by exit yield and income growth</caption>
-            <thead><tr><th scope="col">Growth \ exit</th>{exits.map((e) => <th key={e} scope="col">{e.toFixed(2)}%</th>)}</tr></thead>
+        <details className="rt-tbl">
+          <summary>Show as a table</summary>
+          <table>
+            <thead><tr><th scope="col">Case</th><th scope="col">A year on your money</th><th scope="col" className="cb">Comes back</th><th scope="col">Profit</th><th scope="col">Multiple</th></tr></thead>
             <tbody>
-              {growths.map((g) => (
-                <tr key={g}>
-                  <th scope="row">{g.toFixed(2)}%</th>
-                  {exits.map((e) => { const v = model(p, { ...o, g, exit: e }).irr; return <td key={e} className={`${g === o.g && e === o.exit ? 'base' : ''} ${v != null && v * 100 < tgt ? 'low' : 'good'}`}>{f(v)}</td>; })}
-                </tr>
-              ))}
+              {cases.map(([nm, c]) => <tr key={nm}><th scope="row">{nm}</th><td>{c.irr == null ? 'n/a' : (c.irr * 100).toFixed(1) + '%'}</td><td className="cb">{m(c.inc + c.sale)}</td><td>{m(c.inc + c.sale - c.equity)}</td><td>{c.multiple.toFixed(2)}×</td></tr>)}
             </tbody>
           </table>
+        </details>
+      </figure>
+      <dl className="rt-facts" aria-live="polite">
+        <div>
+          <dt data-kf-t="1">Levered IRR<button type="button" className="rt-info" ref={(el) => { btns.current.irr = el; }} aria-label="What levered IRR means" aria-expanded={tip === 'irr'} aria-controls="rt-card" onClick={() => toggleTip('irr')}><InfoIcon /></button></dt>
+          <dd>{irr == null ? 'n/a' : irr.toFixed(1) + '%'}</dd><small>A year on your cash, after the loan</small>
         </div>
-        <p className="note">
-          The boxed cell is the case you have set. Red cells fall below the {tgt}% target for a {labelOf(STRATEGIES, p.strategy).toLowerCase()} strategy; green cells reach it. {o.hold}-year hold, {o.ltv}% loan at {o.rate.toFixed(2)}%, {p.buying_costs_pct}% buying costs, 2% sale costs. Sample data, not investment advice.
-        </p>
-      </details>
-      <p className="note">Interest-only loan, {p.buying_costs_pct}% buying costs, 2% sale costs. Sample data, not advice.</p>
+        <div><dt data-kf-t="1">{term('mult')}</dt><dd>{r.multiple.toFixed(2)}×</dd><small>Each 1 you put in returns {r.multiple.toFixed(2)} over {o.hold} years</small></div>
+        <div><dt data-kf-t="1">{term('equity')}</dt><dd>{m(r.equity)}</dd><small>Price and buying costs, less the loan</small></div>
+        <div><dt data-kf-t="1">{term('exit', `Exit yield for ${tgt}%`)}</dt><dd>{eIrr == null ? 'Out of reach' : eIrr.toFixed(2) + '%'}</dd><small>{o.exit.toFixed(2)}% assumed; bought at {pct(y)}</small></div>
+      </dl>
+      {tip && (
+        <div className="rt-card" id="rt-card" role="dialog" aria-label={RT_TERMS[tip][0]} ref={card}>
+          <h4>{RT_TERMS[tip][0]}</h4><p>{RT_TERMS[tip][1]}</p><p>{here[tip]}</p>
+        </div>
+      )}
+      <p className="note">Estimates on the assumptions shown, not a forecast or investment advice. Interest-only loan, {p.buying_costs_pct}% buying costs and 2% selling costs. Sample data.</p>
     </section>
   );
 }
 
-/** "Your target yield after buying costs": the price an investor could pay to reach it. */
-function TargetPrice({ p }: { p: Property }) {
-  const { mandate, settings } = usePortal();
-  const [t, setT] = useState(Number(mandate.y.toFixed(1)));
-  if (!p.net_income || !p.asking_price) return null;
-  const pay = p.net_income / (Math.max(t, 0.1) / 100) / (1 + p.buying_costs_pct / 100);
-  const d = (pay / p.asking_price - 1) * 100;
-  return (
-    <div className="target" data-slug={p.slug}>
-      <label htmlFor="ty">Your target yield after buying costs<output id="tyo">{t.toFixed(1)}%</output></label>
-      <input type="range" id="ty" min={4} max={11} step={0.1} value={t} onChange={(e) => setT(Number(e.target.value))} />
-      <p id="typ" aria-live="polite">
-        You could pay <b>{moneyIn(pay, p, settings)}</b>, {Math.abs(d) < 0.5 ? 'in line with the asking price' : `${Math.abs(d).toFixed(0)}% ${d < 0 ? 'below' : 'above'} the asking price`}.
-      </p>
-    </div>
-  );
-}
-
-/** Shown when the record has no net income or asking price: the investor can add their own estimate, kept in this browser. */
 function NoReturns({ p }: { p: Property }) {
   const miss = (['net_income', 'asking_price'] as const).filter((k) => !p[k]);
   return (

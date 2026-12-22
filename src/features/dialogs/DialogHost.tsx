@@ -66,7 +66,7 @@ export function DialogHost() {
       setEnquiries([{ slug: p ? p.slug : '', to, text: text || (p ? 'Enquiry about ' + (p.confidential ? p.ref : p.name) : 'My shortlist'), at, from: { name: me.contact, org: me.org, email: me.email, phone: me.phone } }, ...enquiries].slice(0, 20));
       void recordEnquiry(p ? p.slug : '', advisor?.id ?? ADVISORS[0].id, text || (p ? 'Enquiry about ' + p.ref : 'My shortlist'));
       logAct(`Sent a message to ${to}`);
-      toast(`Message sent to ${to}. It is kept under Shortlist, Activity (mockup only)`);
+      toast(`Message sent to ${to}. It is kept in your account, under Activity (mockup only)`);
     } else {
       void recordRequirement(readFilters(location.search), (msg.current?.value || '').trim());
       logAct('Registered a requirement');
@@ -77,7 +77,7 @@ export function DialogHost() {
   const kind = open?.kind;
   const [title, go] = kind ? COPY[kind] : ['', ''];
   const text = kind === 'enquire'
-    ? (p ? `Your message goes to ${advisor?.name}, who handles ${p.name}. A copy is kept under Shortlist, Activity.` : 'Your shortlist is attached to this message. A copy is kept under Shortlist, Activity.')
+    ? (p ? `Your message goes to ${advisor?.name}, who handles ${p.name}. A copy is kept in your account, under Activity.` : 'Your shortlist is attached to this message. A copy is kept in your account, under Activity.')
     : kind === 'requirement' ? 'Knight Frank will look for this on your behalf, including investments not yet listed.'
     : 'The working prototype opens a short sample PDF here. The mockup has no document.';
   const requirement = kind === 'requirement' ? chips(readFilters(typeof location === 'undefined' ? '' : location.search)).map((c) => c.text).join(', ') : '';
@@ -106,7 +106,7 @@ export function DialogHost() {
               <p className="or2"><span>Or send a message here</span></p>
               <div className="from"><b>Sent from</b>
                 <dl><div><dt>Name</dt><dd>{me.contact || 'Not added'}</dd></div><div><dt>Company</dt><dd>{me.org || 'Not added'}</dd></div><div><dt>Email</dt><dd>{me.email || 'Not added'}</dd></div><div><dt>Phone</dt><dd>{me.phone || 'Not added'}</dd></div></dl>
-                <Link className="link" href={`${design.root}/profile`} onClick={() => ref.current?.close('no')}>Edit in your profile</Link></div>
+                <Link className="link" href={`${design.root}/account?tab=profile`} onClick={() => ref.current?.close('no')}>Edit in your profile</Link></div>
             </>
           )}
           {kind !== 'sample' && (

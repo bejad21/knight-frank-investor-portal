@@ -10,6 +10,7 @@ import { rowsOf } from '@/features/plus/chart-style';
 const PlusChart = dynamic(() => import('@/features/plus/chart').then((m) => m.PlusChart));
 import { usePortal } from '@/features/shell/portal';
 import { labelOf, REGIONS, SECTORS } from '@/lib/domain';
+import { mandateText } from '@/lib/mandate';
 import { date } from '@/lib/format';
 import { kfDate, portfolioPdf } from '@/lib/kfdocs';
 import { download } from '@/features/asset/files';
@@ -42,7 +43,7 @@ export function PortfolioPage() {
 
   const pdf = () => {
     toast('Preparing your PDF');
-    portfolioPdf(portfolioModel(saved, mandate, null), { usd: pf, currencyName: name, who: `${profile.contact}, ${profile.org}` }).then((b) => {
+    portfolioPdf(portfolioModel(saved, mandate, null), { usd: pf, currencyName: name, who: `${profile.contact}, ${profile.org}`, mandate: mandateText(mandate, pf) }).then((b) => {
       download('knight-frank-portfolio-report.pdf', b);
       logAct('Downloaded the portfolio report');
       toast('Downloaded. Check your downloads folder');
@@ -53,8 +54,8 @@ export function PortfolioPage() {
     <main id="main" className="wrap portfolio">
       <div className="pfhead">
         <div>
-          <h1>{m.H.length} assets, {pf(m.tot)}, yielding {pct((m.inc / m.tot) * 100)} with {m.wault.toFixed(1)} years of income</h1>
-          <p className="note">Sample holdings for the sample investor. Values are in {name}.</p>
+          <h1>Portfolio</h1>
+          <p className="pfsub">{m.H.length} sample holdings. Values in {name}.</p>
         </div>
         <div className="pfdl">
           <button className="btn ghost dlbtn" data-pfpdf onClick={pdf}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 13.5h11" /></svg>Download portfolio</button>
@@ -71,8 +72,8 @@ export function PortfolioPage() {
       <Panel k="perf" on={on}><Perf m={m} pf={pf} sig={sig} /></Panel>
       <Panel k="lease" on={on}><Leases m={m} pf={pf} sig={sig} /></Panel>
       <Panel k="exp" on={on}><Exposure m={m} sig={sig} addSlug={addSlug} /></Panel>
-      <Panel k="mand" on={on}><MandateTab m={m} y={mandate.y} root={root} /></Panel>
-      <Panel k="hold" on={on}><Holdings m={m} pf={pf} y={mandate.y} name={name} /></Panel>
+      <Panel k="mand" on={on}><MandateTab m={m} root={root} /></Panel>
+      <Panel k="hold" on={on}><Holdings m={m} pf={pf} y={mandate.y} /></Panel>
     </main>
   );
 }
@@ -88,6 +89,7 @@ function Ledger({ m, pf }: { m: PortfolioModel; pf: (n: number) => string }) {
     <dl className="ledger">
       <div><dt>Cost</dt><dd>{pf(m.cost)}</dd></div>
       <div><dt>Value today</dt><dd>{pf(m.tot)}{c ? <small>to {pf(m.nTot)}</small> : <small>{m.tot >= m.cost ? '+' : '−'}{Math.abs((m.tot / m.cost - 1) * 100).toFixed(1)}% on cost</small>}</dd></div>
+      <div><dt>Net income</dt><dd>{pf(m.inc)}{c ? <small>to {pf(m.nInc)}</small> : <small>a year</small>}</dd></div>
       <div><dt>Income yield</dt><dd>{((m.inc / m.tot) * 100).toFixed(1)}%{c ? <small>to {((m.nInc / m.nTot) * 100).toFixed(1)}%</small> : <small>{((m.inc / m.cost) * 100).toFixed(1)}% on cost</small>}</dd></div>
       <div><dt>Average income term</dt><dd>{m.wault.toFixed(1)} years{c && <small>to {m.nWault.toFixed(1)}</small>}</dd></div>
       <div><dt>Largest three</dt><dd>{(m.top3 * 100).toFixed(0)}%{c ? <small>to {top3After.toFixed(0)}%</small> : <small>of the value</small>}</dd></div>
@@ -119,7 +121,7 @@ function Perf({ m, pf, sig }: { m: PortfolioModel; pf: (n: number) => string; si
             <div className="sbar" role="img" aria-label="Income and change in value"><i className="t-ink" style={{ width: `${w}%` }} /><i className="t-red" style={{ width: `${(pos / (m.cum + pos)) * 100}%` }} /></div>
           </PlusChart>
           <p className="lg"><span><i className="t-ink" />Income received, about <b>{pf(m.cum)}</b></span><span><i className="t-red" />Change in value, <b>{m.cap >= 0 ? '+' : '−'}{pf(Math.abs(m.cap))}</b></span></p>
-          <p className="note">Income is estimated as today&apos;s net income for each year held, so treat it as a guide. Cost {pf(m.cost)}, value {pf(m.tot)}.</p>
+          <p className="note">Income is estimated from today&apos;s net income, so treat it as a guide.</p>
           <dl className="mini">
             <div><dt>Return since purchase</dt><dd>{(((m.tot - m.cost + m.cum) / m.cost) * 100).toFixed(1)}%</dd><small>income plus change in value, on cost</small></div>
             <div><dt>Best performer</dt><dd className="up">+{(best.gain * 100).toFixed(0)}%</dd><small>{short(best.name)}</small></div>
@@ -137,7 +139,7 @@ function Leases({ m, pf, sig }: { m: PortfolioModel; pf: (n: number) => string; 
   return (
     <section id="pf-lease" className="pf">
       <h2 className="sr">Income and leases</h2>
-      <p className="lede"><b>{(m.by2030 * 100).toFixed(0)}%</b> of your income is due to end by 2030. {m.firstName} is the first, in {m.firstYear}. The average term is {m.wault.toFixed(1)} years.</p>
+      <p className="lede"><b>{(m.by2030 * 100).toFixed(0)}%</b> of your income is due to end by 2030. {m.firstName} is the first, in {m.firstYear}.</p>
       <div className="two">
         <div>
           <h3>Income by the year its lease ends</h3>
@@ -146,7 +148,7 @@ function Leases({ m, pf, sig }: { m: PortfolioModel; pf: (n: number) => string; 
               {m.ladder.map(([y, v]) => <div key={y} className={parseInt(y) <= 2030 ? 'soon' : ''}><b>{((v / m.inc) * 100).toFixed(0)}%</b><i style={{ height: `${(v / lmx) * 100}%` }} /><span>{y}</span></div>)}
             </div>
           </PlusChart>
-          <p className="note">Red marks income that ends by 2030. Dates are the end of the main lease in each holding.</p>
+          <p className="note">Red marks income that ends by 2030.</p>
         </div>
         <div>
           <h3>Where income comes from, against where the money is</h3>
@@ -191,7 +193,7 @@ function Exposure({ m, sig, addSlug }: { m: PortfolioModel; sig: string; addSlug
           choices={[['', m.mine.length ? 'Choose from your shortlist' : 'Your shortlist is empty'], ...m.mine.map((p) => [p.slug, p.name] as const)]} />
         {cand && <button className="link" data-padd data-padd-clear onClick={() => pick('')}>Clear</button>}
       </div>
-      {m.sentence ? <p className="sentence" role="status">{m.sentence}</p> : <p className="lede">Share of value by region, sector and currency. Choose an investment from your shortlist to see how it would change these.</p>}
+      {m.sentence ? <p className="sentence" role="status">{m.sentence}</p> : <p className="lede">Choose an investment from your shortlist to see how it would change your exposure.</p>}
       <div className="three">
         <Bars title="By region" rows={m.region} cand={cand} sig={sig} />
         <Bars title="By sector" rows={m.sector} cand={cand} sig={sig} />
@@ -209,12 +211,12 @@ function Exposure({ m, sig, addSlug }: { m: PortfolioModel; sig: string; addSlug
   );
 }
 
-function MandateTab({ m, root }: { m: PortfolioModel; y: number; root: string }) {
+function MandateTab({ m, root }: { m: PortfolioModel; root: string }) {
   return (
     <section id="pf-mand" className="pf">
       <h2 className="sr">Against your mandate</h2>
       <div className="mhd">
-        <p className="lede">{m.mandateText}. <Link className="link" href={`${root}/shortlist?tab=mand`}>Change your mandate</Link></p>
+        <p className="lede">Your holdings against your mandate. <Link className="link" href={`${root}/account?tab=mand`}>Change your mandate</Link></p>
         <p className={`mq ${m.mandOn === 4 ? 'ok' : 'gap'}`}><b>{m.mandOn}</b> of 4 measures on target</p>
       </div>
       <ul className="mrows">
@@ -231,11 +233,11 @@ function MandateTab({ m, root }: { m: PortfolioModel; y: number; root: string })
   );
 }
 
-function Holdings({ m, pf, y, name }: { m: PortfolioModel; pf: (n: number) => string; y: number; name: string }) {
+function Holdings({ m, pf, y }: { m: PortfolioModel; pf: (n: number) => string; y: number }) {
   return (
     <section id="pf-hold" className="pf">
       <h2 className="sr">Holdings</h2>
-      <p className="tkey"><i aria-hidden="true" />Marked cells need a look: value or return below cost, yield under your {y}% minimum, or a lease ending within 4 years.</p>
+      <p className="tkey"><i aria-hidden="true" />Marked cells fall short of your targets.</p>
       <div className="scroll" tabIndex={0} role="region" aria-label="Holdings">
         <table className="tbl">
           <thead><tr><th scope="col">Holding</th><th scope="col">Region</th><th scope="col">Asset class</th><th scope="col" className="n">Cost</th><th scope="col" className="n">Value</th><th scope="col" className="n">Change</th><th scope="col" className="n">Net income</th><th scope="col" className="n">Yield</th><th scope="col" className="n">Return a year</th><th scope="col">Lease to</th></tr></thead>
@@ -255,7 +257,7 @@ function Holdings({ m, pf, y, name }: { m: PortfolioModel; pf: (n: number) => st
           </tbody>
         </table>
       </div>
-      <p className="note">Return a year is income plus the change in value, as a share of cost, spread over the years held. A simple guide, not an internal rate of return. Sample holdings for the sample investor, in {name}.</p>
+      <p className="note">Return a year is income plus the change in value, as a share of cost, averaged over the years held. A guide only.</p>
     </section>
   );
 }

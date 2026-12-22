@@ -14,6 +14,7 @@ const IC = {
   opp: 'M3 17V7l5-3v13M8 17V9l9 2v6M2 17h16M5.5 9.5h.01M5.5 12.5h.01M12 13h2',
   pf: 'M3 16.5h14M5 16.5V10M9 16.5V5M13 16.5V8M17 16.5V12',
   sl: 'M5.5 3h9v14L10 13.5 5.5 17Z',
+  ac: 'M10 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M4 17c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5',
   ai: 'M10 2.5 11.7 8l5.8 1.7-5.8 1.7L10 17l-1.7-5.6L2.5 9.7 8.3 8Z',
   find: 'M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z M13.2 13.2l4 4',
 };
@@ -32,7 +33,7 @@ export function PhoneMenu({ open, onClose, openTeam }: { open: boolean; onClose:
   // Opening the menu expands the group the page belongs to.
   useEffect(() => {
     if (!open) return;
-    setExpanded(section === 'search' ? 'opp' : section === 'portfolio' ? 'pf' : section === 'shortlist' ? 'sl' : section === 'home' || section === '' ? 'reg' : null);
+    setExpanded(section === 'search' ? 'opp' : section === 'portfolio' ? 'pf' : section === 'shortlist' ? 'sl' : section === 'account' || section === 'profile' ? 'ac' : section === 'home' || section === '' ? 'reg' : null);
   }, [open, section]);
 
   useEffect(() => {
@@ -100,7 +101,8 @@ export function PhoneMenu({ open, onClose, openTeam }: { open: boolean; onClose:
           {group('reg', IC.reg, 'Discover', '/home', null)}
           {group('opp', IC.opp, 'Investments', '/search?view=cards', null)}
           {group('pf', IC.pf, 'Portfolio', '/portfolio', [['perf', 'Performance'], ['lease', 'Income and leases'], ['exp', 'Exposure'], ['mand', 'Your mandate'], ['hold', 'Holdings']].map(([k, n]) => li(`/portfolio?tab=${k}`, n)))}
-          {group('sl', IC.sl, 'Shortlist', '/shortlist', [['saved', 'Saved'], ['compare', 'Compare'], ['mand', 'Mandate'], ['act', 'Activity']].map(([k, n]) => li(`/shortlist?tab=${k}`, n)), saved.length)}
+          {group('sl', IC.sl, 'Shortlist', '/shortlist', [['saved', 'Saved'], ['compare', 'Compare']].map(([k, n]) => li(`/shortlist?tab=${k}`, n)), saved.length)}
+          {group('ac', IC.ac, 'Your account', '/account', [['profile', 'Profile'], ['mand', 'Mandate'], ['act', 'Activity']].map(([k, n]) => li(`/account?tab=${k}`, n)))}
           <div className="mm-act">
             <button type="button" className="mm-ask" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('kf:ai')); }}>
               <Ico d={IC.ai} /><span>Ask AI</span>

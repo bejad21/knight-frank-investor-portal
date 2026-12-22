@@ -19,17 +19,17 @@
 .tog.zero:hover { color: var(--ink); }
 .fd-b .rpanel { margin-top: .25rem; padding: 1rem 1rem .85rem; animation: none; }
 .rhist { display: flex; align-items: stretch; gap: 3px; height: 5.5rem; border-bottom: 1px solid var(--line-dark); }
-.rb { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 0; background: none; border: 0; cursor: pointer; }
-.rb .rn { display: block; min-height: 1.05rem; font-size: 11px; line-height: 1.05rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--grey); overflow: hidden; }
-.rb .rbar { display: block; width: 100%; background: var(--line-dark); opacity: .55; transition: background var(--fast), opacity var(--fast); }
-.rb.nil .rbar { height: 0 !important; }
-.rb.in .rn { color: var(--ink); }
-.rb.in .rbar { background: var(--ink); opacity: .92; }
-.rb:hover .rbar, .rb:focus-visible .rbar { background: var(--red); opacity: 1; }
-.rb:hover .rn { color: var(--red); }
+.rbin { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 0; background: none; border: 0; cursor: pointer; }
+.rbin .rn { display: block; min-height: 1.05rem; font-size: 11px; line-height: 1.05rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--grey); overflow: hidden; }
+.rbin .rbar { display: block; width: 100%; background: var(--line-dark); opacity: .55; transition: background var(--fast), opacity var(--fast); }
+.rbin.nil .rbar { height: 0 !important; }
+.rbin.in .rn { color: var(--ink); }
+.rbin.in .rbar { background: var(--ink); opacity: .92; }
+.rbin:hover .rbar, .rbin:focus-visible .rbar { background: var(--red); opacity: 1; }
+.rbin:hover .rn { color: var(--red); }
 .raxis { display: flex; justify-content: space-between; margin: -.15rem 0 .35rem; font-size: 11px; color: var(--grey); font-variant-numeric: tabular-nums; }
 .rcount b { color: var(--ink); font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .rb .rbar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rbin .rbar { transition: none; } }
 
 :root { --ok: #17703f; --ok-pale: #e6f3ec; --ok-line: #9fcdb2; --th-bg: #eceae6; }
 .ic { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

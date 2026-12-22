@@ -1,6 +1,6 @@
 import raw from '@/data/holdings.json';
 import { bySlug, labelOf, REGIONS, SECTORS } from './domain';
-import { inRegion, mandateText } from './mandate';
+import { inRegion } from './mandate';
 import { convert } from './money';
 import { fit } from './search';
 import type { Mandate, Property } from './types';
@@ -32,7 +32,7 @@ export interface PortfolioModel {
   byGain: Holding[]; cap: number; perfText: string; losers: Holding[];
   ladder: [string, number][]; by2030: number; first: Holding; firstName: string; firstYear: number;
   region: Share[]; sector: Share[]; currency: Share[]; incBy: Record<string, number>;
-  sentence: string; mandRows: MandateRow[]; mandOn: number; mandateText: string;
+  sentence: string; mandRows: MandateRow[]; mandOn: number;
 }
 
 /** Works out the whole portfolio page, with an optional shortlisted investment added to show how it would change things. */
@@ -94,11 +94,11 @@ export function portfolioModel(saved: string[], mandate: Mandate, add: string | 
     { t: 'Income yield on value', now: yv.toFixed(1) + '%', goal: `${mandate.y}% or more`, ok: yv >= mandate.y, why: yv >= mandate.y ? 'Above the minimum you set.' : 'Below the minimum you set.' },
     { t: 'Value in your regions', now: mr.toFixed(0) + '%', goal: '100%', ok: mr >= 95, why: mr >= 95 ? 'All of it sits in the regions you chose.' : `${(100 - mr).toFixed(0)}% sits outside, in ${[...new Set(outR)].join(' and ')}.` },
     { t: 'Value in your asset classes', now: ms.toFixed(0) + '%', goal: '100%', ok: ms >= 95, why: ms >= 95 ? 'All of it sits in the classes you chose.' : `${(100 - ms).toFixed(0)}% sits outside, in ${[...new Set(outS)].join(' and ').toLowerCase()}.` },
-    { t: 'Largest holding', now: ((top[0].valuation_usd / tot) * 100).toFixed(0) + '%', goal: 'Under 20%', ok: top[0].valuation_usd / tot < 0.2, why: 'A common limit for one asset in a diversified portfolio. A sample guide, not your rule.' },
+    { t: 'Largest holding', now: ((top[0].valuation_usd / tot) * 100).toFixed(0) + '%', goal: 'Under 20%', ok: top[0].valuation_usd / tot < 0.2, why: 'A common limit for one asset. A guide, not your rule.' },
   ];
   return {
     H, tot, cost, inc, cum, wault, top, top3, hhi, topShare: top[0].valuation_usd / tot, mine, cand, add: addUsd, cInc, nTot, nInc, nWault, nTop,
     byGain, cap, perfText, losers, ladder, by2030, first, firstName: first.name.replace('Sample ', ''), firstYear: new Date(first.lease_expiry + 'T12:00').getFullYear(),
-    region, sector, currency, incBy, sentence, mandRows, mandOn: mandRows.filter((r) => r.ok).length, mandateText: mandateText(mandate),
+    region, sector, currency, incBy, sentence, mandRows, mandOn: mandRows.filter((r) => r.ok).length,
   };
 }

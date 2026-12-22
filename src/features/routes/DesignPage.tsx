@@ -5,7 +5,7 @@ import { getCatalog } from '@/server/catalog';
 import { StaffOnly } from '@/features/staff/StaffOnly';
 import { Login } from '@/features/login/Login';
 import { TeamPage } from '@/features/profile/TeamPage';
-import { ProfilePage } from '@/features/profile/ProfilePage';
+import { AccountPage } from '@/features/account/AccountPage';
 import { PortfolioPage } from '@/features/portfolio/PortfolioPage';
 import { ShortlistPage } from '@/features/shortlist/ShortlistPage';
 import { StaffForm } from '@/features/staff/StaffForm';
@@ -33,7 +33,8 @@ export function resolve(design: DesignKey, segments: string[] = []): Resolved | 
   if (first === 'search') return { title: 'Investments', nav: 'search', body: <SearchPageA /> };
   if (first === 'shortlist') return { title: 'Shortlist', nav: 'shortlist', body: <ShortlistPage /> };
   if (first === 'team') return { title: 'Your team', nav: '', body: <TeamPage /> };
-  if (first === 'profile') return { title: 'Your profile', nav: '', body: <ProfilePage /> };
+  if (first === 'account') return { title: 'Your account', nav: '', body: <AccountPage /> };
+  if (first === 'profile') return { title: 'Your account', nav: '', body: <AccountPage initialTab="profile" /> };
   if (first === 'portfolio') return { title: 'Portfolio', nav: 'portfolio', body: <PortfolioPage /> };
   if (first === 'compare') return { title: 'Shortlist', nav: 'shortlist', body: <ShortlistPage initialTab="compare" /> };
   if (first === 'asset' && segments[1]) {

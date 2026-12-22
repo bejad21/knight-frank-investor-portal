@@ -163,7 +163,7 @@ export function AssetPageA({ p }: { p: Property }) {
       </div>
       <section className="also">
         <h2>Similar investments</h2>
-        <div className="cards crows sim">{similar(p, design.key === 'c' ? 3 : 4).map((q) => <ListingCard key={q.slug} p={q} row />)}</div>
+        <div className="cards crows sim">{similar(p, design.key === 'c' ? 3 : 4).map((q) => <ListingCard key={q.slug} p={q} />)}</div>
       </section>
     </main>
   );

@@ -374,7 +374,7 @@ export function AssistantDrawer() {
             return (
               <div className="hello" key={k}>
                 <h3>Hello {profile.contact.split(' ')[0]}, how can I help you today?</h3>
-                <p>Ask me to find, compare or shortlist investments, or ask about your own portfolio, your recent searches or a listing. I only use figures held in the records.</p>
+                <p>Ask me to find, compare or shortlist investments, or ask about your portfolio. I only use figures from the records.</p>
                 <p className="tryh">Press one to try it</p>
                 <ul className="prompts">{starters.map((e) => <li key={e}><button type="button" onClick={() => void ask(e)}><span>{e}</span><Arrow /></button></li>)}</ul>
               </div>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -298,7 +298,7 @@ function Field({ icon, label, children }: { icon: string; label: string; childre
 function Results({ f, view, hits, shown, root, onCount }: { f: Filters; view: View; hits: Property[]; shown: Property[]; root: string; onCount: (t: string | null) => void }) {
   if (!hits.length) return <Empty f={f} />;
   if (view === 'table') return <Rows list={hits} />;
-  if (view === 'cards') return <div className="cards crows">{shown.map((p) => <ListingCard key={p.slug} p={p} row />)}</div>;
+  if (view === 'cards') return <div className="cards crows">{shown.map((p) => <ListingCard key={p.slug} p={p} />)}</div>;
   if (view === 'map') {
     return (
       <div className="mapcol" style={{ position: 'relative', height: '70vh' }}>
@@ -395,7 +395,7 @@ function SplitView({ f, hits, root, onCount }: { f: Filters; hits: Property[]; r
     <div className="split">
       <div className="lcol">
         <div className="cards">
-          {shown.length ? shown.map((c) => (lens ? <LensRow key={c.slug} p={c} selected={picked === c.slug} onOpen={open} /> : <ListingCard key={c.slug} p={c} row />)) : (
+          {shown.length ? shown.map((c) => (lens ? <LensRow key={c.slug} p={c} selected={picked === c.slug} onOpen={open} /> : <ListingCard key={c.slug} p={c} />)) : (
             <div className="nores" role="status">
               <h3>No investments in this map area</h3>
               <p>Move or zoom the map to look somewhere else. {hits.length} {hits.length === 1 ? 'investment matches' : 'investments match'} your search elsewhere.</p>
@@ -417,7 +417,7 @@ function Empty({ f }: { f: Filters }) {
   return (
     <div className="empty">
       <h2>Nothing matches today</h2>
-      <p>Remove a filter, or send this search to Knight Frank as a standing requirement. An advisor will contact you when something suitable comes up.</p>
+      <p>Remove a filter, or send this search to Knight Frank and an advisor will tell you when something suitable comes up.</p>
       <p className="chips">{chips(f).map((c) => <span key={c.keys} className="chip">{c.text}</span>)}</p>
       <button className="btn" onClick={() => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'requirement' } }))}>Register this requirement</button>
     </div>

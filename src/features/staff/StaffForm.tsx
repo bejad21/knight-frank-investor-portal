@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { ListingCard } from '@/features/cards/ListingCard';
+import { InvestorView } from './InvestorView';
 import { Sic } from '@/features/asset/Sic';
 import { Dropdown, type Choice } from '@/features/search/Dropdown';
 import { photoSrc } from '@/features/shell/Photo';
@@ -293,7 +294,7 @@ function Form({ slug, again }: { slug: string | null; again: () => void }) {
             <h1>{found ? found.name : 'Add an investment'}</h1>
             <p>{found
               ? `${found.ref}. ${status === 'live' ? 'Live: investors can see it.' : status === 'draft' ? 'Draft: hidden from investors until you publish.' : 'Archived: hidden from investors.'}`
-              : 'Six short steps. Watch the card on the right fill in as you go, and publish when every part is ticked. Drafts are hidden from investors.'}</p>
+              : 'Fill in each step and watch the card on the right. Drafts stay hidden from investors until you publish.'}</p>
           </div>
           {!found && (
             <div className="pact tools">
@@ -310,12 +311,13 @@ function Form({ slug, again }: { slug: string | null; again: () => void }) {
                 return (
                   <li key={k}>
                     <button type="button" data-step={k} className={`${step === k ? 'cur' : ''}${ticked ? ' done' : ''}`.trim()} aria-current={step === k ? 'step' : undefined} onClick={() => go(k)}>
-                      <span className="n"><i className="sn">{ticked ? <Sic k="check" /> : n + 1}</i><span className="tt">{RAIL[n]}</span></span>
+                      <span className="n"><i className="sn">{ticked && <Sic k="check" />}<b>{n + 1}</b></i><span className="tt">{RAIL[n]}</span>{ticked && <span className="sr">, done</span>}</span>
                     </button>
                   </li>
                 );
               })}
             </ol>
+            <p className="railnow" aria-hidden="true"><b>Step {i + 1} of {ORDER.length}</b><span>{RAIL[i]}</span></p>
           </nav>
           <form className="admform" noValidate aria-label="Investment details" ref={form} onSubmit={(e) => e.preventDefault()}>
             {section('basics', <>
@@ -507,7 +509,7 @@ function Form({ slug, again }: { slug: string | null; again: () => void }) {
           <aside className="admprev side" aria-label="Preview">
             <div className="stick">
               <div className="pvcap"><h2>How investors see it</h2><small>Updates as you type</small></div>
-              <div className="pv" inert ref={preview}><ListingCard p={card} /></div>
+              <InvestorView stage={preview} wide={design.key !== 'c'}><ListingCard p={card} /></InvestorView>
               <div className="meter">
                 <p><b>{doneCount} of {SECTIONS.length} parts complete</b></p>
                 <div className={`bar2${doneCount === SECTIONS.length ? ' full' : ''}`}><i style={{ scale: `${doneCount / SECTIONS.length} 1` }} /></div>

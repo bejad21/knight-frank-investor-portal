@@ -19,10 +19,11 @@ export const inRegion = (f: Pick<Filters, 'city' | 'country' | 'region'>): strin
 
 export const opportunities = (n: number, what = ''): string => `${n} ${what ? what + ' ' : ''}${n === 1 ? 'investment' : 'investments'}`;
 
-/** The mandate as one sentence, shown on Discover, the team page and the mandate editor. */
-export function mandateText(m: Mandate): string {
+const dollars = (usd: number): string => `$${usd / 1e6}m`;
+
+export function mandateText(m: Mandate, cash: (usd: number) => string = dollars): string {
   const tenure = m.tenure ? cap(m.tenure) + ' ' : '';
   const sectors = m.sectors.length ? list(m.sectors.map((k) => SECTOR_PLURAL[k])) : 'any asset class';
   const regions = m.regions.length ? list(m.regions.map((k) => inRegion({ region: k }))) : 'any region';
-  return `${tenure}${sectors} in ${regions}, from $${m.min / 1e6}m to $${m.max / 1e6}m and yielding ${m.y}% or more`;
+  return `${tenure}${sectors} in ${regions}, from ${cash(m.min)} to ${cash(m.max)} and yielding ${m.y}% or more`;
 }

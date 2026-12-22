@@ -326,9 +326,9 @@ function AccountMenu({ onDone }: { onDone: () => void }) {
       </div>
       <div className="dm-stats">
         {stat(saved.length, 'Shortlist', `${root}/shortlist`)}
-        {stat(imCount, 'IMs', `${root}/shortlist?tab=act#ims`)}
-        {stat(ndaCount, 'NDAs', `${root}/shortlist?tab=act#nda`)}
-        {stat(enquiries, 'Messages', `${root}/shortlist?tab=act#msgs`)}
+        {stat(imCount, 'IMs', `${root}/account?tab=act#ims`)}
+        {stat(ndaCount, 'NDAs', `${root}/account?tab=act#nda`)}
+        {stat(enquiries, 'Messages', `${root}/account?tab=act#msgs`)}
       </div>
       <div className="mh">Switch profile <small>sample profiles</small></div>
       <div className="dm-profs">
@@ -339,9 +339,10 @@ function AccountMenu({ onDone }: { onDone: () => void }) {
           </button>
         ))}
       </div>
-      <div className="dm-list"><Row icon="M10 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M4 17c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5" text="Your profile and photo" onClick={go(`${root}/profile`)} />
+      <div className="dm-list"><Row icon="M10 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M4 17c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5" text="Your profile and photo" onClick={go(`${root}/account?tab=profile`)} />
           <Row icon="M7 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z M14 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M2.5 16c.4-2.6 2.2-4 4.5-4s4.1 1.4 4.5 4M12 12.2c2.4-.5 4.8.5 5.5 3.8" text="Your team and Knight Frank contact" onClick={go(`${root}/team`)} />
-          <Row icon="M3 5h9M15 5h2M3 10h2M8 10h9M3 15h11M17 15h0 M13 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M6 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M15 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" text="Edit your mandate" onClick={go(`${root}/shortlist?tab=mand`)} />
+          <Row icon="M3 5h9M15 5h2M3 10h2M8 10h9M3 15h11M17 15h0 M13 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M6 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z M15 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" text="Edit your mandate" onClick={go(`${root}/account?tab=mand`)} />
+          <Row icon="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z M10 6.5V10l2.5 2" text="Your activity" onClick={go(`${root}/account?tab=act`)} />
           <Row icon="M4 4h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M3 8h14" text="Your portfolio" onClick={go(`${root}/portfolio`)} /></div>
       <div className="dm-adv">
         <p><small>Advisor for your mandate region</small><b>{(ADVISORS.find((a) => (a.regions as string[]).includes(mandate.regions[0])) ?? ADVISORS[0]).name}</b><small>Responds within one working day (sample)</small></p>

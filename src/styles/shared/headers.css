@@ -1,0 +1,65 @@
+/* Next.js production builds order CSS chunks per route, not by @import order, so these selectors win on specificity alone. */
+
+.portfolio .pfhead h1, .sl .slhead h1 { max-width: none; font-size: clamp(2.75rem, 5vw, 4rem); line-height: .95; letter-spacing: -.015em; }
+.portfolio .pfhead .pfsub { margin-top: .9rem; color: var(--ink-2); }
+.sl .slhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; }
+
+.sl .slsw { position: relative; display: grid; margin-top: 2rem; border: 1px solid var(--ink); }
+.slsw .sw-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-area: 1 / 1; }
+.slsw .sw-row > * { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-width: 0; min-height: 6.25rem; padding: 1rem 1.5rem; text-align: left; }
+.slsw .sw-row > * + * { box-shadow: inset 1px 0 var(--ink); }
+.slsw [role=tab] { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--fast); }
+.slsw [role=tab]:focus-visible { outline: none; }
+.sl .slsw:has(:focus-visible) { outline: 2px solid var(--red); outline-offset: 3px; }
+.slsw [role=tab][aria-selected=false]:hover { background: var(--surface); }
+.slsw .sw-txt { display: grid; gap: .3rem; }
+.slsw .sw-txt b { font: 400 1.75rem/1 var(--serif); }
+.slsw .sw-txt small { color: var(--grey); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.slsw .sw-ink { pointer-events: none; background: var(--ink); color: var(--white); clip-path: inset(0 50% 0 0); transition: clip-path .42s var(--ease); }
+.slsw .sw-ink .sw-txt small { color: rgb(255 255 255 / .72); }
+.slsw[data-on=compare] .sw-ink { clip-path: inset(0 0 0 50%); }
+.slsw.kbd .sw-ink { transition: none; }
+
+.slsw .sw-stack { display: flex; padding-right: .2rem; }
+.slsw .sw-stack img { display: block; width: 3rem; height: 3rem; object-fit: cover; margin-left: -1.05rem; outline: 2px solid var(--white); background: var(--stone); }
+.slsw .sw-stack img:first-child { margin-left: 0; }
+.slsw .sw-ink .sw-stack img { outline-color: var(--ink); }
+.slsw .sw-slots { display: flex; gap: .3rem; }
+.slsw .sw-slots > span { position: relative; width: 3rem; height: 3rem; background: var(--stone); }
+.slsw .sw-slots img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slsw .sw-slots em { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; background: var(--red); color: var(--white); font: 700 .68rem/1 var(--sans); font-style: normal; }
+.slsw .sw-slots > .sw-free { background: none; border: 1px dashed var(--line-dark); }
+.sw-ink .sw-slots > .sw-free { border-color: rgb(255 255 255 / .45); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .slsw .sw-stack img, .slsw .sw-slots > span:not(.sw-free) { animation: sw-rise .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+}
+@keyframes sw-rise { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) { .slsw .sw-ink { transition: none; } }
+
+@media (max-width: 40rem) {
+  .portfolio .pfhead h1, .sl .slhead h1 { font-size: clamp(2.4rem, 11vw, 2.75rem); }
+  .sl .slhead .btn { width: 100%; justify-content: center; }
+  .sl .slsw { margin-top: 1.25rem; }
+  .slsw .sw-row > * { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .8rem; min-height: 0; padding: .9rem; }
+  .slsw .sw-txt b { font-size: 1.4rem; }
+  .slsw .sw-txt small { font-size: .82rem; }
+  .slsw .sw-stack img, .slsw .sw-slots > span { width: 2rem; height: 2rem; }
+  .slsw .sw-stack img { margin-left: -.7rem; }
+  .slsw .sw-slots { gap: .2rem; }
+  .slsw .sw-slots em { width: .95rem; height: .95rem; font-size: .6rem; }
+}
+@media (max-width: 22.5rem) {
+  .slsw .sw-stack img, .slsw .sw-slots > span { width: 1.6rem; height: 1.6rem; }
+  .slsw .sw-stack img { margin-left: -.6rem; }
+}
+
+:is(.mandate, .recs) .rhead.rhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+:is(.mandate, .recs) .rhead.rhead p { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; max-width: none; margin: 0; color: var(--ink-2); font-size: var(--t-14); }
+.rhead p > span { display: inline-flex; align-items: center; gap: .5rem; }
+.rhead p > span::before { content: ''; width: .5rem; height: .5rem; background: var(--red); }
+.rhead .rchg { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--ink); color: var(--ink); font-weight: 600; text-decoration: none; transition: background-color var(--fast), color var(--fast); }
+.rhead .rchg:hover { background: var(--ink); color: var(--white); }
+.rhead .rchg:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.rhead .rchg svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.recs .rhead { margin-bottom: 1.5rem; }

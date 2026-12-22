@@ -203,7 +203,7 @@ function RangePanel({ g, lo, hi, st, typed, pool, onEnd, onType, onBand }: {
           const on = e > from && s < to;
           const text = `${c} ${noun(c)}, ${g.fmt(s)} to ${g.fmt(e)}`;
           return (
-            <button key={i} type="button" tabIndex={-1} className={`rb${on ? ' in' : ''}${c ? '' : ' nil'}`} title={text} aria-label={text} onClick={() => onBand(g, i)}>
+            <button key={i} type="button" tabIndex={-1} className={`rbin${on ? ' in' : ''}${c ? '' : ' nil'}`} title={text} aria-label={text} onClick={() => onBand(g, i)}>
               <span className="rn">{c || ''}</span>
               <span className="rbar" style={{ height: `${c ? Math.max(6, (c / mx) * 100) : 0}%` }} />
             </button>

@@ -90,21 +90,10 @@
 .convo .receipt::before { content: ''; flex: none; width: .7rem; height: .4rem; margin-right: .1rem; border: solid var(--ink); border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -.1rem; }
 
 /* ---- card figures: labels with an info mark stay on one line, values never leave the card ---- */
-.kc-plate .kc-st dt, .card:not(.kc) .figs dt { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.card:not(.kc) .figs dt { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
 .card:not(.kc) .figs { grid-template-columns: auto auto auto; justify-content: space-between; gap: .5rem .9rem; }
 .card:not(.kc) .figs > div { min-width: 0; }
 .card:not(.kc) .figs dd { white-space: nowrap; overflow-wrap: normal; }
-.card.kc-plate .kc-st dt { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
-@container (max-width: 25rem) {
-  .card.kc-plate .kc-st { grid-template-columns: auto auto minmax(0, 1fr); }
-  .card.kc-plate .kc-st > div { padding: .8rem .7rem .8rem .9rem; }
-  .card.kc-plate .kc-st2 { padding-inline: .9rem; }
-}
-.card.kc-clear .kc-figs { grid-template-columns: auto auto minmax(0, 1fr); }
-.card.kc-clear .kc-figs > div { padding-right: .7rem; }
-.card.kc-clear .kc-figs > div + div { padding-left: .7rem; }
-.card.kc-clear .kc-figs dt { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
-.card.kc-clear .kc-figs dd { font-size: clamp(1.1rem, 5.8cqw, 1.5rem); }
 
 /* ---- key values follow the width of their own column, so they hold when the assistant narrows the page ---- */
 .spec { container: spec / inline-size; }

@@ -71,7 +71,7 @@ export function sourceHref(label: string, a: Answer): string | null {
     case 'Your mandate': return '/portfolio?tab=mand';
     case 'Shortlist': return '/shortlist';
     case 'Comparison': return a.go ? a.go.replace(/^#/, '') : '/shortlist?tab=compare';
-    case 'Recent activity': return '/shortlist?tab=act';
+    case 'Recent activity': return '/account?tab=act';
     default: return null;
   }
 }

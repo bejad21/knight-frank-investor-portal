@@ -6,6 +6,8 @@ const SQFT = 10.7639;
 
 export const convert = (v: number, from: string, to: string): number => (v * FX[from]) / FX[to];
 
+export const signOf = (currency: string): string => (SYMBOL[currency] ?? currency + ' ').trim();
+
 /** Compact money: 1.2bn, 14.5m, 800k. Other currencies get their code and a non-breaking space. */
 export function money(v: number | null | undefined, currency: string): string {
   if (v == null || !Number.isFinite(v)) return 'Not disclosed';

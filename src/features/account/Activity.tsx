@@ -1,6 +1,5 @@
 'use client';
 
-/** Shortlist, Activity: everything you did as one feed, grouped by day, with filters and a search beside it. */
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useRoomFiles } from '@/features/asset/DataRoom';
@@ -11,7 +10,7 @@ import { ALL } from '@/lib/domain';
 import { kind, place } from '@/lib/format';
 import { usePersisted } from '@/lib/store';
 import type { Property } from '@/lib/types';
-import { useImName } from './Ims';
+import { useImName } from '@/features/shortlist/Ims';
 
 /** Phosphor Light (MIT). */
 const PATH = {

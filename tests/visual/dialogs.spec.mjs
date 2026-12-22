@@ -17,7 +17,7 @@ test('a message is sent from an investment, confirmed, and kept under Activity',
   await dlg.getByRole('button', { name: 'Send message' }).click();
   await expect(dlg).toBeHidden();
   await expect(page.locator('#toast')).toContainText('Message sent to');
-  await page.goto('/a/shortlist?tab=act', { waitUntil: 'networkidle' });
+  await page.goto('/a/account?tab=act', { waitUntil: 'networkidle' });
   await expect(page.getByText('Is the vendor open to a sale and leaseback?')).toBeVisible();
 });
 

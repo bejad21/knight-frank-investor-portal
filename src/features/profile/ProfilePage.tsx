@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import { Pico } from '@/features/shell/icons';
 import { usePortal } from '@/features/shell/portal';
@@ -32,9 +31,8 @@ function shrinkPhoto(file: File): Promise<string> {
 
 type Errs = Partial<Record<'contact' | 'org' | 'email' | 'phone', string>>;
 
-/** Your profile: the details used for access requests and the NDA, plus a photo. */
-export function ProfilePage() {
-  const { design, profile, photos, saved, ndas, saveProfile, logAct, toast } = usePortal();
+export function ProfilePanel() {
+  const { profile, photos, saved, ndas, saveProfile, logAct, toast } = usePortal();
   const stored = photos[profile.id];
   const [v, setV] = useState({ contact: profile.contact, role: profile.role, org: profile.org, email: profile.email, phone: profile.phone });
   const [pref, setPref] = useState(profile.pref || 'email');
@@ -91,11 +89,8 @@ export function ProfilePage() {
   );
 
   return (
-    <main id="main" className="wrap paper prof">
-      <div className="phead">
-        <div><h1>Your profile</h1><p>The details Knight Frank sees when you ask for access or contact an advisor. They also fill in the NDA for you. Sample profile: changes stay in this browser.</p></div>
-        <div className="pact"><Link className="btn ghost" href={`${design.root}/team`}>Your team</Link><Link className="btn ghost" href={`${design.root}/shortlist?tab=mand`}>Edit your mandate</Link></div>
-      </div>
+    <div className="prof">
+      <p className="note pintro">Knight Frank sees these details when you contact an advisor, and they fill in your NDAs. Sample profile: changes stay in this browser.</p>
       <form className="pform" noValidate onSubmit={submit}>
         <div className="pmain">
           <section aria-labelledby="pd"><h2 id="pd">Contact details</h2>
@@ -129,6 +124,6 @@ export function ProfilePage() {
         </aside>
         <div className="pfoot"><p className="note" aria-live="polite">{savedNote}</p><button type="button" className="link" onClick={discard}>Discard changes</button><button className="btn">Save changes</button></div>
       </form>
-    </main>
+    </div>
   );
 }

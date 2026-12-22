@@ -670,7 +670,7 @@ body.ai-open { --open: 1; }
 .idxl { display: flex; justify-content: space-between; margin-top: .4rem; font-size: var(--t-12); color: var(--grey); }
 @media (max-width: 60rem) { .spec-g { grid-template-columns: 1fr; } }
 
-.portfolio .ledger { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1.75rem; border-block: 1px solid var(--ink); }
+.portfolio .ledger { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 1.75rem; border-block: 1px solid var(--ink); }
 .ledger > div { padding: .9rem 1rem .9rem 0; min-width: 0; }
 .ledger > div + div { padding-left: 1rem; border-left: 1px solid var(--line); }
 .ledger dt { font-size: var(--t-12); color: var(--grey); }
@@ -992,6 +992,7 @@ dialog.enq { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2r
 @media (prefers-reduced-motion: reduce) { .ch, .ch .cha, .ch .chi { transition: none; } }
 
 .prof .phead { margin-bottom: 2rem; }
+.prof .pintro { max-width: 70ch; margin: 0 0 2rem; }
 .pform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: 0 3rem; align-items: start; padding-bottom: 2rem; }
 .pmain { display: grid; gap: 2.25rem; }
 .pmain h2, .pphoto h2 { font-size: var(--t-22, 1.375rem); padding-bottom: .75rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--ink); }

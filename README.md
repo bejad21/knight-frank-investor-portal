@@ -27,10 +27,10 @@ Sign in as the sample investor, `investor@sample.kf`, or as staff, `admin@sample
 | Discover | Pick a region or asset class, search by name, see investments recommended for your mandate |
 | Investments | Filters and sorting, then four views: split with map, cards, table and map. Switch between quoted yield and yield after buying costs |
 | Investment | Photos, map and street view, value drivers, a ranked comparison with similar investments, how it meets your mandate, returns, data room, area figures, a question box, memorandum download |
-| Shortlist | Saved investments, side-by-side compare (up to four), your mandate, activity |
+| Shortlist | Saved investments and side-by-side compare (up to four) |
 | Portfolio | Performance, income and leases, exposure, mandate, holdings, PDF download |
 | Staff desk | Add, edit, hide or archive investments. Changes show on the investor side straight away |
-| Account menu | Profile, and the messages you've sent to Knight Frank |
+| Your account | Profile, your mandate, and activity (including the messages you've sent to Knight Frank) |
 
 Currency and area units (sq m or sq ft) can be changed from the header and apply to every page.
 
@@ -39,7 +39,7 @@ Currency and area units (sq m or sq ft) can be changed from the header and apply
 - Search by name, city, country or asset type, with suggestions as you type, and a site-wide search (Ctrl K).
 - Filter by asset, region, country, yield, size, lease length, tenure and NDA status.
 - See investments as a split list and map, cards, a table or a map.
-- Read returns under cautious, base and strong cases, or add your own estimate.
+- Read returns under cautious, base and strong cases, see how your cash turns into profit, and test your own assumptions.
 - Compare up to four investments side by side and download the comparison as a PDF.
 - Set a mandate and see how many of your five criteria each investment meets, and which ones it misses, on the investment page itself.
 - Track a portfolio: performance, income and leases, exposure and holdings.

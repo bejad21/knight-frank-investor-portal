@@ -1,4 +1,3 @@
-/** Shortlist, Activity: the log, the memoranda downloaded, the NDAs signed and the messages sent, as one list, newest first. */
 import type { Property } from './types';
 
 export interface LogEntry { text: string; at: string; on?: string }

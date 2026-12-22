@@ -7,9 +7,8 @@ import { Sic } from '@/features/asset/Sic';
 import { FitText } from '@/features/cards/PhotoBox';
 import { Photo } from '@/features/shell/Photo';
 import { usePortal } from '@/features/shell/portal';
-import { ALL, bySlug, labelOf, REGIONS, SECTORS, STRATEGIES } from '@/lib/domain';
+import { bySlug, labelOf, REGIONS, SECTORS, STRATEGIES } from '@/lib/domain';
 import { date, place, tenureOf } from '@/lib/format';
-import { opportunities } from '@/lib/mandate';
 import { afterCosts, incomeOf, money, pct, priceOf, sqm } from '@/lib/money';
 import { fit } from '@/lib/search';
 import type { Mandate, Property, Settings } from '@/lib/types';
@@ -132,7 +131,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
   const others = list.filter((p) => p !== lead);
   const order = [lead, ...others];
   const bests = cpBest(list, c);
-  const more = [...saved.map(bySlug).filter((p): p is Property => !!p), ...ALL.filter((p) => !saved.includes(p.slug))].filter((p) => !list.some((l) => l.slug === p.slug));
+  const more = saved.map(bySlug).filter((p): p is Property => !!p && !list.some((l) => l.slug === p.slug));
   const rankedCount = CP_ROWS.filter((m) => m.best).length;
 
   return (
@@ -140,7 +139,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
       <div className="phead">
         <div>
           <h2>Side by side</h2>
-          <p>{opportunities(list.length)}, read against {lead.name}. Prices shown in {settings.cur === 'local' ? 'each quoted currency, with US dollars below' : settings.cur}. Green is better than the reference, red is worse; for price, lower is better.</p>
+          <p>Each is read against {lead.name}: green is better, red is worse. Prices in {settings.cur === 'local' ? 'each quoted currency' : settings.cur}.</p>
         </div>
         <div className="pact">
           <button className="btn ghost" data-addall={list.map((p) => p.slug).join(',')} onClick={() => {
@@ -162,7 +161,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
             <button type="button" data-uncmp={p.slug} aria-label={`Remove ${p.name}`} onClick={() => remove(p.slug)}><Sic k="x" /></button>
           </span>
         ))}
-        {list.length < 4 ? (
+        {list.length < 4 && !more.length ? <span className="cp-add cp-full"><span>Nothing else on your shortlist</span></span> : list.length < 4 ? (
           <details className="cp-add">
             <summary><Sic k="plus" />Add an investment</summary>
             <ul>
@@ -170,7 +169,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
                 <li key={p.slug}>
                   <button type="button" data-cpadd={p.slug} onClick={() => { const n = [...list.map((x) => x.slug), p.slug]; setCmp(n); onUrl(n); }}>
                     <Photo id={p.photos[0]} />
-                    <span><b>{p.name}</b><small>{place(p)}{saved.includes(p.slug) ? '. On your shortlist' : ''}</small></span>
+                    <span><b>{p.name}</b><small>{place(p)}</small></span>
                   </button>
                 </li>
               ))}
@@ -230,7 +229,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
           );
         })}
       </div>
-      <p className="note" style={{ marginTop: '1.5rem' }}>Sample data. Yield after buying costs adds illustrative taxes and fees for each country so that investments in different countries can be compared. A red square marks the best figure in a row.</p>
+      <p className="note" style={{ marginTop: '1.5rem' }}>Sample data. Yield after buying costs includes sample taxes and fees for each country. A red square marks the best figure in a row.</p>
     </div>
   );
 }

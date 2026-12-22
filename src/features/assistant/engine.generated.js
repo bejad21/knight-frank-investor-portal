@@ -918,7 +918,7 @@ const AIAgent = (() => {
     if (/mandate/.test(t)) {
       const inReg = H.filter((h) => MANDATE.regions.map((r) => label(REGIONS, r)).includes(h.region)), inSec = H.filter((h) => MANDATE.sectors.map((s) => label(SECTORS, s)).includes(h.sector));
       const sh = (rows) => Math.round(rows.reduce((a, h) => a + h.share_pct, 0)), out = AISPEC.portfolioInsights(pf, mandateFacts()).findings.find((f) => f.topic === 'fit with the mandate');
-      return done('portfolio', { text: `${sh(inReg)}% of your portfolio value sits in your mandate regions and ${sh(inSec)}% in your mandate asset classes. Your portfolio yield on value is ${tot.yield_on_value_pct}% against a mandate minimum of ${MANDATE.y}%. ${out ? out.text : ''}`.trim(), cite: 'Compared with the mandate on your Shortlist page.' });
+      return done('portfolio', { text: `${sh(inReg)}% of your portfolio value sits in your mandate regions and ${sh(inSec)}% in your mandate asset classes. Your portfolio yield on value is ${tot.yield_on_value_pct}% against a mandate minimum of ${MANDATE.y}%. ${out ? out.text : ''}`.trim(), cite: 'Compared with the mandate in your account.' });
     }
     if (measure && ranking) {
       const { key, name, losers } = measure;
@@ -1071,7 +1071,7 @@ const AIAgent = (() => {
     const p = (name ? resolveNames([name]) : namedFor(q))[0] || namedFor(q)[0];
     if (!p) { const r = /\b(best|top|which|recommend\w*|suggest\w*|what)\b/.test(q.toLowerCase()) ? T.rank(q + ' recommend for my mandate') || T.rank('recommend opportunities for my mandate') : null; return r; } // the planner sent a placeholder, not a name: answer the question as a ranking
     const f = fit(p);
-    return done('mandate_fit', { text: f.miss.length ? `${p.name} does not meet your mandate: ${f.miss.join('; ')}.` : `${p.name} meets your mandate: region, asset class, price, yield and tenure are all inside it.`, list: [p], cite: 'Compared with the mandate on your Shortlist page.' });
+    return done('mandate_fit', { text: f.miss.length ? `${p.name} does not meet your mandate: ${f.miss.join('; ')}.` : `${p.name} meets your mandate: region, asset class, price, yield and tenure are all inside it.`, list: [p], cite: 'Compared with the mandate in your account.' });
   };
 
   /* "What would buying these do to my portfolio?" is worked out here from the holdings and each record, so it never waits on the AI model. */
@@ -1813,7 +1813,7 @@ const AITools = (() => {
   const HELP = [
     ['save, shortlist, bookmark an investment', 'Press the bookmark on any investment card or page. Your shortlist is under Shortlist in the header. You can also ask me to add investments.'],
     ['compare investments, side by side', 'Press the compare icon on up to four investments, then open Compare on the Shortlist page. Ask me and I will build it for you.'],
-    ['mandate, criteria, regions, asset classes, price range, yield minimum', 'Open Shortlist, then the Mandate tab, to change your regions, asset classes, price range, minimum yield and tenure. Every "Meets N of 5" line updates.'],
+    ['mandate, criteria, regions, asset classes, price range, yield minimum', 'Open your account (your initials, top right), then the Mandate tab, to change your regions, asset classes, price range, minimum yield and tenure. Every "Meets N of 5" line updates.'],
     ['currency, display, quoted, dollars, euros, pounds, dirhams', 'Use the currency control in the header to show prices as quoted or in US dollars, euros, pounds or dirhams. The portfolio follows it.'],
     ['yield basis, after buying costs, as quoted', 'Use the yield control (As quoted or After buying costs) beside the search results. After buying costs adds illustrative taxes and fees for each country.'],
     ['information memorandum, IM, download, data room, documents', 'Open an investment and use Download the IM, or its Data room tab. Confidential investments need a signed NDA first.'],
@@ -1822,7 +1822,7 @@ const AITools = (() => {
     ['street view, satellite, photos, gallery', 'On an investment page use the Photos, Map and Street view tabs. Photographs are representative.'],
     ['advisor, contact, call, whatsapp, email, speak to knight frank', 'Use Speak to Knight Frank on an investment, or open your team from the header. Call copies the number; WhatsApp and Email open your apps.'],
     ['profile, account, team, switch profile', 'Open the account menu in the header for your profile, your team and to switch between sample client profiles.'],
-    ['activity, history, recent, messages sent', 'Shortlist, then the Activity tab, shows what you did, downloaded memoranda, signed NDAs, recently viewed investments and messages sent to Knight Frank.'],
+    ['activity, history, recent, messages sent', 'Your account, then the Activity tab, shows what you did, downloaded memoranda, signed NDAs, recently viewed investments and messages sent to Knight Frank.'],
     ['portfolio, holdings, my properties', 'Open Portfolio in the header for your holdings, value, income, leases and how they are spread. Ask me about any of it.'],
     ['print, pdf, export, committee', 'On the comparison and the shortlist for committee you can use Download PDF or Print.'],
     ['requirement, brief, register what i am looking for', 'Register a requirement from the search page and Knight Frank looks for it on your behalf, including investments not yet listed.'],
@@ -1859,7 +1859,7 @@ const AITools = (() => {
     get_mandate: {
       desc: "The investor's mandate (regions, asset classes, price range, minimum yield, tenure) and how many investments meet all five criteria.",
       args: '{}',
-      run: () => { const ok = ALL.filter((p) => fit(p).miss.length === 0); return { result: { mandate: AG().mandateFacts(), summary: MANDATE_TEXT, investments_meeting_all_five: ok.length, of_total: ALL.length, names_meeting_all_five: ok.map((p) => p.name).slice(0, 20) }, go: ['#/shortlist?tab=mand', 'Open your mandate'] }; },
+      run: () => { const ok = ALL.filter((p) => fit(p).miss.length === 0); return { result: { mandate: AG().mandateFacts(), summary: MANDATE_TEXT, investments_meeting_all_five: ok.length, of_total: ALL.length, names_meeting_all_five: ok.map((p) => p.name).slice(0, 20) }, go: ['#/account?tab=mand', 'Open your mandate'] }; },
     },
     check_mandate_fit: {
       desc: 'Which of the five mandate criteria one investment meets or misses (region, asset class, price, yield, tenure).',
@@ -1870,8 +1870,8 @@ const AITools = (() => {
     get_comparison_basket: { desc: 'The investments currently ticked for comparison.', args: '{}', run: () => { const l = cmp.map(bySlug).filter(Boolean); return { result: { count: l.length, investments: l.map((p) => ({ id: p.slug, name: p.name })) }, cards: l.map((p) => p.slug) }; } },
     get_recent_views: { desc: 'Investments the investor looked at recently, newest first.', args: '{}', run: () => { const l = recent.map(bySlug).filter(Boolean); return { result: { count: l.length, investments: l.map((p) => ({ id: p.slug, name: p.name, location: place(p), price: priceOf(p), yield: pct(p.yield_pct) })) }, cards: l.map((p) => p.slug) }; } },
     get_search_history: { desc: 'The investor recent searches.', args: '{}', run: () => ({ result: { searches: AG().searchLog().slice(0, 8).map((s) => s.label) } }) },
-    get_activity: { desc: 'The investor activity log (what they did on the portal and when), newest first.', args: '{"limit":N}', run: (a) => ({ result: { activity: acts.slice(0, Math.min(30, parseInt(a.limit, 10) || 12)).map((x) => ({ what: x.text, when: x.at })) }, go: ['#/shortlist?tab=act', 'Open your activity'] }) },
-    get_messages: { desc: 'Messages the investor sent to Knight Frank from this portal.', args: '{}', run: () => ({ result: { where_to_find: 'Shortlist, then the Activity tab, then Messages to Knight Frank. Send one with Speak to Knight Frank on any investment.', messages: store.get('enquiries', []).map((m) => ({ to: m.to, about: m.slug && bySlug(m.slug) ? bySlug(m.slug).name : 'general', text: m.text, when: m.at })) }, go: ['#/shortlist?tab=act', 'Open your activity'] }) },
+    get_activity: { desc: 'The investor activity log (what they did on the portal and when), newest first.', args: '{"limit":N}', run: (a) => ({ result: { activity: acts.slice(0, Math.min(30, parseInt(a.limit, 10) || 12)).map((x) => ({ what: x.text, when: x.at })) }, go: ['#/account?tab=act', 'Open your activity'] }) },
+    get_messages: { desc: 'Messages the investor sent to Knight Frank from this portal.', args: '{}', run: () => ({ result: { where_to_find: 'Your account, then the Activity tab, then Messages to Knight Frank. Send one with Speak to Knight Frank on any investment.', messages: store.get('enquiries', []).map((m) => ({ to: m.to, about: m.slug && bySlug(m.slug) ? bySlug(m.slug).name : 'general', text: m.text, when: m.at })) }, go: ['#/account?tab=act', 'Open your activity'] }) },
     get_documents: { desc: 'Information memoranda downloaded, NDAs signed and access requested.', args: '{}', run: () => ({ result: { memoranda_downloaded: Object.entries(IMS).filter(([s]) => bySlug(s)).map(([s, e]) => ({ name: bySlug(s).confidential && !ndas[s] ? 'Confidential ' + bySlug(s).ref : bySlug(s).name, times: e.n, last: D(e.last.slice(0, 10)) })), ndas_signed: Object.entries(ndas).filter(([s]) => bySlug(s)).map(([s, n]) => ({ name: bySlug(s).name, when: n.at })), access_requested_this_session: [...requested].map((s) => bySlug(s)?.name).filter(Boolean) } }) },
     get_advisor: {
       desc: 'The Knight Frank advisor and relationship manager: name, hours, email and phone (sample details). Give an investment name for its advisor.',
@@ -1934,7 +1934,7 @@ const AITools = (() => {
         const pg = lc(a.page); let hash, label_;
         if (pg === 'investment') { const p = resolve(a.name)[0]; if (!p) throw new Error('no investment found'); hash = '#/asset/' + p.slug; label_ = 'Open ' + p.name; }
         else if (pg === 'search') { const f = {}, src = a.filters && typeof a.filters === 'object' ? a.filters : {}; for (const [k, v] of Object.entries(src)) { if (!['region', 'sector', 'country', 'city', 'minY', 'maxY', 'minP', 'maxP', 'tenure', 'status', 'sort', 'n', 'text', 'minOcc', 'minLease', 'minSize', 'maxSize', 'newDays'].includes(k)) continue; f[k] = ['minY', 'maxY', 'minP', 'maxP', 'n', 'minOcc', 'minLease', 'minSize', 'maxSize', 'newDays'].includes(k) ? Number(v) : k === 'region' ? (enumKey(REGIONS, v, REGION_ALIAS) || v) : k === 'sector' ? (enumKey(SECTORS, v, SECTOR_ALIAS) || v) : String(v); } hash = hashOf(f); label_ = 'Open these in the search'; }
-        else { const to = { portfolio: ['#/portfolio', 'Open your portfolio'], shortlist: ['#/shortlist', 'Open the shortlist'], compare: ['#/shortlist?tab=compare', 'Open the comparison'], mandate: ['#/shortlist?tab=mand', 'Open your mandate'], activity: ['#/shortlist?tab=act', 'Open your activity'], team: ['#/team', 'Open your team'], profile: ['#/profile', 'Open your profile'], home: ['#/home', 'Go to the home page'] }[pg]; if (!to) throw new Error('unknown page; use portfolio, shortlist, compare, mandate, activity, team, profile, home, investment or search'); [hash, label_] = to; }
+        else { const to = { portfolio: ['#/portfolio', 'Open your portfolio'], shortlist: ['#/shortlist', 'Open the shortlist'], compare: ['#/shortlist?tab=compare', 'Open the comparison'], mandate: ['#/account?tab=mand', 'Open your mandate'], activity: ['#/account?tab=act', 'Open your activity'], team: ['#/team', 'Open your team'], profile: ['#/account?tab=profile', 'Open your profile'], home: ['#/home', 'Go to the home page'] }[pg]; if (!to) throw new Error('unknown page; use portfolio, shortlist, compare, mandate, activity, team, profile, home, investment or search'); [hash, label_] = to; }
         if (a.go === true) location.hash = hash;
         return { result: { link: hash, opened: a.go === true }, go: [hash, label_], navigated: a.go === true };
       },

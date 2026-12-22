@@ -145,7 +145,7 @@ export function Geo({ f, set }: { f: Draft; set: (patch: Partial<Draft>) => void
             placeholder="Type an address, or paste a Google Maps link" autoComplete="off" aria-describedby="geohint" />
           <button type="button" className="btn" onClick={() => void find()}><AdmIcon k="search" /><span>Find</span></button>
         </div>
-        <small className="hint" id="geohint">For example &quot;Sheikh Zayed Road, Dubai&quot;. A full link from Google Maps also works. Short links (maps.app.goo.gl) do not: open them and copy the full link from the address bar.</small>
+        <small className="hint" id="geohint">For example &quot;Sheikh Zayed Road, Dubai&quot;, or paste a full Google Maps link. Short maps.app.goo.gl links do not work.</small>
       </div>
       <ul className="geores" role="listbox" aria-label="Matching places" hidden={!rows}>
         {rows?.map((r) => (

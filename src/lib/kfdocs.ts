@@ -76,7 +76,7 @@ export async function ndaPdf(p: Property, nd: Signer, clauses: DocCtx['clauses']
 }
 
 /** The three-page portfolio report: performance, income and exposure, then the mandate and the holdings. */
-export async function portfolioPdf(P: PortfolioModel, c: { usd: (n: number) => string; currencyName: string; who: string }): Promise<Blob> {
+export async function portfolioPdf(P: PortfolioModel, c: { usd: (n: number) => string; currencyName: string; who: string; mandate: string }): Promise<Blob> {
   const d = new KfPdf({ stamp: `Prepared for ${c.who}, ${kfDate()}`, note: 'Sample portfolio, fictional data' });
   const { usd } = c;
   const sgn = (g: number) => (g > 0 ? '+' : g < 0 ? '-' : '') + Math.abs(g * 100).toFixed(0) + '%';
@@ -160,7 +160,7 @@ export async function portfolioPdf(P: PortfolioModel, c: { usd: (n: number) => s
   d.rect(0, 0, d.W, 8, { fill: KFC.ink });
   y = 50;
   y = kfH2(d, 'Against your mandate', y);
-  y = d.para(P.mandateText + '.', 48, y, 499, { f: 'F3', s: 11.5, lh: 1.45, c: KFC.ink2 }) + 8;
+  y = d.para(c.mandate + '.', 48, y, 499, { f: 'F3', s: 11.5, lh: 1.45, c: KFC.ink2 }) + 8;
   ([['Measure', 48], ['Your portfolio', 230], ['Your mandate', 320], ['Result', 420]] as const).forEach(([t, x]) => d.text(t, x, y + 10, { s: 8, c: KFC.grey }));
   y += 16;
   P.mandRows.forEach((r) => {

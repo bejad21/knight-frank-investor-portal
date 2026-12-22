@@ -44,7 +44,7 @@ export function MandateFit({ p }: { p: Property }) {
               </li>
             ))}
           </ol>
-          <Link className="link mfit-edit" href={`${design.root}/shortlist?tab=mand`}>Edit your mandate</Link>
+          <Link className="link mfit-edit" href={`${design.root}/account?tab=mand`}>Edit your mandate</Link>
         </div>
       </div>
     </div>
