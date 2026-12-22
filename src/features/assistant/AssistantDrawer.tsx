@@ -18,9 +18,10 @@ import { HOLDINGS } from '@/lib/portfolio';
 import { filtersToQuery } from '@/lib/search';
 import type { Filters, Property } from '@/lib/types';
 import { assistantEnv, type Answer, type Engine, type Turn } from './env';
-import { answerBlocks, itemHtml } from './format';
+import { answerBlocks, evenRows, itemHtml } from './format';
+import { announce, failureAnswer, followUps, progressText, sourceHref, sourceLabel } from './finish';
 
-type Msg = { hello: true } | { pending: true } | { you: string } | Answer;
+type Msg = { hello: true } | { pending: true; q: string } | { you: string } | Answer;
 
 const EXAMPLES = [
   'Show me all logistics assets in Europe yielding above 6.5%',
@@ -38,14 +39,33 @@ const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11
 
 const isAnswer = (m: Msg): m is Answer => 'text' in m;
 
+function Waiting({ q }: { q: string }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = window.setInterval(() => setSeconds((Date.now() - t0) / 1000), 500);
+    return () => window.clearInterval(id);
+  }, []);
+  const words = progressText(q, seconds, ALL.length);
+  return (
+    <div className="kf typing" role="status">
+      <span className="sr">{words}</span>
+      <i /><i /><i />
+      <span className="step" aria-hidden="true">{words}</span>
+    </div>
+  );
+}
+
 export function AssistantDrawer() {
-  const { design, profile, settings, setSaved } = usePortal();
+  const { design, profile, settings, saved, setSaved } = usePortal();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [convo, setConvo] = useState<Msg[]>([]);
   const [text, setText] = useState('');
+  const [said, setSaid] = useState('');
+  const [copied, setCopied] = useState(-1);
   const dialog = useRef<HTMLDialogElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -90,7 +110,16 @@ export function AssistantDrawer() {
   useEffect(() => () => document.body.classList.remove('ai-open'), []);
 
   useEffect(() => {
-    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+    const el = box.current;
+    if (!el) return;
+    const last = convo[convo.length - 1];
+    const answered = last && isAnswer(last) && convo.length > 1;
+    const target = answered ? el.querySelector<HTMLElement>('.kf:not(.typing):last-of-type') : null;
+    if (target) {
+      const top = target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12;
+      el.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    } else el.scrollTop = el.scrollHeight;
+    if (answered) setSaid(announce(last));
   }, [convo, open]);
 
   useEffect(() => {
@@ -139,31 +168,46 @@ export function AssistantDrawer() {
       .filter((m): m is { you: string } | Answer => 'you' in m || (isAnswer(m) && !!m.text))
       .slice(-6)
       .map((m) => ('you' in m ? { role: 'user', text: m.you } : { role: 'assistant', text: m.text }));
-    const wait: Msg = { pending: true };
+    const wait: Msg = { pending: true, q };
     busy.current = true;
     show([...log.current, { you: q }, wait]);
     let answer: Answer;
+    let stage: 'load' | 'run' = 'load';
     try {
       const ready = await loadEngine();
+      stage = 'run';
       ready.refresh();
       answer = await ready.agent.ask(q, history);
+      answer = { ...answer, asked: q, follow: followUps(q, answer) };
     } catch (e) {
       console.error(e);
       // A failed download must not be remembered, so the next question tries again.
       engine.current = null;
-      answer = { text: 'Something went wrong on my side. Please try again.', via: 'guard', tools: [] };
+      answer = failureAnswer(q, stage);
     }
     busy.current = false;
     show(log.current.map((m) => (m === wait ? answer : m)));
   }, [loadEngine, openDrawer, show, undo]);
 
+  useEffect(() => {
+    const take = (e: Event) => {
+      const q = (e as CustomEvent<{ q?: string }>).detail?.q?.trim();
+      if (!q) { openDrawer(); return; }
+      if (busy.current) { openDrawer(); setText(q); return; }
+      void ask(q);
+    };
+    window.addEventListener('kf:ask', take);
+    return () => window.removeEventListener('kf:ask', take);
+  }, [ask, openDrawer]);
+
   // The buttons under an answer act on that answer's own list, so an older answer still means what it showed.
   const act = useCallback(async (kind: 'add' | 'compare', m: Answer) => {
     if (busy.current || !m.list?.length) return;
     const slugs = m.list.map((p) => p.slug);
-    const wait: Msg = { pending: true };
+    const label = kind === 'add' ? 'Add these to my shortlist' : 'Compare these';
+    const wait: Msg = { pending: true, q: label };
     busy.current = true;
-    show([...log.current, { you: kind === 'add' ? 'Add these to my shortlist' : 'Compare these' }, wait]);
+    show([...log.current, { you: label }, wait]);
     let answer: Answer;
     try {
       const ready = await loadEngine();
@@ -172,7 +216,7 @@ export function AssistantDrawer() {
     } catch (e) {
       console.error(e);
       engine.current = null;
-      answer = { text: 'Something went wrong on my side. Please try again.', via: 'guard', tools: [] };
+      answer = { ...failureAnswer(label, 'run'), retry: undefined };
     }
     busy.current = false;
     show(log.current.map((x) => (x === wait ? answer : x)));
@@ -199,68 +243,121 @@ export function AssistantDrawer() {
   const mapHref = (f: Record<string, unknown>) =>
     `${design.root}/search${filtersToQuery({ ...f, view: window.matchMedia('(max-width: 64rem)').matches ? 'map' : 'split' } as unknown as Filters)}`;
 
-  const hits = (list: Property[]) => (
+  const hits = (list: Property[], extras: Record<string, string> = {}) => (
     <ul className="hits">
-      {list.slice(0, 8).map((p) => (
+      {list.slice(0, 10).map((p) => (
         <li key={p.slug}>
           <Link href={`${design.root}/asset/${p.slug}`}><Photo id={p.photos[0]} /></Link>
-          <Link href={`${design.root}/asset/${p.slug}`}><b>{p.name}</b><small>{place(p)}. {priceYield(p, settings)}</small></Link>
+          <Link href={`${design.root}/asset/${p.slug}`}><b>{p.name}</b><small>{place(p)}. {priceYield(p, settings)}</small>{extras[p.name] && <small className="more">{extras[p.name]}</small>}</Link>
           <SaveButton p={p} />
         </li>
       ))}
     </ul>
   );
 
-  const answer = (m: Answer, k: number) => (
-    <div className="kf" key={k}>
-      {answerBlocks(m.text, known(), m.raw).map(({ tag: Tag, className, html }, i) => <Tag key={i} className={className} dangerouslySetInnerHTML={{ __html: html }} />)}
-      {m.rows && (
-        <>
-          <p className="cmpl">Side by side</p>
-          <ul className="al">{m.rows.map((r) => <li key={r} dangerouslySetInnerHTML={{ __html: itemHtml(r) + '<span class="sr">; </span>' }} />)}</ul>
-        </>
-      )}
-      {!!m.chips?.length && <p className="chips">{m.chips.map((c) => <span className="chip" key={c}>{c}</span>)}</p>}
-      {!!(m.assumed?.length || m.skipped?.length || m.leftOut?.length) && (
-        <dl>
-          {!!m.assumed?.length && <div><dt>Assumed</dt><dd>{m.assumed.join('. ')}</dd></div>}
-          {!!m.leftOut?.length && <div><dt>Left out</dt><dd>{m.leftOut.join('. ')}</dd></div>}
-          {!!m.skipped?.length && <div><dt>Could not apply</dt><dd>Not held: {m.skipped.join(', ')}</dd></div>}
-        </dl>
-      )}
-      {!!m.list?.length && hits(m.list)}
-      {m.receipt && (
-        <p className={`receipt ${m.receipt.undone ? 'undone' : ''}`}>
-          <svg className="dia" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0l6 6-6 6-6-6z" /></svg>
-          <span>{m.receipt.undone ? 'Undone' : m.receipt.what}</span>
-          {!m.receipt.undone && <button className="link" onClick={() => show(undo(k))}>Undo</button>}
-        </p>
-      )}
-      {m.cite && <p className="cite">{m.cite}</p>}
-      {m.note && <p className="cite">{m.note}</p>}
-      {m.via && m.via !== 'guard' && !!m.tools?.length && (
-        <p className={`via ${m.via}`}><span>{m.via === 'ai' ? 'AI answer' : 'From your records'}</span>{m.tools.map((t, i) => <i key={i}>{labels[t] || t}</i>)}</p>
-      )}
-      <div className="acts">
-        {m.go && <Link className="btn" href={href(m.go)}>{m.goLabel || 'Open the comparison'}</Link>}
-        {!!m.list && m.list.length > 1 && !m.receipt && (
-          <button className="btn ghost" onClick={() => void act('add', m)}>Add {m.list.length > 5 ? 'all ' + m.list.length : 'these'} to shortlist</button>
+  const copy = async (k: number, m: Answer) => {
+    const lines = [m.text, ...(m.list ?? []).slice(0, 10).map((p) => `- ${p.name}, ${place(p)}. ${priceYield(p, settings)}`)];
+    try { await navigator.clipboard.writeText(lines.join('\n')); setCopied(k); window.setTimeout(() => setCopied((c) => (c === k ? -1 : c)), 1600); } catch { /* the browser refused: nothing to do */ }
+  };
+
+  const searchHref = (f: Record<string, unknown>) => `${design.root}/search${filtersToQuery(f as unknown as Filters)}`;
+
+  const answer = (m: Answer, k: number) => {
+    const extras: Record<string, string> = {};
+    const blocks = answerBlocks(m.text, known(), m.raw, m.list?.map((p) => p.name), extras);
+    const shown = m.list?.slice(0, 10) ?? [];
+    const allSaved = shown.length > 0 && shown.every((p) => saved.includes(p.slug));
+    const total = shown.length && m.total != null && m.total > shown.length ? m.total : 0;
+    const searchF = m.f ?? m.srcF;
+    const longSearch = (m.searched?.split(/\s+/).length ?? 0) > 22;
+    const newest = k === convo.length - 1;
+    return (
+      <div className="kf" key={k}>
+        {blocks.map(({ tag: Tag, className, html }, i) => <Tag key={i} className={className} dangerouslySetInnerHTML={{ __html: html }} />)}
+        {m.rows && (
+          <>
+            <p className="cmpl">Side by side</p>
+            <ul className="al">{evenRows(m.rows.map(itemHtml)).map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h + '<span class="sr">; </span>' }} />)}</ul>
+          </>
         )}
-        {!!m.list && m.list.length > 1 && !m.go && !m.receipt && (
-          <button className="btn ghost" onClick={() => void act('compare', m)}>Compare</button>
+        {!!m.chips?.length && <p className="chips">{m.chips.map((c) => <span className="chip" key={c}>{c}</span>)}</p>}
+        {!!(m.assumed?.length || m.skipped?.length || m.leftOut?.length) && (
+          <dl>
+            {!!m.assumed?.length && <div><dt>Assumed</dt><dd>{m.assumed.join('. ')}</dd></div>}
+            {!!m.leftOut?.length && <div><dt>Left out</dt><dd>{m.leftOut.join('. ')}</dd></div>}
+            {!!m.skipped?.length && <div><dt>Could not apply</dt><dd>Not held: {m.skipped.join(', ')}</dd></div>}
+          </dl>
         )}
-        {m.f && <Link className="btn ghost" href={mapHref(m.f)}>Show on the map</Link>}
-        {m.alts?.map(([label, q]) => <button className="btn ghost" key={label} onClick={() => void ask(q)}>{label}</button>)}
-        {m.ask && (
-          <button className={`btn${m.via === 'down' ? '' : ' ghost'}`} onClick={() => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'enquire', slug: m.askSlug } }))}>
-            Contact your advisor
-          </button>
+        {!!m.list?.length && hits(m.list, extras)}
+        {total > 0 && (
+          <p className="cite count">
+            Showing {shown.length} of {total}
+            {searchF && <> · <Link href={searchHref(searchF)}>See all {total}</Link></>}
+          </p>
+        )}
+        {m.receipt && (
+          <p className={`receipt ${m.receipt.undone ? 'undone' : ''}`}>
+            <svg className="dia" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0l6 6-6 6-6-6z" /></svg>
+            <span>{m.receipt.undone ? 'Undone' : m.receipt.what}</span>
+            {!m.receipt.undone && <button className="link" onClick={() => show(undo(k))}>Undo</button>}
+          </p>
+        )}
+        {m.note && <p className="cite">{m.note}</p>}
+        {m.searched && (longSearch
+          ? <details className="how"><summary>How I searched</summary><p className="cite">{m.searched}</p></details>
+          : <p className="cite">{m.searched}</p>)}
+        {((m.via && m.via !== 'guard' && !!m.tools?.length) || m.via === 'ai') && (
+        <div className="meta">
+        {!!m.tools?.length && (
+          <p className={`via ${m.via}`}>
+            <span>{m.via === 'ai' ? 'AI answer' : 'From your records'}</span>
+            {m.tools.map((t, i) => {
+              const name = labels[t] || t;
+              const text = sourceLabel(name, m);
+              const to = name === 'Search' ? (searchF ? searchHref(searchF).slice(design.root.length) : null) : sourceHref(name, m);
+              return to ? <Link key={i} className="chip-src" href={design.root + to}>{text}</Link> : <i key={i}>{text}</i>;
+            })}
+          </p>
+        )}
+        {m.via === 'ai' && (
+          <div className="rate">
+            <button type="button" className="ico" aria-label={copied === k ? 'Copied' : 'Copy the answer'} onClick={() => void copy(k, m)}>
+              {copied === k ? <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg> : <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" /><path d="M10.5 5V2.5h-8v8H5" /></svg>}
+            </button>
+          </div>
+        )}
+        </div>
+        )}
+        <div className="acts">
+          {m.retry && <button className="btn" onClick={() => void ask(m.retry!)}>Try again</button>}
+          {m.go && <Link className="btn" href={href(m.go)}>{m.goLabel || 'Open the comparison'}</Link>}
+          {!!m.list && m.list.length > 1 && !m.receipt && !allSaved && (
+            <button className="btn ghost" onClick={() => void act('add', m)}>Add {m.list.length > 5 ? 'all ' + m.list.length : 'these'} to shortlist</button>
+          )}
+          {!!m.list && m.list.length > 1 && !m.go && !m.receipt && (
+            <button className="btn ghost" onClick={() => void act('compare', m)}>Compare</button>
+          )}
+          {m.f && <Link className="btn ghost" href={mapHref(m.f)}>Show on the map</Link>}
+          {m.alts?.map(([label, q]) => <button className="btn ghost" key={label} onClick={() => void ask(q)}>{label}</button>)}
+          {m.ask && (
+            <button className={`btn${m.via === 'down' && !m.retry ? '' : ' ghost'}`} onClick={() => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'enquire', slug: m.askSlug } }))}>
+              Contact your advisor
+            </button>
+          )}
+        </div>
+        {newest && !!m.follow?.length && (
+          <div className="next">
+            <p>You could also ask</p>
+            <ul>{m.follow.map((f) => <li key={f}><button type="button" onClick={() => void ask(f)}>{f}</button></li>)}</ul>
+          </div>
         )}
       </div>
-    </div>
-  );
+    );
+  };
 
   const fresh = convo.length === 1 && 'hello' in convo[0];
+  const here = ALL.find((p) => pathname.startsWith(`${design.root}/asset/${p.slug}`));
+  const starters = here ? [`What is the IRR of ${here.name}?`, `Does ${here.name} fit my mandate?`, ...EXAMPLES.slice(0, 4)] : EXAMPLES;
 
   return (
     <dialog id="ai" ref={dialog} className={`drawer${fresh ? ' fresh' : ''}`} aria-labelledby="aih" onClick={clicked} onCancel={(e) => { e.preventDefault(); close(); }}>
@@ -271,7 +368,7 @@ export function AssistantDrawer() {
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>
         </button>
       </header>
-      <div className="convo" aria-live="polite" ref={box}>
+      <div className="convo" role="log" aria-label="Conversation with the assistant" aria-live="off" ref={box}>
         {convo.map((m, k) => {
           if ('hello' in m) {
             return (
@@ -279,11 +376,11 @@ export function AssistantDrawer() {
                 <h3>Hello {profile.contact.split(' ')[0]}, how can I help you today?</h3>
                 <p>Ask me to find, compare or shortlist investments, or ask about your own portfolio, your recent searches or a listing. I only use figures held in the records.</p>
                 <p className="tryh">Press one to try it</p>
-                <ul className="prompts">{EXAMPLES.map((e) => <li key={e}><button type="button" onClick={() => void ask(e)}><span>{e}</span><Arrow /></button></li>)}</ul>
+                <ul className="prompts">{starters.map((e) => <li key={e}><button type="button" onClick={() => void ask(e)}><span>{e}</span><Arrow /></button></li>)}</ul>
               </div>
             );
           }
-          if ('pending' in m) return <div className="kf typing" role="status" key={k}><span className="sr">Looking that up</span><i /><i /><i /></div>;
+          if ('pending' in m) return <Waiting q={m.q} key={k} />;
           if ('you' in m) return <p className="you" key={k}><span className="sr">You: </span>{m.you}</p>;
           return answer(m, k);
         })}
@@ -294,7 +391,7 @@ export function AssistantDrawer() {
             <Spark /><span>Ideas to try</span><Chev className="chv" />
           </button>
           <ul id="aieg" className="ideas-list" hidden={!ideas}>
-            {EXAMPLES.map((e) => <li key={e}><button type="button" onClick={() => void ask(e)}><span>{e}</span><Arrow /></button></li>)}
+            {starters.map((e) => <li key={e}><button type="button" onClick={() => void ask(e)}><span>{e}</span><Arrow /></button></li>)}
           </ul>
         </div>
         <div className="ask small">
@@ -304,6 +401,7 @@ export function AssistantDrawer() {
         </div>
         <p className="note">It can shortlist and compare, with Undo. It never sends messages or requests for you.</p>
       </form>
+      <p className="sr" role="status" aria-live="polite">{said}</p>
     </dialog>
   );
 }

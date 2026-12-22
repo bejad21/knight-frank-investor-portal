@@ -22,6 +22,18 @@ export interface Answer {
   receipt?: { before: string[]; what: string; undone?: boolean };
   cite?: string;
   note?: string;
+  /** What a search used, in plain words, for the "How I searched" line. */
+  searched?: string;
+  /** How many investments the search found in all; the cards show at most ten. */
+  total?: number;
+  /** The search page's filters for the search that produced the answer, when they match it exactly. */
+  srcF?: Record<string, unknown>;
+  /** The question to send again when the answer is a failure. */
+  retry?: string;
+  /** What the investor asked, kept so the follow-up questions can be worked out once. */
+  asked?: string;
+  /** Questions the investor could ask next, worked out from the answer. */
+  follow?: string[];
   /** A hash address in the static design's form, such as #/shortlist?tab=compare. */
   go?: string;
   goLabel?: string;

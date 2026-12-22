@@ -62,6 +62,8 @@ export function itemHtml(raw: string): string {
     if (m && m[1].split(/\s+/).length > 6) m = null;
   }
   if (!m) return inl(s);
+  m[2] = m[2].replace(/^[\s:;,\u2013-]+/, '').trim();
+  if (m[2].length < 2) return inl(m[1]);
   // A name is mostly capitalised words; a phrase such as "Compare them, or add items" is not.
   const words = m[1].split(/\s+/);
   const titled = words.filter((w) => /^[A-Z0-9£$€]/.test(w)).length;
@@ -83,9 +85,72 @@ function commaList(line: string): { lead: string; items: string[]; tail: string 
   return items.length >= 2 ? { lead: m[1] + ':', items, tail: m[3].trim() } : null;
 }
 
+function splitItems(s: string): string[] {
+  const out: string[] = [];
+  let depth = 0, from = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth = Math.max(0, depth - 1);
+    else if (depth === 0 && c === ',' && s[i + 1] === ' ') { out.push(s.slice(from, i)); from = i + 2; }
+  }
+  out.push(s.slice(from));
+  return out.flatMap((x, i, all) => {
+    const t = x.replace(/^and\s+/, '');
+    const j = i === all.length - 1 ? t.search(/\s+and\s+(?=[A-Z0-9][^,]*\d)/) : -1;
+    return j > 0 ? [t.slice(0, j), t.slice(j).replace(/^\s+and\s+/, '')] : [t];
+  });
+}
+
+const FIGURE_ITEM = /^([A-Z0-9][^,:;()]*?[A-Za-z0-9'\u2019)])\s+(?:(?:at|of|on|with|is|was)\s+)?([+\-\u2212~]?[$\u00a3\u20ac\u20C3]?\s?\d[\d.,]*\s*(?:%|bn|m|k|x|years?|yrs?|sq m)?(?:\s[^,;]*)?)$/;
+
+function figureList(sentence: string): { lead: string; rows: string[]; tail: string } | null {
+  const m = sentence.match(/^(.{6,}?(?::|\b(?:are|is|were|include|includes|was)))\s+([A-Z0-9].+)$/s);
+  if (!m) return null;
+  let body = m[2].trim();
+  let tail = '';
+  const cut = body.search(/\.\s+[A-Z]/);
+  if (cut > 0) { tail = body.slice(cut + 1).trim(); body = body.slice(0, cut); }
+  body = body.replace(/\.$/, '');
+  const parts = splitItems(body);
+  if (parts.length < 3) return null;
+  const rows: string[] = [];
+  for (const part of parts) {
+    const it = part.trim().match(FIGURE_ITEM);
+    if (!it) return null;
+    const words = it[1].split(/\s+/);
+    if (words.length > 8 || words.filter((w) => /^[A-Z0-9]/.test(w)).length < Math.ceil(words.length / 2)) return null;
+    rows.push(`${it[1]}: ${it[2].trim()}`);
+  }
+  return { lead: m[1].replace(/\s+(?:are|is|were|include|includes|was)$/i, '').replace(/:?$/, ':'), rows, tail };
+}
+
+function phraseList(sentence: string): { lead: string; rows: string[]; tail: string } | null {
+  const m = sentence.match(/^([^:]{12,110}:)\s+([a-zA-Z].+)$/s);
+  if (!m || m[1].split(/\s+/).length < 3) return null;
+  let body = m[2].trim();
+  let tail = '';
+  const cut = body.search(/\.\s+[A-Z]/);
+  if (cut > 0) { tail = body.slice(cut + 1).trim(); body = body.slice(0, cut); }
+  body = body.replace(/\.$/, '');
+  if (/[:;]/.test(body)) return null;
+  const parts = splitItems(body).map((x) => x.trim());
+  const last = parts[parts.length - 1];
+  const j = last.search(/\s+and\s+/);
+  if (j > 0) parts.splice(parts.length - 1, 1, last.slice(0, j), last.slice(j).replace(/^\s+and\s+/, ''));
+  if (parts.length < 3 || parts.some((x) => !x || x.split(/\s+/).length > 10)) return null;
+  return { lead: m[1], rows: parts.map((x) => x.replace(/^./, (c) => c.toUpperCase())), tail };
+}
+
 /** @param known investment and holding names, longest first */
 export function structureAnswer(text: string, known: string[]): string {
-  const raw = String(text || '').replace(/\*\*/g, '').replace(/([.:!?;])\s+-\s+(?=[A-Z0-9])/g, '$1\n- ').trim();
+  let raw = String(text || '').replace(/\*\*/g, '').replace(/([.:!?;])\s+-\s+(?=[A-Z0-9])/g, '$1\n- ');
+  if (known.length) {
+    const alt = known.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const joined = new RegExp(`\\s+[-\u2013\u2014]\\s+(?=(?:${alt})\\s*[:(])`, 'g');
+    if ((raw.match(joined) || []).length >= 1) raw = raw.replace(joined, '\n- ').replace(new RegExp(`([:])\\s+(?=(?:${alt})\\s*:)(?=[^\\n]*\\n- )`), '$1\n- ');
+  }
+  raw = raw.trim();
   if (!raw) return raw;
   let lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const isBullet = (l: string) => BULLET.test(l);
@@ -140,10 +205,10 @@ export function structureAnswer(text: string, known: string[]): string {
     hits.sort((x, y) => x.i - y.i);
     if (hits.length < 2) return null;
     const lead = s.slice(0, hits[0].i).trim();
-    if (hits.length < 3 && (lead.length < 6 || !/(:|\b(are|is|include|includes|has|have))$/i.test(lead))) return null;
+    if (hits.length < 3 && (lead.length < 6 || !/(:|\b(are|include|includes|have))$/i.test(lead))) return null;
     const rows = hits.map((h, k) => {
       let d = s.slice(h.i + h.n.length, hits[k + 1] ? hits[k + 1].i : s.length).trim()
-        .replace(/\.$/, '').replace(/(,\s*and|,|\band|;)\s*$/i, '').trim().replace(/^[:,–-]\s*/, '');
+        .replace(/\.$/, '').replace(/,?\s*(?:followed by|then|and then|while|whereas|versus|vs\.?)\s*$/i, '').replace(/(,\s*and|,|\band|;)\s*$/i, '').trim().replace(/^[:,–-]\s*/, '');
       if (/^\(.*\)$/.test(d)) d = d.slice(1, -1);
       d = d.replace(/^(followed by|then|and)\s+/i, '');
       return d.length >= 4 ? h.n + ': ' + d : null;
@@ -159,9 +224,24 @@ export function structureAnswer(text: string, known: string[]): string {
     const sents = sentencesOf(l);
     const k = sents.findIndex((s) => topSemi(s) > 0 && !/^[^;]{4,70}:\s/.test(s));
     if (k < 0) {
+      const emit = (fi: number, f: { lead: string; rows: string[]; tail: string }) => {
+        sents.slice(0, fi).forEach((x) => out.push(x));
+        out.push(f.lead);
+        f.rows.forEach((x) => out.push('- ' + x));
+        const after = [f.tail, ...sents.slice(fi + 1)].filter(Boolean).join(' ');
+        if (after) out.push(after);
+        done = true;
+      };
+      const fg = sents.findIndex((x) => figureList(x));
+      if (fg >= 0) { emit(fg, figureList(sents[fg])!); continue; }
       const ns = sents.findIndex((x) => nameSplit(x));
       const r = ns >= 0 ? nameSplit(sents[ns]) : null;
-      if (!r) { out.push(l); continue; }
+      if (!r) {
+        const pl = sents.findIndex((x) => phraseList(x));
+        if (pl < 0) { out.push(l); continue; }
+        emit(pl, phraseList(sents[pl])!);
+        continue;
+      }
       sents.slice(0, ns).forEach((x) => out.push(x));
       if (r.lead) out.push(r.lead);
       r.rows.forEach((x) => out.push('- ' + x));
@@ -206,8 +286,22 @@ export function structureAnswer(text: string, known: string[]): string {
   return out.join('\n');
 }
 
+const FIGURE = /(?<![\w>.])([+\-\u2212]?(?:[$\u00a3\u20ac\u20C3]\s?|(?:AED|USD|GBP|EUR|SGD|S\$)\s?)\d[\d.,]*\s?(?:bn|m|k)?\b|[+\-\u2212]?\d[\d.,]*\s?%)/g;
+
+/** The lead's key figures in bold, at most three. Works on escaped text, outside any tag. */
+export function boldFigures(html: string): string {
+  if (/<strong>/.test(html)) return html;
+  let n = 0;
+  return html.replace(FIGURE, (m) => (n++ < 3 ? `<strong>${m}</strong>` : m));
+}
+
 /** One top-level element of an answer. The stylesheet styles these as direct children, so none may be wrapped. */
 export interface Block { tag: 'p' | 'ul' | 'ol'; className?: string; html: string }
+
+/** One list sets its figures one way: if any row's figure is too long to sit beside its name, every row's goes underneath. */
+export function evenRows(rows: string[]): string[] {
+  return rows.some((r) => r.includes('class="det long"')) ? rows.map((r) => r.replace('class="det"', 'class="det long"')) : rows;
+}
 
 function listOf(items: string[]): Block {
   const ordered = items.length > 1 && items.every((i) => /^\d+[.)]\s/.test(i));
@@ -216,22 +310,71 @@ function listOf(items: string[]): Block {
     const number = ordered ? `<span class="sr">${esc(i.match(/^\d+[.)]/)?.[0])} </span>` : '';
     return `<li>${number}${itemHtml(ordered ? i.replace(/^\d+[.)]\s+/, '') : i)}<span class="sr">; </span></li>`;
   });
-  return { tag, className: 'al', html: rows.join('') };
+  return { tag, className: 'al', html: evenRows(rows).join('') };
 }
 
-/** @param raw show the text as written, without reshaping it into rows */
-export function answerBlocks(text: string, known: string[], raw = false): Block[] {
+/**
+ * A row that only repeats what the card for the same investment already shows (its name, yield, price, status) adds nothing.
+ * A row that says more (lease length, occupancy, a reason) stays.
+ */
+export function repeatsCard(item: string, listed: string[]): boolean {
+  const s = item.replace(/^\d+[.)]\s+/, '').trim();
+  const name = listed.find((n) => s.startsWith(n));
+  if (!name) return false;
+  const rest = s.slice(name.length)
+    .replace(/\b(?:AED|USD|GBP|EUR|SGD)\b|[$£€\u20C3\u00A0]|S\$/g, ' ')
+    .replace(/\d[\d.,]*\s*(?:%|bn|m|k)?/gi, ' ')
+    .replace(/\b(?:yield|yields|yielding|price|priced|asking|at|under offer|available|after buying costs|on offer|a|an|the|of|with|and|is|has|net|quoted)\b/gi, ' ')
+    .replace(/[\s:;,.()·\u2013\u2014-]+/g, '');
+  return rest.length === 0;
+}
+
+/**
+ * What a row says beyond its card: the row's text with the name, price, yield and filler words taken out.
+ * Short leftovers ("7.4 years lease", "92% let") belong on the card's own detail line; anything longer is a reason that stays in the list.
+ */
+export function extraOf(item: string, listed: string[]): { name: string; extra: string } | null {
+  const s = item.replace(/^\d+[.)]\s+/, '').trim();
+  const name = listed.find((n) => s.startsWith(n));
+  if (!name) return null;
+  const extra = s.slice(name.length)
+    .replace(/(?:\b(?:AED|USD|GBP|EUR|SGD)\s?|S\$|[$£€\u20C3])\s?\d[\d.,]*\s*(?:bn|m|k)?\b/gi, ' ')
+    .replace(/\b\d[\d.,]*\s*%(?!\s*(?:let|occup|leas|vacan|ltv|loan|gain|loss|growth|of|met))(?:\s*(?:yield|yielding))?/gi, ' ')
+    .replace(/\b(?:in|at|near)\s+[A-Z][A-Za-z' -]*/g, ' ')
+    .replace(/\b(?:yield|yields|yielding|price|priced|asking|at|available|after buying costs|on offer)\b/gi, ' ')
+    .replace(/^[\s:;,.()·\u2013\u2014-]+|[\s:;,.()·\u2013\u2014-]+$/g, '')
+    .replace(/\s*[,;·]\s*(?=[,;·]|$)/g, '')
+    .replace(/\s{2,}/g, ' ').trim();
+  if (!extra) return { name, extra: '' };
+  if (extra.length > 40 || extra.split(/\s+/).length > 6 || /[()]/.test(extra)) return null;
+  return { name, extra };
+}
+
+/** @param raw show the text as written, without reshaping it into rows
+ *  @param listed names of the investments drawn as cards under the answer, so rows that only repeat them are left out */
+export function answerBlocks(text: string, known: string[], raw = false, listed: string[] = [], extras?: Record<string, string>): Block[] {
   const lines = (raw ? String(text || '') : structureAnswer(text, known)).split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const blocks: (Block | { p: string })[] = [];
   let buf: string[] = [];
   const paras = (s: string) => shortParas(s).forEach((p) => blocks.push({ p }));
-  const flush = () => { if (buf.length) { blocks.push(listOf(buf)); buf = []; } };
+  const dropped = (items: string[]) => {
+    if (listed.length < 2 || items.length < 2) return false;
+    if (items.every((i) => repeatsCard(i, listed))) return true;
+    if (!extras) return false;
+    const found = items.map((i) => extraOf(i, listed));
+    if (!found.every((f): f is { name: string; extra: string } => !!f)) return false;
+    const distinct = new Set(found.map((f) => f.extra).filter(Boolean));
+    if (distinct.size > 1 || found.filter((f) => f.extra).length === 1) found.forEach((f) => { if (f.extra) extras[f.name] = f.extra; });
+    return true;
+  };
+  const flush = () => { if (buf.length) { if (!dropped(buf)) blocks.push(listOf(buf)); buf = []; } };
 
   for (const l of lines) {
     if (BULLET.test(l)) { buf.push(l.replace(/^[-•*]\s+/, '')); continue; }
     flush();
     const cl = raw ? null : commaList(l);
     if (cl) {
+      if (dropped(cl.items)) { paras(cl.lead); if (cl.tail) paras(cl.tail); continue; }
       paras(cl.lead);
       blocks.push(listOf(cl.items));
       if (cl.tail) paras(cl.tail);
@@ -249,25 +392,30 @@ export function answerBlocks(text: string, known: string[], raw = false): Block[
       tail = last.slice(cut + 1).trim();
       items[items.length - 1] = last.slice(0, cut);
     }
+    const kept = items.map((i) => i.replace(/\.$/, ''));
     paras(l.slice(0, colon + 1));
-    blocks.push(listOf(items.map((i) => i.replace(/\.$/, ''))));
+    if (!dropped(kept)) blocks.push(listOf(kept));
     if (tail) paras(tail);
   }
   flush();
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const b = blocks[i];
+    if (!('p' in b) || (blocks[i + 1] && 'tag' in blocks[i + 1])) continue;
+    if (/^at a glance:?$/i.test(b.p.trim())) blocks.splice(i, 1);
+  }
 
-  // The lead: a single short sentence set in the serif. A longer first sentence stays an ordinary paragraph.
   let lead = -1;
   const head = blocks[0];
   if (head && 'p' in head) {
     const first = sentencesOf(head.p)[0] || '';
-    if (first.length >= 12 && first.length <= 150 && first.length < head.p.length) {
+    if (first.length >= 12 && first.length <= 220 && first.length < head.p.length) {
       const rest = head.p.slice(first.length).trim();
       blocks.splice(0, 1, { p: first }, ...shortParas(rest).map((p) => ({ p })));
-      lead = 0;
-    } else if (head.p.length <= 150) lead = 0;
+    }
+    lead = 0;
   }
-  return blocks.map((b, i) => ('tag' in b ? b : { tag: 'p', className: i === lead ? 'alead' : undefined, html: inl(b.p) }));
+  return blocks.map((b, i) => ('tag' in b ? b : { tag: 'p', className: i === lead ? ((b as { p: string }).p.length > 220 ? 'alead soft' : 'alead') : undefined, html: i === lead ? boldFigures(inl(b.p)) : inl(b.p) }));
 }
 
-export const fmtAnswer = (text: string, known: string[], raw = false): string =>
-  answerBlocks(text, known, raw).map((b) => `<${b.tag}${b.className ? ` class="${b.className}"` : ''}>${b.html}</${b.tag}>`).join('');
+export const fmtAnswer = (text: string, known: string[], raw = false, listed: string[] = []): string =>
+  answerBlocks(text, known, raw, listed).map((b) => `<${b.tag}${b.className ? ` class="${b.className}"` : ''}>${b.html}</${b.tag}>`).join('');

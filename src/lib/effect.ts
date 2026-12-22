@@ -27,30 +27,57 @@ const millions = (usd: number) => Math.round(usd / 1e5) / 10;
 const money = (usd: number) => { const m = millions(usd); return m >= 1000 ? `$${(m / 1000).toFixed(2)}bn` : `$${m}m`; };
 const pc = (x: number) => `${x.toFixed(1)}%`;
 
-/** The effect of buying this one investment, as a paragraph. */
-export function effectOnPortfolio(p: Property, mandate: Mandate): string {
-  const name = p.name;
-  if (!p.asking_price || !p.net_income) return `The record does not give both a price and a net income for ${name}, so the effect cannot be worked out. Your advisor can.`;
+export interface EffectParts {
+  lead: string;
+  /** [label, before to after]. */
+  rows: Array<[string, string]>;
+  /** How many of the 5 mandate points it meets, and the gaps, in the mandate's currency. */
+  met: number;
+  miss: string[];
+  foot: string;
+}
+
+/**
+ * The effect of buying this one investment, in parts. `fm` writes a US dollar amount, in dollars unless another
+ * formatter is passed. Null when the record lacks a price or a net income.
+ */
+export function effectParts(p: Property, mandate: Mandate, fm: (usd: number) => string = money): EffectParts | null {
+  if (!p.asking_price || !p.net_income) return null;
   const base = portfolioModel([], mandate, null);
   const usd = convert(p.asking_price, p.currency, 'USD'), inc = convert(p.net_income, p.currency, 'USD');
   const tot = base.tot + usd, income = base.inc + inc;
   const waultSum = base.H.reduce((a, h) => a + h.net_income_usd * h.left, 0);
   const wault = p.wault_years == null ? base.wault : (waultSum + inc * p.wault_years) / (base.inc + inc);
-  const share = (key: 'region' | 'asset_class', k: string, label: string) => {
+  const share = (key: 'region' | 'asset_class', k: string, label: string): [string, string] => {
     const held = HOLDINGS.filter((h) => h[key] === k).reduce((a, h) => a + h.valuation_usd, 0);
-    return `${label}: ${pc((held / base.tot) * 100)} to ${pc(((held + usd) / tot) * 100)} of value.`;
+    return [label, `${pc((held / base.tot) * 100)} to ${pc(((held + usd) / tot) * 100)} of value`];
   };
   const largest = Math.max(...HOLDINGS.map((h) => h.valuation_usd));
   const f = fit(p, mandate);
+  return {
+    lead: `Buying ${p.name} at the asking price (${fm(usd)}) would take your portfolio from ${fm(base.tot)} to ${fm(tot)}.`,
+    rows: [
+      ['Income a year', `${fm(base.inc)} to ${fm(income)}`],
+      ['Yield on value', `${pc((base.inc / base.tot) * 100)} to ${pc((income / tot) * 100)}`],
+      ['Average lease left', `${base.wault.toFixed(1)} to ${wault.toFixed(1)} years`],
+      share('region', p.region, labelOf(REGIONS, p.region) || p.region),
+      share('asset_class', p.asset_class, labelOf(SECTORS, p.asset_class) || p.asset_class),
+      ['Largest single holding', `${pc((largest / base.tot) * 100)} to ${pc((Math.max(largest, usd) / tot) * 100)} of value`],
+    ],
+    met: f.met,
+    miss: f.miss,
+    foot: 'Buying costs and debt are not included.',
+  };
+}
+
+/** The effect of buying this one investment, as a paragraph. */
+export function effectOnPortfolio(p: Property, mandate: Mandate): string {
+  const e = effectParts(p, mandate);
+  if (!e) return `The record does not give both a price and a net income for ${p.name}, so the effect cannot be worked out. Your advisor can.`;
   return [
-    `Buying ${name} at the asking price (${money(usd)}) would take your portfolio from ${money(base.tot)} to ${money(tot)}.`,
-    `Income a year: ${money(base.inc)} to ${money(income)}.`,
-    `Yield on value: ${pc((base.inc / base.tot) * 100)} to ${pc((income / tot) * 100)}.`,
-    `Average lease left: ${base.wault.toFixed(1)} to ${wault.toFixed(1)} years.`,
-    share('region', p.region, labelOf(REGIONS, p.region) || p.region),
-    share('asset_class', p.asset_class, labelOf(SECTORS, p.asset_class) || p.asset_class),
-    `Largest single holding: ${pc((largest / base.tot) * 100)} to ${pc((Math.max(largest, usd) / tot) * 100)} of value.`,
-    `It meets ${f.met} of 5 of your mandate${f.miss.length ? ` (${f.miss.join('; ')})` : ''}.`,
-    'Buying costs and debt are not included.',
+    e.lead,
+    ...e.rows.map(([l, v]) => `${l}: ${v}.`),
+    `It meets ${e.met} of 5 of your mandate${e.miss.length ? ` (${e.miss.join('; ')})` : ''}.`,
+    e.foot,
   ].join(' ');
 }

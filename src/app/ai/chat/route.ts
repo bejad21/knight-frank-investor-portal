@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   try {
     const r = await g.handle(body);
     return json(r.status, r.json);
-  } catch {
-    return json(502, { error: 'model unavailable' });
+  } catch (e) {
+    return (e as { status?: number })?.status === 429 ? json(429, { error: 'model busy' }) : json(502, { error: 'model unavailable' });
   }
 }

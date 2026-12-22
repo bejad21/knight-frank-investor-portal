@@ -1,6 +1,7 @@
 ﻿import { ALL, NEWEST, REGIONS, SECTORS, STRATEGIES, labelOf } from './domain';
 import { convert, money, yieldNum } from './money';
 import type { Filters, Mandate, Property, Settings } from './types';
+import { subLabel, subMatch } from './understand';
 
 export interface Fit {
   /** How many of the five mandate criteria the investment meets. */
@@ -85,7 +86,7 @@ export function search(f: Filters, ctx: SearchContext): SearchResult {
     if (f.country && p.country !== f.country) return false;
     if (f.city && p.city !== f.city) return false;
     if (f.sector && p.asset_class !== f.sector) return false;
-    if (f.sub && !p.subtype.includes(f.sub)) return false;
+    if (f.sub && !subMatch(f.sub, p.subtype)) return false;
     if (f.tenure && p.tenure !== f.tenure) return false;
     if (f.strategy && p.strategy !== f.strategy) return false;
     if (f.conf && !p.confidential) return false;
@@ -148,7 +149,7 @@ export function chips(f: Filters): Chip[] {
   if (f.region) add('region country city', labelOf(REGIONS, f.region));
   if (f.country) add('country city', f.country);
   if (f.city && f.city !== f.country) add('city', f.city);
-  if (f.sub) add('sub', cap(f.sub));
+  if (f.sub) add('sub', cap(subLabel(f.sub)));
   else if (f.sector) add('sector', labelOf(SECTORS, f.sector));
   if (f.minP && f.maxP) add('minP maxP pcur', `${s(f.minP)} to ${s(f.maxP)}`);
   else if (f.minP) add('minP pcur', `From ${s(f.minP)}`);

@@ -35,11 +35,16 @@ export const SECTOR_WORDS: ReadonlyArray<readonly [string, RegExp, string?]> = [
   ['hotels', /resort/, 'resort'],
   ['hotels', /hotel/],
   ['mixed_use', /mixed/],
-  ['other', /care home/, 'care home'],
-  ['other', /school|education/, 'education'],
+  ['other', /care homes?|senior (?:living|housing)|retirement|elderly|aged care|assisted living|nursing homes?/, 'care home'],
+  ['other', /school|education|learning campus|universit/, 'education'],
   ['other', /student/, 'student'],
-  ['other', /health/, 'health'],
+  ['other', /health|medical|hospital|clinic/, 'health'],
+  ['other', /life science|laborator/, 'life science'],
 ];
+
+const SUB_WORD: Record<string, string> = { 'care home': 'care home', health: 'healthcare', education: 'education', student: 'student housing', 'life science': 'life science' };
+export const subLabel = (sub: string): string => sub.split('|').map((s) => SUB_WORD[s] ?? s).join(' or ');
+export const subMatch = (sub: string, subtype: string): boolean => sub.split('|').some((s) => subtype.includes(s));
 
 /** Questions about data the sample record does not hold, so the answer can say so instead of guessing. */
 const NOT_HELD: ReadonlyArray<readonly [RegExp, string]> = [
@@ -72,6 +77,10 @@ export function understand(q: string): Understood {
   if (sector) {
     f.sector = sector[0];
     if (sector[2]) f.sub = sector[2];
+  }
+  if (f.sector === 'other') {
+    const subs = [...new Set(SECTOR_WORDS.filter(([k, re, sub]) => k === 'other' && sub && re.test(t)).map(([, , sub]) => sub as string))];
+    if (subs.length) f.sub = subs.join('|');
   }
 
   const up = '(?:above|over|more than|at least|from|minimum|yielding|exceeding)';

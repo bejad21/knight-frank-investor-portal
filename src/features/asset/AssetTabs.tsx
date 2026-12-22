@@ -1,11 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import place from '@/data/place.json';
 import { usePortal } from '@/features/shell/portal';
 import { STRATEGIES, SECTORS, labelOf } from '@/lib/domain';
-import { askAsset, qaSuggest } from '@/lib/ask';
-import { asksEffect, asksSeveral, effectOnPortfolio } from '@/lib/effect';
+import { askAsset, qaSuggest, type Answer } from '@/lib/ask';
 import { facts } from '@/lib/facts';
 import { LONG, date, kind, tenureOf } from '@/lib/format';
 import { cap } from '@/lib/mandate';
@@ -77,7 +76,7 @@ export function MoreTabs({ p, tab, onTab }: { p: Property; tab: TabKey; onTab: (
           {k === 'area' && <Area p={p} />}
           {k === 'returns' && <Returns p={p} />}
           {k === 'room' && <DataRoom p={p} />}
-          {k === 'ask' && <Ask p={p} />}
+          {k === 'ask' && <Ask p={p} onTab={onTab} />}
         </div>
       ))}
     </section>
@@ -370,18 +369,24 @@ function NoReturns({ p }: { p: Property }) {
   );
 }
 
-/** The question box: answers come from the investment's own record. */
-function Ask({ p }: { p: Property }) {
-  const { settings, mandate } = usePortal();
+const toAskAi = (q?: string) => window.dispatchEvent(new CustomEvent('kf:ask', { detail: { q } }));
+
+function Ask({ p, onTab }: { p: Property; onTab: (k: TabKey) => void }) {
+  const { settings, mandate, ndas } = usePortal();
+  const ctx = useMemo(() => ({ mandate, nda: !!ndas[p.slug] }), [mandate, ndas, p.slug]);
   const [q, setQ] = useState('');
-  const [asked, setAsked] = useState<string | null>(null);
-  const suggestions = useMemo(() => qaSuggest(p, settings), [p, settings]);
-  const effect = asked && asksEffect(asked) ? (asksSeveral(asked) ? `This box answers questions about ${p.name} only. Ask AI, at the top of the page, can weigh several together.` : effectOnPortfolio(p, mandate)) : null;
-  const ans = asked && !effect ? askAsset(p, asked, settings) : null;
-  const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim()) setAsked(q.trim()); };
-  const card = (head: string, text: string, foot: ReactNode, btns?: ReactNode) => (
-    <div className="ans"><b>{head}</b><p>{text}</p>{btns && <span className="ansact">{btns}</span>}<small>{foot}</small></div>
-  );
+  const [asked, setAsked] = useState<{ q: string; a: Answer } | null>(null);
+  const suggestions = useMemo(() => qaSuggest(p, settings, ctx), [p, settings, ctx]);
+  const ans = useMemo(() => (asked ? askAsset(p, asked.q, settings, ctx) : null), [asked, p, settings, ctx]);
+  const run = (question: string) => {
+    const text = question.trim();
+    if (!text) return;
+    const a = askAsset(p, text, settings, ctx);
+    setAsked({ q: text, a });
+    if (a.auto && a.ai) toAskAi(a.ai);
+  };
+  const submit = (e: FormEvent) => { e.preventDefault(); run(q); };
+  const enquire = () => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'enquire', slug: p.slug } }));
   return (
     <section className="qa">
       <h2>Ask about this investment</h2>
@@ -390,12 +395,29 @@ function Ask({ p }: { p: Property }) {
         <input id="qa" name="q" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask anything in this record, for example: how much is vacant?" />
         <button className="btn ghost">Ask</button>
       </form>
-      <p className="eg"><span>Try</span>{suggestions.map((e) => <button key={e} className="link" onClick={() => { setQ(e); setAsked(e); }}>{e}</button>)}</p>
+      <p className="eg"><span>Try</span>{suggestions.map((e) => <button key={e} className="link" onClick={() => { setQ(e); run(e); }}>{e}</button>)}</p>
       <div id="qaout" aria-live="polite">
-        {asked && effect && card(asked, effect, "Source: your sample holdings and this investment's record")}
-        {asked && ans && (ans.miss
-          ? card(asked, 'This record does not say.', "Source: this investment's record", <button className="btn ghost" onClick={() => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'enquire', slug: p.slug } }))}>Send this question to the advisor</button>)
-          : card(asked, ans.text, `Source: ${ans.source} in this investment's record`))}
+        {asked && ans && (
+          <div className="ans" data-kind={ans.auto ? 'ai' : ans.miss ? 'miss' : ans.rows ? 'rows' : 'text'}>
+            <b>{asked.q}</b>
+            <p>{ans.text}</p>
+            {ans.rows && (
+              <ul className="ansrows">
+                {ans.rows.map(([l, v], i) => (l ? <li key={i}><span>{l}</span><strong>{v}</strong></li> : <li key={i} className="plain">{v}</li>))}
+              </ul>
+            )}
+            {ans.after && <p className="after">{ans.after}</p>}
+            {(ans.ai || ans.tab || ans.next || ans.miss) && (
+              <span className="ansact">
+                {ans.ai && <button type="button" className="btn ghost" onClick={() => toAskAi(ans.auto ? undefined : ans.ai)}>{ans.aiLabel ?? 'Ask AI'}</button>}
+                {ans.next && <button type="button" className="btn ghost" onClick={() => { setQ(ans.next!); run(ans.next!); }}>{ans.nextLabel ?? ans.next}</button>}
+                {ans.tab && <button type="button" className="btn ghost" onClick={() => onTab(ans.tab!)}>{ans.tabLabel ?? 'Open'}</button>}
+                {ans.miss && <button type="button" className="btn ghost" onClick={enquire}>Send this question to the advisor</button>}
+              </span>
+            )}
+            {ans.source && <small>{ans.auto ? 'The answer appears in the Ask AI panel.' : `Source: ${ans.source}`}</small>}
+          </div>
+        )}
       </div>
     </section>
   );

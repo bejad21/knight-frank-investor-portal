@@ -32,7 +32,7 @@ What each page does, in the order an investor meets them. All data is sample dat
 - Returns: cautious, base and strong cases. If the owner hasn't disclosed returns, you can add your own estimate in the currency the property is quoted in.
 - Data room: open files straight away, or after a sample NDA for confidential investments.
 - The area: people nearby, nearest station and airport, and country figures.
-- Ask a question: the AI answers about this investment only.
+- Ask a question: answers come straight from this investment's record, with prices in the header currency. A wider question, such as how it fits your mandate or how it compares with others, is passed to Ask AI, which opens and answers it.
 - Download the memorandum (a branded PDF) and speak to a Knight Frank advisor by call, WhatsApp, email or a message form.
 - Similar investments at the bottom.
 
@@ -55,6 +55,7 @@ What each page does, in the order an investor meets them. All data is sample dat
 - Answers are short: a lead line, then numbered rows. Comparisons open the compare page with the investments already loaded.
 - Every figure is checked against the portal's data before it's shown. Advice questions get a verdict and a button to contact an advisor. It can't send messages.
 - Shortlisting and comparing can be undone.
+- Prices in answers follow the header currency. Questions that have nothing to do with property, such as the weather, are turned down.
 
 ## Staff desk
 

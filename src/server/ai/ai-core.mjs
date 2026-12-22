@@ -38,39 +38,48 @@ const limited = (ip) => {
 
 const cleanData = (s, n) => String(s ?? '').normalize('NFKC').replace(/[​-‏‪-‮⁠-⁤﻿]/g, '').replace(/<<<|>>>|<\|[^|]*\|>|\[\/?(?:INST|SYS)\]/gi, ' ').slice(0, n);
 
+/* NVIDIA answers 400 "DEGRADED" while a model is out, so a model that every key refused with 400 or 404 is skipped for a minute in favour of the backup. */
+const downUntil = new Map();
+const skipped = (model, override) => !override && !!BACKUP && BACKUP !== model && (downUntil.get(model) || 0) > Date.now();
+const limitedErr = (bad) => (bad.length && bad.every((c) => c === 429) ? Object.assign(new Error('rate limited'), { status: 429 }) : null);
+const markDown = (model, bad) => { if (bad.length >= KEYS.length && bad.every((c) => c === 400 || c === 404)) downUntil.set(model, Date.now() + 60000); };
 const BACKUP = ENV.AI_MODEL_BACKUP || (PROVIDER === 'nvidia' ? 'nvidia/nemotron-3.5-lightning-30b-a3b' : '');
 async function callModel(task, system, user, { timeoutMs, max }, modelOverride) {
-  const model = modelOverride || MODELS[task], t0 = Date.now(); let lastErr;
-  for (const key of KEYS) {
+  const model = modelOverride || MODELS[task], t0 = Date.now(); let lastErr; const bad = [];
+  if (skipped(model, modelOverride)) lastErr = new Error('model marked down');
+  else for (const key of KEYS) {
     try {
       const body = { model, temperature: task === 'plan' ? 0 : 0.2, max_tokens: max, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
       if (PROVIDER === 'nvidia') body.chat_template_kwargs = { enable_thinking: false };
       if (task === 'plan' && PROVIDER === 'groq') body.response_format = { type: 'json_object' };
       const r = await fetch(BASE + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
-      if (!r.ok) { lastErr = new Error('provider ' + r.status); if ([401, 403, 429, 500, 502, 503].includes(r.status)) continue; break; }
+      if (!r.ok) { lastErr = new Error('provider ' + r.status); bad.push(r.status); continue; }
       const j = await r.json();
       return { text: j.choices?.[0]?.message?.content ?? '', model, ms: Date.now() - t0 };
-    } catch (e) { lastErr = e; if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) break; }
+    } catch (e) { lastErr = e; bad.push(0); }
   }
+  markDown(model, bad);
   if (task === 'answer' && !modelOverride && BACKUP && BACKUP !== model) return callModel(task, system, user, { timeoutMs: 5000, max }, BACKUP);
-  throw lastErr || new Error('no key');
+  throw limitedErr(bad) || lastErr || new Error('no key');
 }
 
 async function callChat(messages, system, { timeoutMs, max }, modelOverride) {
-  const model = modelOverride || MODELS.answer, t0 = Date.now(); let lastErr;
-  for (const key of KEYS) {
+  const model = modelOverride || MODELS.answer, t0 = Date.now(); let lastErr; const bad = [];
+  if (skipped(model, modelOverride)) lastErr = new Error('model marked down');
+  else for (const key of KEYS) {
     try {
       const body = { model, temperature: 0, max_tokens: max, messages: [{ role: 'system', content: system }, ...messages] };
       if (PROVIDER === 'nvidia') body.chat_template_kwargs = { enable_thinking: false };
       if (PROVIDER === 'groq') body.response_format = { type: 'json_object' };
       const r = await fetch(BASE + '/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
-      if (!r.ok) { lastErr = new Error('provider ' + r.status); if ([401, 403, 429, 500, 502, 503].includes(r.status)) continue; break; }
+      if (!r.ok) { lastErr = new Error('provider ' + r.status); bad.push(r.status); continue; }
       const j = await r.json();
       return { text: j.choices?.[0]?.message?.content ?? '', model, ms: Date.now() - t0 };
-    } catch (e) { lastErr = e; if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) break; }
+    } catch (e) { lastErr = e; bad.push(0); }
   }
+  markDown(model, bad);
   if (!modelOverride && BACKUP && BACKUP !== model) return callChat(messages, system, { timeoutMs: 9000, max }, BACKUP);
-  throw lastErr || new Error('no key');
+  throw limitedErr(bad) || lastErr || new Error('no key');
 }
 /* models sometimes drop a closing bracket or add a trailing comma; mend those before giving up */
 function mendJson(t) {

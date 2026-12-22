@@ -37,6 +37,7 @@ const MORE_TERMS: Record<string, string> = {
   'core plus': 'A property with some management or letting work to do on top of stable income. The portal expects a levered IRR of at least 8%.',
   'value add': 'A property that needs work, such as refurbishment or re-letting, to lift its income and value. The portal expects a levered IRR of at least 9.5%.',
   opportunistic: 'A higher risk investment such as a development or a turnaround. The portal expects a levered IRR of at least 12%.',
+  'under offer': 'A buyer has had an offer accepted, so the seller is not taking other bids for now. Contracts are not signed yet, so the investment can still come back to the market. Your advisor can tell you whether it is likely to.',
   'asset class': 'The type of property: offices, retail, hotels, logistics and data centres, mixed use and so on.',
 };
 

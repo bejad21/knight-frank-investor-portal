@@ -13,7 +13,7 @@ import { kind, place, tenureOf } from '@/lib/format';
 import { cap, inRegion, opportunities } from '@/lib/mandate';
 import { convert, incomeOf, money, priceOf, priceYield, sqm, yieldNum, yieldOf } from '@/lib/money';
 import { chips, cleanFilters, filtersToQuery, fit, readFilters, search } from '@/lib/search';
-import { understand } from '@/lib/understand';
+import { subLabel, understand } from '@/lib/understand';
 import type { Filters, Property } from '@/lib/types';
 import { Dropdown, type Choice } from './Dropdown';
 import { TableFit } from './TableFit';
@@ -456,7 +456,7 @@ function answerOf(f: Filters, hits: Property[], settings: ReturnType<typeof useP
   const n = hits.length;
   const top = hits.filter((p) => yieldNum(p, settings) != null).sort((a, b) => (yieldNum(b, settings) ?? 0) - (yieldNum(a, settings) ?? 0))[0];
   if (!n) return `Nothing in ${inRegion(f)} matches today.`;
-  return `${opportunities(n, f.sub || NOUN[f.sector ?? ''])} in ${inRegion(f)}.${top && n > 1 ? ` ${top.name} has the highest yield, at ${yieldOf(top, settings)}.` : ''}`;
+  return `${opportunities(n, f.sub ? subLabel(f.sub) : NOUN[f.sector ?? ''])} in ${inRegion(f)}.${top && n > 1 ? ` ${top.name} has the highest yield, at ${yieldOf(top, settings)}.` : ''}`;
 }
 
 /** What the typed question was understood to mean, so nothing the parser guessed is silent. */
