@@ -1,6 +1,6 @@
 import { REGIONS, labelOf } from './domain';
 import { SECTOR_SHORT, cap, list } from './mandate';
-import { convert, money, pct } from './money';
+import { budgetValue, convert, money, pct, shownGap } from './money';
 import type { Mandate, Property } from './types';
 
 export interface Part {
@@ -18,9 +18,9 @@ export interface Part {
 
 /**
  * The five parts of a mandate for one investment, each with what was asked, what the investment is and the gap.
- * The rules are those of `fit()` in search.ts, so the number of parts met is always the same.
+ * Amounts are shown in `shown`, the currency the investor chose, though the test is made on the mandate's own figures.
  */
-export function mandateParts(p: Property, m: Mandate): Part[] {
+export function mandateParts(p: Property, m: Mandate, shown: string = m.cur): Part[] {
   const region = labelOf(REGIONS, p.region) || p.region;
   const sector = SECTOR_SHORT[p.asset_class] ?? p.asset_class;
   const usd = p.asking_price == null ? null : convert(p.asking_price, p.currency, m.cur);
@@ -30,12 +30,17 @@ export function mandateParts(p: Property, m: Mandate): Part[] {
   const okY = p.yield_pct != null && p.yield_pct >= m.y;
   const okT = !m.tenure || p.tenure === m.tenure;
   const tenure = p.tenure === 'leasehold' ? 'Leasehold' : 'Freehold';
+  const c = shown === 'local' ? m.cur : shown;
+  const inShown = (v: number) => money(convert(v, m.cur, c), c);
+  const bound = (v: number) => (c === m.cur ? v : budgetValue(v, m.cur, c));
+  const budget = (v: number) => money(bound(v), c);
+  const gapTo = (v: number) => shownGap(convert(usd!, m.cur, c), bound(v), c);
   return [
     { key: 'region', label: 'Region', icon: 'globe', has: region, want: m.regions.length ? list(m.regions.map((k) => labelOf(REGIONS, k) || k)) : 'No region chosen', ok: okR, gap: `${region} is outside your regions` },
     { key: 'sector', label: 'Sector', icon: 'buildings', has: sector, want: m.sectors.length ? list(m.sectors.map((k) => SECTOR_SHORT[k] ?? k)) : 'No sector chosen', ok: okS, gap: `${sector} is outside your sectors` },
     {
-      key: 'price', label: 'Price', icon: 'tag', has: usd == null ? 'On application' : money(usd, m.cur), want: `${money(m.min, m.cur)} to ${money(m.max, m.cur)}`, ok: okP,
-      gap: usd == null ? 'The price is on application' : usd > m.max ? `${money(usd - m.max, m.cur)} above your maximum` : `${money(m.min - usd, m.cur)} below your minimum`,
+      key: 'price', label: 'Price', icon: 'tag', has: usd == null ? 'On application' : inShown(usd), want: `${budget(m.min)} to ${budget(m.max)}`, ok: okP,
+      gap: usd == null ? 'The price is on application' : usd > m.max ? `${gapTo(m.max)} above your maximum` : `${gapTo(m.min)} below your minimum`,
     },
     {
       key: 'yield', label: 'Yield', icon: 'percent', has: p.yield_pct == null ? 'Not disclosed' : pct(p.yield_pct), want: `${m.y}% or more`, ok: okY,

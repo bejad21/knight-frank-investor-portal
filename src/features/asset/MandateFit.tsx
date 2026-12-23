@@ -12,10 +12,10 @@ const CROSS = <svg className="mf-st" viewBox="0 0 24 24" aria-hidden="true"><cir
 const CARET = <svg className="mfit-caret" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>;
 
 export function MandateFit({ p }: { p: Property }) {
-  const { mandate, design } = usePortal();
+  const { mandate, design, settings } = usePortal();
   const [open, setOpen] = useState(false);
   const id = useId();
-  const parts = mandateParts(p, mandate);
+  const parts = mandateParts(p, mandate, settings.cur);
   const met = parts.filter((x) => x.ok).length;
   const missed = parts.filter((x) => !x.ok).map((x) => x.label.toLowerCase());
   const missText = missed.length > 1 ? missed.slice(0, -1).join(', ') + ' and ' + missed.at(-1) : missed.join('');

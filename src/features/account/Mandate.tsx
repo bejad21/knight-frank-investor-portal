@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { usePortal } from '@/features/shell/portal';
 import { ALL, REGIONS, SECTORS } from '@/lib/domain';
 import { SECTOR_SHORT } from '@/lib/mandate';
-import { convert, portfolioCurrency, portfolioMoney, signOf } from '@/lib/money';
+import { budgetMoney, convert, portfolioCurrency, roundBudget, signOf } from '@/lib/money';
 import { fit } from '@/lib/search';
 
 function Tog({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
@@ -14,8 +14,8 @@ function Tog({ on, onClick, children }: { on: boolean; onClick: () => void; chil
 export function Mandate() {
   const { mandate: M, setMandate, logAct, toast, settings } = usePortal();
   const cur = portfolioCurrency(settings);
-  const cash = (v: number) => portfolioMoney(v, settings);
-  const inCur = (v: number) => Math.round(convert(v, 'USD', cur) / 1e5) / 10;
+  const cash = (v: number) => budgetMoney(v, 'USD', cur);
+  const inCur = (v: number) => roundBudget(convert(v, 'USD', cur) / 1e6);
   const usd = (p: (typeof ALL)[number]) => fit(p, M).usd;
   const steps: [string, number][] = ([
     ['In your regions', (p) => M.regions.includes(p.region)],

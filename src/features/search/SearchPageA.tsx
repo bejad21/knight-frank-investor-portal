@@ -125,10 +125,12 @@ export function SearchPageA() {
   const query = params.toString();
   useEffect(() => { sessionStorage.setItem('kfm:lastSearch', `${root}${query ? '?' + query : ''}`); }, [root, query]);
 
-  const go =(next: Filters, drop: string[] = []) => {
+  const go = (next: Filters, drop: string[] = [], step = true) => {
     const n = { ...next } as Record<string, unknown>;
     drop.forEach((k) => delete n[k]);
-    router.replace(`${root}${filtersToQuery(n as Filters)}`, { scroll: false });
+    const url = `${root}${filtersToQuery(n as Filters)}`;
+    if (step) router.push(url, { scroll: false });
+    else router.replace(url, { scroll: false });
   };
   const setF = (patch: Partial<Filters>, drop: string[] = []) => go({ ...f, ...patch }, drop);
   const DROPS: Record<string, string[]> = { region: ['country', 'city', 'q'], sector: ['sub', 'q'], country: ['city', 'q'], sort: [] };
@@ -273,7 +275,7 @@ export function SearchPageA() {
               name="View results as"
               items={[...(narrow ? [['cards', 'Cards', 'cards'], ['split', 'Split', 'split']] : [['split', 'Split', 'split'], ['cards', 'Cards', 'cards']]), ['table', 'Table', 'table'], ['map', 'Map', 'pin']] as [View, string, 'split' | 'cards' | 'table' | 'pin'][]}
               value={view}
-              onPick={(k) => setF({ view: k })}
+              onPick={(k) => go({ ...f, view: k }, [], false)}
             />
           </div>
         </section>
@@ -495,7 +497,7 @@ function ChipButton({ keys, text }: { keys: string; text: string }) {
       onClick={() => {
         const next = { ...readFilters(params.toString()) } as Record<string, unknown>;
         [...keys.split(' '), 'q'].forEach((k) => delete next[k]);
-        router.replace(`${design.root}/search${filtersToQuery(next as Filters)}`, { scroll: false });
+        router.push(`${design.root}/search${filtersToQuery(next as Filters)}`, { scroll: false });
       }}
     >
       {text}

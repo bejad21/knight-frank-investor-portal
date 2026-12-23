@@ -47,7 +47,8 @@ export interface Portal {
   /** Counts one more download of an investment's information memorandum. */
   recordIm: (slug: string) => void;
   acts: Act[];
-  logAct: (text: string) => void;
+  /** Adds a dated line to the activity log. A repeat of the latest line is skipped unless `again` is set. */
+  logAct: (text: string, again?: boolean) => void;
   toast: (text: string) => void;
 }
 
@@ -65,7 +66,7 @@ const IMS_DEFAULT: Record<string, Im> = {
   'brightport-fulfilment-hub': { n: 1, last: '2026-12-08T10:12:00' },
   'albion-wharf': { n: 2, last: '2026-12-05T15:40:00' },
 };
-const ACTS_DEFAULT: Act[] = [{ text: 'Signed in', at: 'Earlier today' }];
+const ACTS_DEFAULT: Act[] = [];
 
 export function PortalProvider({ design, staff, children }: { design: Design; staff: boolean; children: ReactNode }) {
   const [cur, setCur, curReady] = usePersisted<Settings['cur']>('cur', 'local');
@@ -92,9 +93,9 @@ export function PortalProvider({ design, staff, children }: { design: Design; st
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   const logAct = useCallback(
-    (text: string) =>
+    (text: string, again = false) =>
       setActs((prev) =>
-        prev[0]?.text === text
+        !again && prev[0]?.text === text
           ? prev
           : [{ text, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), on: new Date().toISOString() }, ...prev].slice(0, 200),
       ),

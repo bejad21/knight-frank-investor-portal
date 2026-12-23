@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import icons from '@/data/icons.json';
 import { usePortal } from '@/features/shell/portal';
+import { useFitHint } from '@/features/shell/useFitHint';
 import { entries, findEntries, norm, type Entry } from '@/lib/palette';
 
 // The icon markup is a fixed file in the repository, never user input.
@@ -16,6 +17,8 @@ function Marked({ text, q }: { text: string; q: string }) {
   return i < 0 ? <>{text}</> : <>{text.slice(0, i)}<mark>{text.slice(i, i + w.length)}</mark>{text.slice(i + w.length)}</>;
 }
 
+const PALETTE_HINTS = ['Search investments, places or pages', 'Search the portal'];
+
 /** Search the whole portal from the keyboard: Ctrl K or ⌘K, or the header button. */
 export function CommandPalette() {
   const { design, settings, staff } = usePortal();
@@ -26,6 +29,7 @@ export function CommandPalette() {
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const [hint, inputRef] = useFitHint(PALETTE_HINTS, input);
   const opener = useRef<HTMLElement | null>(null);
 
   // Phones have no room for the split map, so browsing opens as cards there.
@@ -96,8 +100,8 @@ export function CommandPalette() {
       <div className="kf-box">
         <div className="kf-in">
           <Icon name="Search" />
-          <input ref={input} type="text" role="combobox" aria-expanded="true" aria-controls="kf-pl" aria-autocomplete="list" aria-activedescendant={found.length ? `kf-o${at}` : undefined}
-            placeholder="Search investments, places or pages" autoComplete="off" spellCheck={false} aria-label="Search the portal" value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }} />
+          <input ref={inputRef} type="text" role="combobox" aria-expanded="true" aria-controls="kf-pl" aria-autocomplete="list" aria-activedescendant={found.length ? `kf-o${at}` : undefined}
+            placeholder={hint} autoComplete="off" spellCheck={false} aria-label="Search the portal" value={q} onChange={(e) => { setQ(e.target.value); setAt(0); }} />
           <button type="button" className="kf-esc" aria-label="Close search" onClick={() => close(true)}>Esc</button>
         </div>
         <ul id="kf-pl" role="listbox" aria-label="Results">

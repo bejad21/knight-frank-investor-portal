@@ -17,6 +17,7 @@ import { priceYield } from '@/lib/money';
 import { HOLDINGS } from '@/lib/portfolio';
 import { filtersToQuery } from '@/lib/search';
 import type { Filters, Property } from '@/lib/types';
+import { useFitHint } from '@/features/shell/useFitHint';
 import { assistantEnv, type Answer, type Engine, type Turn } from './env';
 import { answerBlocks, evenRows, itemHtml } from './format';
 import { announce, failureAnswer, followUps, progressText, sourceHref, sourceLabel } from './finish';
@@ -69,6 +70,7 @@ export function AssistantDrawer() {
   const dialog = useRef<HTMLDialogElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [hint, inputRef] = useFitHint(open ? [`Ask across all ${ALL.length} investments`, `Ask across ${ALL.length} investments`, `Ask about ${ALL.length} investments`, 'Ask a question'] : ['Ask about investments'], input);
   const engine = useRef<Promise<Engine>>(null);
   const busy = useRef(false);
   // Questions are asked from event handlers that outlive a render, so they read the latest of these.
@@ -115,7 +117,8 @@ export function AssistantDrawer() {
     const last = convo[convo.length - 1];
     const answered = last && isAnswer(last) && convo.length > 1;
     const target = answered ? el.querySelector<HTMLElement>('.kf:not(.typing):last-of-type') : null;
-    if (target) {
+    if (convo.length === 1 && 'hello' in convo[0]) el.scrollTop = 0;
+    else if (target) {
       const top = target.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12;
       el.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     } else el.scrollTop = el.scrollHeight;
@@ -273,7 +276,7 @@ export function AssistantDrawer() {
     const newest = k === convo.length - 1;
     return (
       <div className="kf" key={k}>
-        {blocks.map(({ tag: Tag, className, html }, i) => <Tag key={i} className={className} dangerouslySetInnerHTML={{ __html: html }} />)}
+        {blocks.filter((b) => !b.after).map(({ tag: Tag, className, html }, i) => <Tag key={i} className={className} dangerouslySetInnerHTML={{ __html: html }} />)}
         {m.rows && (
           <>
             <p className="cmpl">Side by side</p>
@@ -289,6 +292,7 @@ export function AssistantDrawer() {
           </dl>
         )}
         {!!m.list?.length && hits(m.list, extras)}
+        {blocks.filter((b) => b.after).map(({ tag: Tag, className, html }, i) => <Tag key={'after' + i} className={className} dangerouslySetInnerHTML={{ __html: html }} />)}
         {total > 0 && (
           <p className="cite count">
             Showing {shown.length} of {total}
@@ -396,7 +400,7 @@ export function AssistantDrawer() {
         </div>
         <div className="ask small">
           <label className="sr" htmlFor="aiq">Ask about investments</label>
-          <input id="aiq" ref={input} autoComplete="off" placeholder={open ? `Ask across all ${ALL.length} investments` : 'Ask about investments'} value={text} onChange={(e) => setText(e.target.value)} />
+          <input id="aiq" ref={inputRef} autoComplete="off" placeholder={hint} value={text} onChange={(e) => setText(e.target.value)} />
           <button className="btn">Ask<Arrow /></button>
         </div>
         <p className="note">It can shortlist and compare, with Undo. It never sends messages or requests for you.</p>

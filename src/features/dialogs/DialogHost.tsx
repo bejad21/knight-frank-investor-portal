@@ -12,7 +12,7 @@ import { chips, readFilters } from '@/lib/search';
 import { usePersisted } from '@/lib/store';
 
 type Kind = 'enquire' | 'requirement' | 'sample';
-interface Open { kind: Kind; slug?: string }
+interface Open { kind: Kind; slug?: string; title?: string }
 interface Enquiry { to: string; from: { name: string; org: string; email: string; phone: string } | null; slug: string; text: string; at: string }
 
 import { recordEnquiry, recordRequirement } from '@/lib/records';
@@ -21,6 +21,8 @@ const COPY: Record<Kind, [title: string, go: string]> = {
   requirement: ['Register a requirement', 'Register requirement'],
   sample: ['Sample document', 'Close'],
 };
+
+const mailBreaks = (mail: string) => mail.replace(/-/g, '\u2011').replace('@', '\u200b@');
 
 /**
  * The one modal dialog for the whole portal. Pages ask for it with a `kf:dialog` event so no page has to carry its own
@@ -36,9 +38,9 @@ export function DialogHost() {
 
   useEffect(() => {
     const on = (e: Event) => {
-      const d = (e as CustomEvent<{ name?: string; type?: string; slug?: string }>).detail || {};
+      const d = (e as CustomEvent<{ name?: string; type?: string; slug?: string; title?: string }>).detail || {};
       const kind = (d.name || d.type) as Kind;
-      if (kind in COPY) setOpen({ kind, slug: d.slug });
+      if (kind in COPY) setOpen({ kind, slug: d.slug, title: d.title });
     };
     window.addEventListener('kf:dialog', on);
     return () => window.removeEventListener('kf:dialog', on);
@@ -75,7 +77,8 @@ export function DialogHost() {
   }, [open, advisor, p, me, enquiries, setEnquiries, logAct, toast]);
 
   const kind = open?.kind;
-  const [title, go] = kind ? COPY[kind] : ['', ''];
+  const [copyTitle, go] = kind ? COPY[kind] : ['', ''];
+  const title = open?.title || copyTitle;
   const text = kind === 'enquire'
     ? (p ? `Your message goes to ${advisor?.name}, who handles ${p.name}. A copy is kept in your account, under Activity.` : 'Your shortlist is attached to this message. A copy is kept in your account, under Activity.')
     : kind === 'requirement' ? 'Knight Frank will look for this on your behalf, including investments not yet listed.'
@@ -100,7 +103,7 @@ export function DialogHost() {
               <div className="chans" role="group" aria-label={`Contact ${advisor.name} directly`}>
                 <Chan icon="phone" label="Call" detail={`${ch.phone}. Tap to copy`} href={telHref(ch.phone)} copy={ch.phone} />
                 <Chan icon="whatsapp" label="WhatsApp" detail="Opens a chat" href={whatsappHref(ch.phone, hello)} external />
-                <Chan icon="mail" label="Email" detail={ch.mail} href={`mailto:${ch.mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(hello)}`} />
+                <Chan icon="mail" label="Email" detail={mailBreaks(ch.mail)} href={`mailto:${ch.mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(hello)}`} />
               </div>
               <p className="note">Sample contact details for the prototype. They do not reach a real person.</p>
               <p className="or2"><span>Or send a message here</span></p>

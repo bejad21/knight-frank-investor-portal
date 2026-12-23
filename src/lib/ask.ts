@@ -1,9 +1,9 @@
 import place from '@/data/place.json';
 import { ADVISORS, ALL, NEWEST, REGIONS, SECTORS, STRATEGIES, labelOf } from './domain';
 import { asksEffect, asksSeveral, effectParts } from './effect';
-import { date, LONG, tenureOf } from './format';
-import { afterCosts, areaIn, convert, money, moneyFull, pct, portfolioCurrency } from './money';
-import { specOf } from './specifics';
+import { date, LONG, stationLabel, tenureOf } from './format';
+import { afterCosts, areaIn, budgetValue, convert, money, moneyFull, pct, portfolioCurrency, shownGap } from './money';
+import { hotelTerms, specOf } from './specifics';
 import { REGION_WORDS, SECTOR_WORDS, subMatch } from './understand';
 import type { Mandate, Property, Settings } from './types';
 
@@ -172,6 +172,7 @@ const otherNamed = (p: Property, t: string): Property | undefined =>
 export function mandateRows(p: Property, m: Mandate, s: Settings): { met: number; rows: Array<[string, string]>; gaps: string[] } {
   const cur = portfolioCurrency(s);
   const inCur = (v: number, from: string) => money(convert(v, from, cur), cur);
+  const budget = (v: number) => money(budgetValue(v, m.cur, cur), cur);
   const rows: Array<[string, string]> = [];
   const gaps: string[] = [];
   const regionLabel = labelOf(REGIONS, p.region) || p.region;
@@ -182,13 +183,14 @@ export function mandateRows(p: Property, m: Mandate, s: Settings): { met: number
   const inSec = m.sectors.includes(p.asset_class);
   rows.push(['Asset class', inSec ? `${sectorLabel}: in your asset classes` : `${sectorLabel}: outside your asset classes`]);
   if (!inSec) gaps.push('asset class');
-  const band = `${inCur(m.min, m.cur)} to ${inCur(m.max, m.cur)}`;
+  const band = `${budget(m.min)} to ${budget(m.max)}`;
   if (p.asking_price == null) { rows.push(['Price', `On application, so it cannot be checked against your ${band} range`]); gaps.push('price'); }
   else {
     const v = convert(p.asking_price, p.currency, m.cur);
     const shownPrice = inCur(p.asking_price, p.currency);
-    if (v > m.max) { rows.push(['Price', `${shownPrice}: ${inCur(v - m.max, m.cur)} above your maximum of ${inCur(m.max, m.cur)}`]); gaps.push('price'); }
-    else if (v < m.min) { rows.push(['Price', `${shownPrice}: ${inCur(m.min - v, m.cur)} below your minimum of ${inCur(m.min, m.cur)}`]); gaps.push('price'); }
+    const gapTo = (bound: number) => shownGap(convert(p.asking_price!, p.currency, cur), budgetValue(bound, m.cur, cur), cur);
+    if (v > m.max) { rows.push(['Price', `${shownPrice}: ${gapTo(m.max)} above your maximum of ${budget(m.max)}`]); gaps.push('price'); }
+    else if (v < m.min) { rows.push(['Price', `${shownPrice}: ${gapTo(m.min)} below your minimum of ${budget(m.min)}`]); gaps.push('price'); }
     else rows.push(['Price', `${shownPrice}: inside your ${band} range`]);
   }
   if (p.yield_pct == null) { rows.push(['Yield', 'Not disclosed']); gaps.push('yield'); }
@@ -236,7 +238,7 @@ const FIELDS: Field[] = [
 ];
 
 const TILE_WORDS: Array<[RegExp, RegExp]> = [
-  [/\b(?:rooms?|keys)\b/, /^Rooms$/], [/price per (?:room|key)/, /^Price per room$/], [/revpar|revenue per room/, /RevPAR/], [/room rate|\badr\b/, /Average room rate/],
+  [/price per (?:room|key)/, /^Price per room$/], [/revpar|revenue per room/, /RevPAR/], [/room rate|\badr\b/, /Average room rate/], [/\b(?:rooms?|keys)\b/, /^Rooms$/],
   [/\b(?:gop|profit margin|margin)\b/, /Profit margin/], [/\bcontract\b|management agreement|operator lease/, /^Contract$/],
   [/first break|break (?:date|option|clause)|earliest (?:a tenant|they) can leave/, /Term to first break/], [/clear height|eaves|ceiling height/, /Clear height/],
   [/(?:rent|rents) (?:against|vs|versus|compared (?:to|with)|below|above|under|over|in line with) (?:the )?market|reversion\w*|under-?rented|over-?rented|market rent/, /Rent against market/],
@@ -349,7 +351,7 @@ export function askAsset(p: Property, q: string, s: Settings, ctx: AskContext = 
   if (green)
     return { text: `The record for ${name} holds no EPC, energy or sustainability rating.${shown ? ' The data room lists an energy certificate.' : ' The data room, which lists an energy certificate, opens after you sign the NDA.'}`, miss: true, tab: 'room', tabLabel: 'Open the data room', source: 'this investment’s record' };
 
-  if (AREA_Q.test(t) && !/\bhow big|floor ?area|sq (?:m|ft)|size\b/.test(t)) return areaAnswer(p, t);
+  if (AREA_Q.test(t) && !/\bhow big|floor ?area|sq (?:m|ft)|size\b/.test(t)) return areaAnswer(p, t, !!shown);
 
   if (FORECAST.test(t))
     return { text: `The records hold no forecasts for ${name}. The Returns tab models income growth and a future sale from your own assumptions.`, tab: 'returns', tabLabel: 'Model the returns', source: 'this investment’s record' };
@@ -509,12 +511,20 @@ function fieldAnswer(key: string, p: Property, t: string, unit: Settings, areaWo
       return p.lease_years_remaining
         ? { label: 'Lease remaining', value: `${p.lease_years_remaining} years`, sentence: `It is leasehold, with ${p.lease_years_remaining} years left on the lease.`, source: 'tenure' }
         : gone('Lease remaining', `It is leasehold; the record does not give the years left on the lease.`);
-    case 'wault':
+    case 'wault': {
+      const h = hotelTerms(p);
+      if (h) return h.years
+        ? { label: 'Lease', value: h.lease, sentence: `${name} is let to its operator on a ${h.years}-year lease, so the rent is secured for ${h.years} years.`, source: 'the hotel contract (sample)' }
+        : { label: 'Lease', value: h.lease, sentence: `${name} has no lease: it is run under a ${h.lease.replace(/^No lease, /, '')}, so the income moves with trading.`, source: 'the hotel contract (sample)' };
       if (p.wault_years == null) return gone('Average lease left', `The record for ${name} does not give the average lease length.`);
       return { label: 'Average lease left', value: `${p.wault_years} years`, sentence: `${p.wault_years} years of income left on average (the weighted average unexpired lease term).${/expir|end|each|when/.test(t) ? ' The record does not give each lease’s end date; the data room has the tenancy schedule.' : ''}`, source: 'lease term' };
-    case 'occupancy':
+    }
+    case 'occupancy': {
+      const h = hotelTerms(p);
+      if (h) { const occ = parseInt(h.occupancy, 10); return { label: 'Occupancy', value: h.occupancy, sentence: `On average ${occ}% of its rooms are occupied, so ${100 - occ}% stand empty on a typical night.`, source: 'the hotel figures (sample)' }; }
       if (p.occupancy_pct == null) return gone('Occupancy', `The record for ${name} does not give its occupancy.`);
       return { label: 'Occupancy', value: `${p.occupancy_pct}% let`, sentence: p.occupancy_pct >= 100 ? 'It is fully let: 100% of the space is let.' : `${p.occupancy_pct}% is let, so ${100 - p.occupancy_pct}% is vacant.`, source: 'occupancy' };
+    }
     case 'occupier':
       if (!shown) return { label: 'Main occupier', value: 'Shared after the NDA', sentence: `The occupier of ${name} is shared in the data room after you sign the NDA.`, source: 'confidentiality terms', tab: 'room', tabLabel: 'Sign the NDA' };
       if (!p.main_occupier) return gone('Main occupier', `The record for ${name} does not describe the occupier.`);
@@ -633,6 +643,8 @@ function yesNo(p: Property, t: string, ctx: AskContext): Answer | null {
     }
   }
   if (/\b(?:fully|completely|100%) (?:let|leased|occupied)|\bis it (?:let|leased|occupied|vacant|empty)\b|\bany (?:vacanc\w*|empty space|space (?:free|available))\b|\bvacant space\b/.test(t)) {
+    const h = hotelTerms(p);
+    if (h) { const occ = parseInt(h.occupancy, 10); return { text: `${/vacan|empty|free|available/.test(t) ? 'Yes' : 'No'}: on average ${occ}% of its rooms are occupied and ${100 - occ}% stand empty.`, source: src }; }
     if (p.occupancy_pct == null) return { text: `The record for ${p.name} does not give its occupancy.`, miss: true };
     const full = p.occupancy_pct >= 100;
     const asksEmpty = /vacan|empty|free|available/.test(t);
@@ -668,15 +680,14 @@ function yesNo(p: Property, t: string, ctx: AskContext): Answer | null {
   return null;
 }
 
-function areaAnswer(p: Property, t: string): Answer {
+function areaAnswer(p: Property, t: string, shown: boolean): Answer {
   const a = AREA[p.slug];
   const ok = a && a.at && a.at[0] === p.latitude && a.at[1] === p.longitude;
   const base: Answer = { text: `The area tab shows ${p.name} on a map with the people living nearby and the nearest station and airport.`, tab: 'area', tabLabel: 'See the area', source: 'The area tab' };
   if (!ok) return base;
   const km = (v: number) => (v < 1 ? `${Math.round(v * 1000)} m` : `${v.toFixed(1)} km`);
   const rows: Array<[string, string]> = [];
-  const latin = (s?: string) => !!s && !/[^\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}]/u.test(s);
-  if (a.rail && a.rail.km != null) rows.push(['Nearest station', `${latin(a.rail.name) ? `${a.rail.name}, ` : ''}${km(a.rail.km)}`]);
+  if (a.rail && a.rail.km != null) { const label = stationLabel(a.rail.name, !shown); rows.push(['Nearest station', !shown ? `${km(a.rail.km)}, name released after NDA` : label ? `${label}, ${km(a.rail.km)}` : km(a.rail.km)]); }
   if (a.air) rows.push(['Nearest airport', `${a.air.name} (${a.air.iata}), ${km(a.air.km)}`]);
   if (a.pop) {
     const sh = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'm' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n));

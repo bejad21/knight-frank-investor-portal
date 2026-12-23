@@ -17,8 +17,10 @@ export async function proxy(request: NextRequest) {
   // Nothing may run between creating the client and reading the claims, or a refreshed session is lost.
   const { data } = await db.auth.getClaims();
   if (data?.claims) return response;
-  const design = request.nextUrl.pathname.split('/')[1];
-  return NextResponse.redirect(new URL(`/${design}`, request.url));
+  const { pathname, search } = request.nextUrl;
+  const to = new URL(`/${pathname.split('/')[1]}`, request.url);
+  to.searchParams.set('next', pathname + search);
+  return NextResponse.redirect(to);
 }
 
 export const config = { matcher: ['/a/:path+', '/b/:path+', '/c/:path+'] };

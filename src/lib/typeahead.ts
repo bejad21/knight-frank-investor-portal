@@ -1,5 +1,5 @@
-import { ALL, REGIONS, SECTORS, labelOf } from './domain';
-import { chips, search, type SearchContext } from './search';
+import { ALL, REGIONS, SECTORS } from './domain';
+import { chips, haystack, search, startsWords, type SearchContext } from './search';
 import type { Filters, Property } from './types';
 import { REGION_WORDS, SECTOR_WORDS, understand } from './understand';
 
@@ -50,9 +50,9 @@ export function taSearch(q: string): TaResult {
   }));
   const opps = ALL.map((p) => {
     const name = taNorm(p.name);
-    const hay = taNorm(`${p.name} ${p.city} ${p.country} ${p.ref} ${p.subtype} ${labelOf(SECTORS, p.asset_class)}`);
-    if (!toks.every((k) => hay.includes(k))) return null;
-    const score = (name.startsWith(toks[0]) ? 4 : 0) + (toks.some((k) => name.includes(k)) ? 2 : 0) + (taNorm(p.city).startsWith(toks[0]) ? 1 : 0);
+    if (!startsWords(haystack(p, false), toks)) return null;
+    const score =
+      (name.startsWith(toks[0]) ? 4 : 0) + (startsWords(p.subtype, toks) ? 3 : 0) + (toks.some((k) => startsWords(name, [k])) ? 2 : 0) + (taNorm(p.city).startsWith(toks[0]) ? 1 : 0);
     return { p, score };
   })
     .filter((x): x is { p: Property; score: number } => x !== null)
@@ -71,7 +71,7 @@ export interface Smart { f: Filters; n: number; chips: string[] }
  * Reads "uk office", "hotels yielding 7% or more" or "logistics in europe under 100m" as filters, but only when
  * every word was understood and at least two things were asked for. Otherwise it is a name or place search.
  */
-export function taSmart(q: string, ctx: SearchContext): Smart | null {
+export function taSmart(q: string, ctx: SearchContext, min = 2): Smart | null {
   if (!q.trim()) return null;
   const f = understand(q).f as Record<string, unknown>;
   const has = (...k: string[]) => k.some((x) => f[x] != null && f[x] !== '');
@@ -79,10 +79,10 @@ export function taSmart(q: string, ctx: SearchContext): Smart | null {
     (has('region', 'country', 'city') ? 1 : 0) + (has('sector') ? 1 : 0) + (has('minY', 'maxY') ? 1 : 0) + (has('minP', 'maxP') ? 1 : 0) +
     (has('minLease', 'maxLease') ? 1 : 0) + (has('minOcc') ? 1 : 0) + (has('tenure') ? 1 : 0) + (has('strategy') ? 1 : 0) +
     (has('income') ? 1 : 0) + (has('conf') ? 1 : 0) + (has('status') ? 1 : 0) + (has('sort') ? 1 : 0);
-  if (dims < 2) return null;
+  if (dims < min) return null;
   let s = ' ' + taNorm(q) + ' ';
   new Set(ALL.flatMap((p) => [taNorm(p.city), taNorm(p.country)])).forEach((n) => { if (n) s = s.split(n).join(' '); });
-  [...REGION_WORDS, ...SECTOR_WORDS].forEach(([, re]) => { s = s.replace(new RegExp(re.source, 'g'), ' '); });
+  [...REGION_WORDS, ...SECTOR_WORDS].forEach(([, re]) => { s = s.replace(new RegExp(`(?:${re.source})[a-z]*`, 'g'), ' '); });
   s = s.replace(/\buae\b|emirates|[€£$]|\d[\d,.]*/g, ' ');
   const strategy = typeof f.strategy === 'string' ? f.strategy.replace(/_/g, ' ') : '';
   if (s.split(/[^a-z]+/).some((w) => w.length > 1 && !TA_FILL.has(w) && !(strategy && strategy.includes(w)))) return null;
@@ -90,6 +90,28 @@ export function taSmart(q: string, ctx: SearchContext): Smart | null {
   delete g.q;
   const hits = search(g, ctx).hits;
   // Show "London", not "UK + United Kingdom + London".
-  const narrow = g.city ? ['region', 'country'] : g.country ? ['region'] : [];
+  const narrow = g.city ? ['region country city', 'country city'] : g.country ? ['region country city'] : [];
   return { f: g, n: hits.length, chips: chips(g).filter((c) => !narrow.includes(c.keys)).map((c) => c.text) };
+}
+
+/**
+ * The filters typed words stand for, even a single place or asset word such as "uae" or "warehouses", with the
+ * number they find. Null means a name or text search.
+ */
+export function taBest(q: string, ctx: SearchContext): Smart | null {
+  const two = taSmart(q, ctx);
+  if (two) return two;
+  const one = taSmart(q, ctx, 1);
+  if (!one || one.f.sub !== 'logistics') return one;
+  const f = { ...one.f };
+  delete f.sub;
+  return { f, n: search(f, ctx).hits.length, chips: chips(f).map((c) => c.text) };
+}
+
+export const taSubmit = (q: string, ctx: SearchContext): Filters | null => taBest(q, ctx)?.f ?? null;
+
+export function taTarget(q: string, ctx: SearchContext): Filters {
+  const text = q.trim();
+  if (!text) return {};
+  return taSubmit(text, ctx) ?? { text };
 }

@@ -118,7 +118,6 @@ const MANDATE = {
   regions: ['europe', 'uk', 'middle_east'], sectors: ['industrial_logistics_dc', 'offices', 'hotels'],
   min: 50e6, max: 150e6, cur: 'USD', y: 6, tenure: 'freehold',
 };
-const MANDATE_TEXT = 'Freehold logistics, offices and hotels in Europe, the UK and the Middle East, from $50m to $150m and yielding 6% or more';
 function fit(p) {
   const m = MANDATE, miss = [];
   const usd = p.asking_price == null ? null : convert(p.asking_price, p.currency, m.cur);
@@ -735,7 +734,7 @@ RULES
 - You can change the shortlist and the comparison with the shortlist and comparison tools, and take the user to a page with open_page. Only do so when asked. Never claim you sent, signed, booked or bought anything. You may not do those things. To message Knight Frank, use contact_advisor, which shows a button.
 - Never write buy, sell, hold or "consider buying". For "should I buy X" give a fit verdict instead, such as "It fits your mandate on region, class, price, yield and tenure" or "It falls outside your mandate on yield", then the supporting points. Do not state how much one figure is above or below another unless a tool returned that difference; give each figure on its own.
 - Describe a result only by the filters listed in the tool result's "applied". Never add words such as freehold, logistics, available or in Europe that are not in "applied" or in the question; when "applied" is empty the result is across all investments. Name the place exactly as it was filtered: if the question names a city but the filter was a region or country, say what you showed ("the UK offices") and that only some are in that city, never claim the city for all of them. A definition of a term (yield, WAULT, NDA) needs no tool: explain it in one or two plain sentences and do not mention any listing.
-- Yields: the yield in tool results is on the basis in CONTEXT.yield_basis, the same as the cards. When that basis is after buying costs, say "after buying costs" the first time you give a yield. Use yield_quoted_pct only when the quoted yield is asked for.
+- Yields: the yield in tool results is on the basis in CONTEXT.yield_basis, the same as the cards. When that basis is after buying costs, say "after buying costs" the first time you give a yield. When it is as quoted, never call a list or a ranking "by yield after buying costs": the cards show quoted yields, so say "by yield". Use yield_quoted_pct only when the quoted yield is asked for.
 - Recommendations: when you suggest or recommend investments, prefer ones whose status is available. If a row has under_offer true, say it is under offer, and prefer an available one first. If a result has tied_for_first, say the figure is shared and name those that share it.
 - Prices: when a result has both price and price_usd, quote price (the currency the user sees on the cards), not price_usd, unless the user asked for dollars. Use price_usd only to filter or sort.
 - Unqualified wording: "lowest", "highest", "cheapest", "biggest" with no measure named means asking price (price_usd). "best" alone means best fit for the mandate. "you have", "on offer", "listed" (no "my") mean the investments on offer, never the user's holdings.
@@ -753,7 +752,7 @@ You: {"calls":[{"tool":"query_investments","args":{"where":[{"field":"region","o
 (then, with the four names) {"calls":[{"tool":"compare_investments","args":{"names":["A","B","C","D"]}}]}
 (then) {"answer":"<one or two short sentences naming the standout in each respect, using only figures the tools returned>","show":["<id of each investment compared>"],"button":true}
 User: which earns more, A or B?
-You: {"calls":[{"tool":"compare_investments","args":{"names":["A","B"]}}]} then answer from best.highest_net_income_usd and the net_income figures.
+You: {"calls":[{"tool":"compare_investments","args":{"names":["A","B"]}}]} then answer from best.highest_net_income and the net_income figures.
 User: what is the IRR of A?
 You: {"calls":[{"tool":"asset_returns","args":{"name":"A"}}]} then {"answer":"Modelled on a base case (<the main assumptions>), A has a levered IRR of <the figure from the tool> and an unlevered IRR of <the figure>."}
 User: what is levered IRR?
@@ -771,6 +770,9 @@ return module.exports; })();
 // ---- ai-agent.js
 /* The assistant's brain (browser side): guardrails on input, rules and tools that answer without a model where they can, the model only for open questions, guardrails on output. Only the tools in ai-spec.js change data. */
 const AIAgent = (() => {
+  /* the real date, so "today" and "days since" answers are true; the sample data itself was prepared on 10 December 2026 */
+  const todayLong = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const GATEWAY = (typeof localStorage !== 'undefined' && localStorage.getItem('aiGateway')) || (typeof location !== 'undefined' && /^(8124|8130|8140|8150)$/.test(location.port) ? 'http://127.0.0.1:8125' : '');
   const LABEL = { search_assets: 'Search', compare_assets: 'Comparison', asset_facts: 'Opportunity record', mandate_fit: 'Your mandate', portfolio: 'Your portfolio', recent: 'Recent activity', shortlist: 'Shortlist', navigate: 'Navigation', analyse: 'AI analysis' };
   let offlineUntil = 0;
@@ -831,15 +833,26 @@ const AIAgent = (() => {
   };
 
   const shown = (p) => !p.confidential || requested.has(p.slug);
+  /* a hotel's lease and room occupancy, as its Overview and Value drivers show them (the record itself holds neither) */
+  const hotelOf = (p) => {
+    if (p.asset_class !== 'hotels') return null;
+    const t = specOf(p).tiles, deal = (t.find(([l]) => l === 'Contract') || [])[1] || '', occ = (((t.find(([l]) => l === 'Average room rate') || [])[2] || '').match(/(\d+)%/) || [])[1], lease = /^Lease to the operator, (\d+) years$/.exec(deal);
+    return { contract: lease ? deal : deal.replace(/, \d+ years$/, ''), lease_years: lease ? Number(lease[1]) : null, rooms_occupied_pct: occ ? Number(occ) : null };
+  };
   /* the sample energy rating the Value drivers tab shows (logistics and offices only), or null */
   const energyOf = (p) => { const t = specOf(p).tiles.find(([l]) => l === 'Energy rating'); return t ? t[1] : null; };
   function assetFacts(p) {
+    const h = hotelOf(p);
+    const hotelFacts = (q) => (h ? { hotel_contract: h.contract, occupancy_pct: h.rooms_occupied_pct != null ? `${h.rooms_occupied_pct}% of rooms occupied on average (sample hotel figure)` : 'not recorded', average_unexpired_lease_years: h.lease_years ? `${h.lease_years}-year lease to the operator` : `no lease: ${h.contract.toLowerCase()}` } : { occupancy_pct: q.occupancy_pct ?? 'not recorded', average_unexpired_lease_years: q.wault_years ?? 'not recorded' });
     const f = fit(p);
     return { name: p.name, reference: p.ref, location: place(p), type: kind(p), asset_class: label(SECTORS, p.asset_class), region: label(REGIONS, p.region), asking_price: priceOf(p), asking_price_in_us_dollars: f.usd == null ? 'on application' : money(f.usd, 'USD'), yield_as_quoted: pct(p.yield_pct), yield_after_buying_costs: pct(afterCosts(p)), net_income_a_year: incomeOf(p), tenure: tenureOf(p), size: `${sqm(p.size_sqm)} ${p.size_basis}`,
-      occupancy_pct: p.occupancy_pct ?? 'not recorded', average_unexpired_lease_years: p.wault_years ?? 'not recorded', strategy: label(STRATEGIES, p.strategy), status: p.status === 'under_offer' ? 'under offer' : 'available', offers_due: p.offers_due || 'no date set',
+      ...hotelFacts(p), strategy: label(STRATEGIES, p.strategy), status: p.status === 'under_offer' ? 'under offer' : 'available', offers_due: p.offers_due || 'no date set',
       energy_rating_sample: energyOf(p) || 'not held for this kind of investment', confidential: !!p.confidential, nda_signed: !!ndas[p.slug], ...(shown(p) && p.main_occupier ? { main_occupier: p.main_occupier } : {}), meets_mandate: f.miss.length === 0, mandate_gaps: f.miss };
   }
-  const mandateFacts = () => ({ regions: MANDATE.regions.map((r) => label(REGIONS, r)), sectors: MANDATE.sectors.map((s) => label(SECTORS, s)), price_range: `${money(MANDATE.min, MANDATE.cur)} to ${money(MANDATE.max, MANDATE.cur)}`, minimum_yield_pct: MANDATE.y, tenure: MANDATE.tenure || 'any' });
+  /* a mandate amount in the display currency, rounded like a budget as the Mandate tab shows it (to 5m from 100m, 1m from 10m, else 0.5m) */
+  const budgetIn = (v) => { const c = typeof cur === 'string' && cur !== 'local' ? cur : MANDATE.cur; if (c === MANDATE.cur) return money(v, c); const m = convert(v, MANDATE.cur, c) / 1e6, step = m >= 100 ? 5 : m >= 10 ? 1 : 0.5; return money(Math.round(m / step) * step * 1e6, c); };
+  const mandateShown = () => mandateText().replace(/from \$[\d.]+m to \$[\d.]+m/, `from ${budgetIn(MANDATE.min)} to ${budgetIn(MANDATE.max)}`);
+  const mandateFacts = () => ({ regions: MANDATE.regions.map((r) => label(REGIONS, r)), sectors: MANDATE.sectors.map((s) => label(SECTORS, s)), price_range: `${budgetIn(MANDATE.min)} to ${budgetIn(MANDATE.max)}`, minimum_yield_pct: MANDATE.y, minimum_yield_basis: 'as quoted, before buying costs', tenure: MANDATE.tenure || 'any' });
   const searchLog = () => (typeof store !== 'undefined' ? store.get('searches', []) : []);
 
   const T = {};
@@ -1005,7 +1018,7 @@ const AIAgent = (() => {
       lastHits = ranked;
       const lines = ranked.map((p, i) => { const g = fit(p); return `${i + 1}. ${p.name} (${g.met === 5 ? 'meets all 5 mandate criteria' : `meets ${g.met} of 5; ${g.miss[0].charAt(0).toLowerCase() + g.miss[0].slice(1)}`}, ${priceYield(p)})`; });
       const full = ranked.filter((p) => fit(p).miss.length === 0).length; if (it.bare) u.assumed.push('"Best" is not one number, so I ranked by how closely each meets your mandate. Ask for the highest yield or the lowest price if you meant that');
-      return done('search_assets', { text: `Your mandate is ${mandateText()}. The ${ranked.length === 1 ? 'closest investment' : `${ranked.length} closest available investments`}, best first: ${lines.join('; ')}.${full ? '' : ' None meets every criterion, so these are the nearest.'}`, list: ranked, f: Object.keys(f).length ? f : undefined, cite: 'Ranked by how many of your 5 mandate criteria each meets, then by yield. Sample data.', assumed: u.assumed });
+      return done('search_assets', { text: `Your mandate is ${mandateShown()}. The ${ranked.length === 1 ? 'closest investment' : `${ranked.length} closest available investments`}, best first: ${lines.join('; ')}.${full ? '' : ' None meets every criterion, so these are the nearest.'}`, list: ranked, f: Object.keys(f).length ? f : undefined, cite: 'Ranked by how many of your 5 mandate criteria each meets, then by yield. Sample data.', assumed: u.assumed });
     }
     const M = METRIC[it.metric], asc = it.dir === 'low';
     const rows = pool.filter((p) => M.val(p) != null).sort((a, b) => (asc ? M.val(a) - M.val(b) : M.val(b) - M.val(a)));
@@ -1222,7 +1235,7 @@ const PF_SOFT = /\b(exposure|exposed|concentrat\w*|diversif\w*|allocation|wault)
   }
 
   function buildFacts(q) {
-    const t = q.toLowerCase(), facts = { today: '10 December 2026', note: 'All data is fictional sample data.' }; let flagOnly = null;
+    const t = q.toLowerCase(), facts = { today: todayLong(), data_prepared: '10 December 2026', note: 'All data is fictional sample data.' }; let flagOnly = null;
     /* the investor's holdings go in whenever the question is theirs, or names no listing and asks for no search ("which lease should I worry about?") */
     const pfWanted = PF.test(t) || PF_SOFT.test(t) || holdingsMentioned(q, pfacts(), /\b(my|our|portfolio|holding)\b/.test(t)).length || /\b(my|our|rebalanc\w*|sell\w*|balanc\w*|towards?|own|owned)\b/.test(t) || judgeQ(t) || /\b(should i|buy|add|invest\w*|acquire|deploy)\b/.test(t) || (!findAssets(q).length && !currentAsset() && !Object.keys(understand(q).f).length && !/\b(these|them|those|it|that)\b/.test(t));
     facts.mandate = mandateFacts();
@@ -1613,7 +1626,7 @@ const PF_SOFT = /\b(exposure|exposed|concentrat\w*|diversif\w*|allocation|wault)
   }
 
   /* what the tool library (ai-tools.js) and the agent loop (ai-agent2.js) borrow from here */
-  const _x = { T, findAssets, resolveNames, pfacts, assetFacts, mandateFacts, searchLog, currentAsset, shown, fixTypos, route, judgement, answerFor, NAV, today: '2026-12-10', getLast: () => lastHits, setLast: (l) => { lastHits = l.slice(); } };
+  const _x = { T, findAssets, resolveNames, pfacts, assetFacts, mandateFacts, searchLog, currentAsset, shown, fixTypos, route, judgement, answerFor, NAV, todayIso, todayLong, mandateShown, getLast: () => lastHits, setLast: (l) => { lastHits = l.slice(); } };
   /* A button under an earlier answer acts on that answer's own list, not on whatever was found last. */
   const act = (kind, slugs) => {
     const list = [...new Set(slugs || [])].map(bySlug).filter(Boolean); if (!list.length) return null;
@@ -1642,7 +1655,7 @@ const AITools = (() => {
     for (const [k, label] of list) { if (lc(label).includes(s) || s.includes(lc(label))) return k; }
     return null;
   }
-  const daysAgo = (d) => Math.round((new Date(AG().today + 'T12:00') - new Date(d + 'T12:00')) / 864e5);
+  const daysAgo = (d) => Math.round((new Date(AG().todayIso() + 'T12:00') - new Date(d + 'T12:00')) / 864e5);
   const usdOf = (p, v) => (v == null || p.asking_price == null ? null : convert(v, p.currency, 'USD'));
   const D = (d) => (d ? new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'none');
   const usdM = (v) => (v == null ? 'not disclosed' : money(v, 'USD'));
@@ -1755,10 +1768,18 @@ const AITools = (() => {
       else if (c.field === 'tenure' && eq(c) && one(v) !== undefined) f.tenure = one(v);
       else if (c.field === 'strategy' && eq(c) && one(v) !== undefined) f.strategy = one(v);
       else if (c.field === 'status' && eq(c) && one(v) !== undefined) f.status = one(v);
-      else if (c.field === 'yield_pct' && c.op === 'gte' && typeof v === 'number') f.minY = v;
-      else if (c.field === 'yield_pct' && c.op === 'lte' && typeof v === 'number') f.maxY = v;
-      else if (c.field === 'price_usd' && c.op === 'gte' && typeof v === 'number') f.minP = v / 1e6;
-      else if (c.field === 'price_usd' && c.op === 'lte' && typeof v === 'number') f.maxP = v / 1e6;
+      /* The search page's bounds include the limit itself, so "under $60m" (lt) links to "up to $60m". That shows the same set unless a record sits exactly on the limit; then no link is made, so a link never shows a different count. The page leaves out records with no price or yield, as exists does. */
+      else if ((c.field === 'yield_pct' || c.field === 'price_usd') && (c.op === 'lt' || c.op === 'gt') && typeof v === 'number' && ALL.some((p) => INV[c.field].get(p) === v)) return null;
+      else if ((c.field === 'yield_pct' || c.field === 'price_usd') && c.op === 'exists' && v === true) continue;
+      else if (c.field === 'meets_mandate' && c.op === 'eq' && v === true) f.fitMin = 5;
+      else if (c.field === 'mandate_criteria_met' && (c.op === 'gte' || c.op === 'eq') && v === 5) f.fitMin = 5;
+      else if (c.field === 'mandate_criteria_met' && c.op === 'gte' && typeof v === 'number' && v >= 1 && v <= 5) f.fitMin = v;
+      else if (c.field === 'yield_pct' && (c.op === 'gte' || c.op === 'gt') && typeof v === 'number') f.minY = v;
+      else if (c.field === 'yield_pct' && (c.op === 'lte' || c.op === 'lt') && typeof v === 'number') f.maxY = v;
+      else if (c.field === 'yield_pct' && c.op === 'between' && Array.isArray(v) && typeof v[0] === 'number' && typeof v[1] === 'number') { f.minY = v[0]; f.maxY = v[1]; }
+      else if (c.field === 'price_usd' && (c.op === 'gte' || c.op === 'gt') && typeof v === 'number') f.minP = v / 1e6;
+      else if (c.field === 'price_usd' && (c.op === 'lte' || c.op === 'lt') && typeof v === 'number') f.maxP = v / 1e6;
+      else if (c.field === 'price_usd' && c.op === 'between' && Array.isArray(v) && typeof v[0] === 'number' && typeof v[1] === 'number') { f.minP = v[0] / 1e6; f.maxP = v[1] / 1e6; }
       else return null;
     }
     return Object.keys(f).length ? f : null;
@@ -1843,8 +1864,9 @@ const AITools = (() => {
     compare_investments: {
       desc: 'Side-by-side facts for 2 to 4 investments with the best value per row worked out. Also gives a link to the comparison page.',
       args: '{"names":["name or id", "..."]}',
-      run: (a) => { const list = resolve(a.names).slice(0, 4); if (list.length < 2) throw new Error('need at least two investments that exist; use query_investments to find them'); const rows = ['subtype', 'price', 'price_usd', 'net_income', 'net_income_usd', 'yield_pct', 'yield_after_costs_pct', 'size_sqm', 'occupancy_pct', 'wault_years', 'tenure', 'strategy', 'mandate_criteria_met'], best = (f, hi = true) => { const xs = list.filter((p) => INV[f].get(p) != null).sort((x, y) => (hi ? 1 : -1) * (INV[f].get(y) - INV[f].get(x))); return xs.length ? xs[0].name : 'none'; };
-        return { result: { investments: list.map((p) => ({ id: p.slug, name: p.name, location: place(p), ...Object.fromEntries(rows.map((f) => [f, INV[f].show(p)])) })), best: { highest_yield: best('yield_pct'), highest_yield_after_costs: best('yield_after_costs_pct'), highest_net_income_usd: best('net_income_usd'), lowest_price_usd: best('price_usd', false), largest: best('size_sqm'), longest_lease: best('wault_years'), highest_occupancy: best('occupancy_pct') }, comparison_page: `#/shortlist?tab=compare&ids=${list.map((p) => p.slug).join(',')}` }, cards: list.map((p) => p.slug), go: [`#/shortlist?tab=compare&ids=${list.map((p) => p.slug).join(',')}`, 'Open the comparison'] }; },
+      run: (a) => { const list = resolve(a.names).slice(0, 4); if (list.length < 2) throw new Error('need at least two investments that exist; use query_investments to find them'); const rows = ['subtype', 'yield_pct', 'yield_after_costs_pct', 'size_sqm', 'occupancy_pct', 'wault_years', 'tenure', 'strategy', 'mandate_criteria_met'], best = (f, hi = true) => { const xs = list.filter((p) => INV[f].get(p) != null).sort((x, y) => (hi ? 1 : -1) * (INV[f].get(y) - INV[f].get(x))); return xs.length ? xs[0].name : 'none'; };
+        /* Price and income only in the currency the investor sees, so an answer cannot mix pounds with dollars; best is still worked out in dollars. */
+        return { result: { amounts_shown_in: 'the currency on the investor\'s screen; quote price and net_income exactly as given', investments: list.map((p) => ({ id: p.slug, name: p.name, location: place(p), price: priceOf(p), net_income: incomeOf(p), ...Object.fromEntries(rows.map((f) => [f, INV[f].show(p)])) })), best: { highest_yield: best('yield_pct'), highest_yield_after_costs: best('yield_after_costs_pct'), highest_net_income: best('net_income_usd'), lowest_price: best('price_usd', false), largest: best('size_sqm'), longest_lease: best('wault_years'), highest_occupancy: best('occupancy_pct') }, comparison_page: `#/shortlist?tab=compare&ids=${list.map((p) => p.slug).join(',')}` }, cards: list.map((p) => p.slug), go: [`#/shortlist?tab=compare&ids=${list.map((p) => p.slug).join(',')}`, 'Open the comparison'] }; },
     },
     query_portfolio: {
       desc: "The investor's own holdings (what they OWN). Filter, sort, count, group or aggregate over any holding field. Values are in US dollars.",
@@ -1859,7 +1881,7 @@ const AITools = (() => {
     get_mandate: {
       desc: "The investor's mandate (regions, asset classes, price range, minimum yield, tenure) and how many investments meet all five criteria.",
       args: '{}',
-      run: () => { const ok = ALL.filter((p) => fit(p).miss.length === 0); return { result: { mandate: AG().mandateFacts(), summary: MANDATE_TEXT, investments_meeting_all_five: ok.length, of_total: ALL.length, names_meeting_all_five: ok.map((p) => p.name).slice(0, 20) }, go: ['#/account?tab=mand', 'Open your mandate'] }; },
+      run: () => { const ok = ALL.filter((p) => fit(p).miss.length === 0); return { result: { mandate: AG().mandateFacts(), summary: AG().mandateShown(), investments_meeting_all_five: ok.length, of_total: ALL.length, names_meeting_all_five: ok.map((p) => p.name).slice(0, 20) }, go: ['#/account?tab=mand', 'Open your mandate'] }; },
     },
     check_mandate_fit: {
       desc: 'Which of the five mandate criteria one investment meets or misses (region, asset class, price, yield, tenure).',
@@ -2020,6 +2042,13 @@ const AIAgentLoop = (() => {
     const have = new Set((String(toolText).match(/\d+/g) || []).map(Number)); have.add(ALL.length); have.add(HOLDINGS.length);
     return [...new Set([...String(text).matchAll(COUNTED)].map((m) => Number(m[1])))].filter((n) => n > 1 && !have.has(n));
   }
+  /* "5 investments meet all five criteria" after a search that listed 5 of 10: the count of rows shown is not the count that matched */
+  const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  function shownAsTotal(text, q) {
+    if (!q || !q.more_not_shown || q.total_matching == null || !q.returned) return null;
+    const re = new RegExp(`\\b(${q.returned}|${NUMW[q.returned] || q.returned})(\\s+(?:[a-z-]+\\s+){0,2}?(?:investments?|listings?|records?|holdings?|propert(?:y|ies)|assets?|hotels?|offices?)\\b[^.]{0,40}?\\b(?:meet|meets|match|matches|fit|fits|qualify|pass|passes)\\b)`, 'i');
+    return re.test(text) ? re : null;
+  }
   /* One price said twice ("AED 363m (AED 363m)"), or a currency sign the model could not copy (it wrote "₤524m" for the dirham sign):
      any sign in the currency block that no currency here uses becomes the display currency's own. */
   const SIGNS = new Set(Object.keys(DATA.fx).map((c) => String(money(1e6, c)).replace(/[\d.,\s\u00A0].*$/, '')).filter(Boolean));
@@ -2061,10 +2090,10 @@ const AIAgentLoop = (() => {
   const context = (history, follow = true, q = '') => {
     const x = X(), last = follow ? x.getLast().slice(0, 8).map((p) => ({ id: p.slug, name: p.name })) : [], cur_ = x.currentAsset();
     return JSON.stringify({
-      today: '10 December 2026', display_currency: typeof cur === 'string' && cur !== 'local' ? cur : 'as quoted', yield_basis: basis === 'net' ? 'after buying costs' : 'as quoted',
+      today: x.todayLong(), data_prepared: '10 December 2026', display_currency: typeof cur === 'string' && cur !== 'local' ? cur : 'as quoted', yield_basis: basis === 'net' ? 'after buying costs' : 'as quoted',
       open_page: cur_ ? { investment: cur_.name, id: cur_.slug } : location.hash.slice(1).split('?')[0] || '/home',
       last_results: last, shortlist: !q || WANTS.saved.test(q) || follow ? saved.map(bySlug).filter(Boolean).map((p) => p.name) : [], comparison: !q || WANTS.saved.test(q) || follow ? (typeof cmp !== 'undefined' ? cmp : []).map(bySlug).filter(Boolean).map((p) => p.name) : [],
-      mandate: !q || WANTS.mandate.test(q) || follow ? MANDATE_TEXT : 'not needed for this question: do not filter by it', holdings_owned: !q || WANTS.own.test(q) || follow ? x.pfacts().holdings.map((h) => h.name) : [],
+      mandate: !q || WANTS.mandate.test(q) || follow ? x.mandateShown() : 'not needed for this question: do not filter by it', holdings_owned: !q || WANTS.own.test(q) || follow ? x.pfacts().holdings.map((h) => h.name) : [],
       earlier_turns: (follow ? history || [] : []).slice(-4).map((h) => `${h.role === 'assistant' ? 'Assistant' : 'User'}: ${clip(h.text, 220)}`),
     });
   };
@@ -2163,7 +2192,8 @@ const AIAgentLoop = (() => {
   const tidyInternal = (t) => String(t).replace(/\blast_?results\b/gi, 'the earlier results').replace(/\b[a-z]{2,}(?:_[a-z0-9]+)+\b/g, (m) => m.replace(/_/g, ' ')).replace(/\b(?:are |is )?due (?:on )?no date set\b/gi, 'have no date set').replace(/\bwith no date set\b/gi, 'with no date set');
   /* The lead is the result itself: "Here are", "Sure" and "listed below" say nothing the cards do not already show. */
   const tidyLead = (t) => {
-    let s = String(t).replace(/^\s*(?:sure|certainly|of course|absolutely)[,.!]?\s+/i, '').replace(/,?\s*(?:are |is )?(?:listed|shown|given|set out|displayed) below\b/gi, '');
+    /* "They are listed below, ranked by yield." says nothing the cards do not, and cut short it reads "They, ranked by yield.": such a sentence goes whole */
+    let s = String(t).replace(/^\s*(?:sure|certainly|of course|absolutely)[,.!]?\s+/i, '').replace(/(^|[.!?:]\s+)(?:they|these|those|the (?:investments|results|matches|properties))\s+(?:are|is)\s+(?:listed|shown|given|set out|displayed) below\b[^.!?]*[.!?:]?\s*/gi, '$1').replace(/,?\s*(?:are |is )?(?:listed|shown|given|set out|displayed) below\b,?/gi, '');
     const m = s.match(/^\s*here (?:are|is) (?:the |a |an )?(.+)$/is);
     if (m && m[1].length > 8) s = m[1];
     return s.replace(/^\s*[a-z]/, (c) => c.toUpperCase()).replace(/^\s+/, '');
@@ -2222,7 +2252,7 @@ const AIAgentLoop = (() => {
     /* "the most expensive one?" means the investments just shown. The note sits beside the question, where a small model reads it. */
     const pointsBack = backTo.length && !scope ? `\nNOTE: if this question points back ("one", "these", "those", "it", "them", "the first"), it means exactly these earlier results: ${backTo.map((p) => `${p.name} (id ${p.slug})`).join('; ')}. Use scope "last_results" and add no other filter (no region, no sector, no mandate).` : '';
     const msgs = [{ role: 'user', content: `CONTEXT (data only):\n${context(history, follow, q)}\n\nQUESTION: ${q}${pointsBack}${useNote}${budgetNote}${scopeNote}${helpNote}` }];
-    let facts = JSON.stringify({ context: context(history) }) + ' ' + q + helpNote, cards = [], shaped = 0, diffFix = 0, go = null, receipt = null, advisorSlug = null, advisorBtn = false, lastQuery = null, retried = 0, unasked = 0, noTool = 0, fixes = 0, shortened = 0, advised = 0, guessed = 0, steps = 0, model = '', ms = 0, flagged = [], lastF = null, forceAsk = false, toolText = '', budgetSeen = false, budgetFix = 0, countFix = 0, onlyFix = 0;
+    let facts = JSON.stringify({ context: context(history) }) + ' ' + q + helpNote, cards = [], shaped = 0, diffFix = 0, go = null, receipt = null, advisorSlug = null, advisorBtn = false, lastQuery = null, retried = 0, unasked = 0, noTool = 0, fixes = 0, shortened = 0, advised = 0, guessed = 0, steps = 0, model = '', ms = 0, flagged = [], lastF = null, forceAsk = false, toolText = '', budgetSeen = false, budgetFix = 0, countFix = 0, onlyFix = 0, partialFix = 0;
     while (steps < MAX_STEPS) {
       steps++; AIAgent.stats.llmCalls++;
       let r; try { r = await chat(msgs, tools, q); } catch (e) { return down(q, history, e.status || 0); }
@@ -2283,6 +2313,7 @@ const AIAgentLoop = (() => {
       /* "the only holding in loss" after a search that showed 1 of 8 rows: "only" needs every matching row to have been seen */
       if (g.ok && lastQuery && lastQuery.more_not_shown && /\b(?:the only|only one|only two|only three|alone|sole)\b/i.test(g.text) && onlyFix++ < 1) { msgs.push({ role: 'assistant', content: JSON.stringify({ answer: clip(out.answer, 900) }) }, { role: 'user', content: `CHECKER: the search showed only the first ${lastQuery.returned} of ${lastQuery.total_matching} rows, so it cannot show that anything is the only one. Search again with a filter for what you claim (for example gain_pct below 0) and no small limit, then answer from that.` }); continue; }
       if (g.ok && used.length && countFix < 1) { const bad = countClaims(g.text, toolText); if (bad.length) { countFix++; msgs.push({ role: 'assistant', content: JSON.stringify({ answer: clip(out.answer, 900) }) }, { role: 'user', content: `CHECKER: these counts are not in the tool results: ${bad.join(', ')}. Use only counts the tools returned (total_matching, returned, count), or call a tool to count.` }); continue; } }
+      if (g.ok) { const re = shownAsTotal(g.text, lastQuery); if (re) { if (partialFix++ < 1) { msgs.push({ role: 'assistant', content: JSON.stringify({ answer: clip(out.answer, 900) }) }, { role: 'user', content: `CHECKER: ${lastQuery.total_matching} investments matched, and only the first ${lastQuery.returned} were listed. Say that ${lastQuery.total_matching} match, then that the top ${lastQuery.returned} are shown.` }); continue; } g.text = g.text.replace(re, (all, n, rest) => `${lastQuery.total_matching}${rest}`); } }
       if (!g.ok && ['ungrounded', 'claim'].includes(g.kind) && fixes++ < 2) {
         const fb = g.kind === 'claim' ? `The draft was wrong: ${g.bad.join('. ')}. Rewrite it using only the tool results.` : `These figures are not in the tool results: ${(g.bad || []).join(', ')}. Rewrite using only figures the tools returned (call the calculate tool for any sum or difference).`;
         msgs.push({ role: 'assistant', content: JSON.stringify({ answer: clip(out.answer, 900) }) }, { role: 'user', content: 'CHECKER: ' + fb }); AIAgent.stats.retries = (AIAgent.stats.retries || 0) + 1; continue;

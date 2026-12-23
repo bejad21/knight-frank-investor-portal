@@ -24,12 +24,15 @@ const KF_MAP: Record<string, string> = {
   '–': '\\226', '—': '\\227', '‘': '\\221', '’': '\\222', '“': '\\223', '”': '\\224', '•': '\\225',
   '…': '\\205', '€': '\\200', '£': '\\243', '×': '\\327', '·': '\\267', ' ': ' ', ' ': ' ',
 };
-const kfEsc = (s: unknown) =>
-  String(s ?? '')
+// The standard PDF fonts have no glyph for these signs: the dirham sign is written as its currency code and the minus sign as a hyphen, so neither prints as "?".
+const NO_GLYPH: Record<string, string> = { '\u20C3': 'AED', '\u2212': '-' };
+const kfSigns = (s: unknown) => String(s ?? '').replace(/[\u20C3\u2212]/g, (c) => NO_GLYPH[c]);
+export const kfEsc = (s: unknown) =>
+  kfSigns(s)
     .replace(/\\/g, '\\\\')
     .replace(/[()]/g, (c) => '\\' + c)
     .replace(/[^\x20-\x7e\\]/g, (c) => KF_MAP[c] ?? (c.charCodeAt(0) < 256 ? '\\' + c.charCodeAt(0).toString(8).padStart(3, '0') : '?'));
-const kfPlain = (s: unknown) => String(s ?? '').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[  ]/g, ' ');
+const kfPlain = (s: unknown) => kfSigns(s).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[  ]/g, ' ');
 const kfNum = (n: number) => (Math.round(n * 100) / 100).toString();
 
 interface Page { c: string[]; im: Record<string, number> }

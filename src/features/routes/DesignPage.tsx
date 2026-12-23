@@ -56,9 +56,13 @@ export async function titleOf(design: DesignKey, segments?: string[]): Promise<s
   return `${resolve(design, segments)?.title ?? 'Not found'} | Investment portal mockup`;
 }
 
-export function DesignPage({ design, segments }: { design: DesignKey; segments?: string[] }) {
+export async function DesignPage({ design, segments }: { design: DesignKey; segments?: string[] }) {
   const page = resolve(design, segments);
   if (!page) notFound();
+  if (segments?.[0] === 'asset' && segments[1]) {
+    const catalog = await getCatalog();
+    if (catalog && !catalog.properties.some((p) => p.slug === decodeURIComponent(segments[1]))) notFound();
+  }
   const body = page.staff ? <StaffOnly root={`/${design}`}>{page.body}</StaffOnly> : page.body;
   return page.nav === null ? <>{body}</> : <Shell nav={page.nav} fixed={page.staff}>{body}</Shell>;
 }

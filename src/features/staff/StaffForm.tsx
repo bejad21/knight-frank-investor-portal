@@ -23,6 +23,7 @@ import { AdmIcon } from './AdmIcon';
 import { Combo } from './Combo';
 import { Geo } from './Geo';
 import { snack } from './Snack';
+import { readSecrets } from './secrets';
 
 type Step = SectionKey | 'publish';
 const ORDER: Step[] = [...SECTIONS.map(([k]) => k), 'publish'];
@@ -86,6 +87,15 @@ function Form({ slug, again }: { slug: string | null; again: () => void }) {
   const [f, setF] = useState<Draft>(() => derive(found ? draftOf(found) : blankDraft(readAdmin())));
   const [show, setShow] = useState(false);
   const [step, setStep] = useState<Step>('basics');
+  useEffect(() => {
+    if (!found?.confidential) return;
+    let live = true;
+    void readSecrets(found.slug).then((sec) => {
+      if (!live || !sec) return;
+      setF((prev) => ({ ...prev, private_name: prev.private_name || sec.real_name || '', main_occupier: prev.main_occupier || sec.main_occupier || '' }));
+    });
+    return () => { live = false; };
+  }, [found]);
   const [done, setDone] = useState<{ o: Listing; live: boolean } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const rail = useRef<HTMLElement>(null);

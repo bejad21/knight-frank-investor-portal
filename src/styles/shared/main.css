@@ -88,6 +88,11 @@
 .funnel li.all .ft i { background: var(--red); }
 .funnel li.all { padding-top: .8rem; border-top: 1px solid var(--line-dark); font-weight: 700; }
 .funnel b { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) {
+  .funnel ul { gap: 1rem; }
+  .funnel li { grid-template-columns: minmax(0, 1fr) auto; row-gap: .4rem; }
+  .funnel .ft { grid-column: 1 / -1; grid-row: 2; }
+}
 @media (prefers-reduced-motion: reduce) { .funnel .ft i { transition: none; } }
 @media (max-width: 62rem) { .mgrid { grid-template-columns: 1fr; } .funnel { margin-top: 2rem; } }
 @media (max-width: 60rem) { .mrows li { padding-inline: 0; } .mrows .s { grid-column: 1 / -1; } }

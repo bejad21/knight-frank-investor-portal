@@ -63,3 +63,11 @@
 .rhead .rchg:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .rhead .rchg svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .recs .rhead { margin-bottom: 1.5rem; }
+
+[data-edge] {
+  --edge-fade: linear-gradient(90deg, transparent, #000 var(--edge-l, 0px), #000 calc(100% - var(--edge-r, 0px)), transparent);
+  -webkit-mask-image: var(--edge-fade);
+  mask-image: var(--edge-fade);
+}
+[data-edge~=start] { --edge-l: 2.5rem; }
+[data-edge~=end] { --edge-r: 2.5rem; }

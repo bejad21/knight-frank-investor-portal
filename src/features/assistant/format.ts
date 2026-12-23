@@ -296,7 +296,7 @@ export function boldFigures(html: string): string {
 }
 
 /** One top-level element of an answer. The stylesheet styles these as direct children, so none may be wrapped. */
-export interface Block { tag: 'p' | 'ul' | 'ol'; className?: string; html: string }
+export interface Block { tag: 'p' | 'ul' | 'ol'; className?: string; html: string; after?: boolean }
 
 /** One list sets its figures one way: if any row's figure is too long to sit beside its name, every row's goes underneath. */
 export function evenRows(rows: string[]): string[] {
@@ -354,10 +354,17 @@ export function extraOf(item: string, listed: string[]): { name: string; extra: 
  *  @param listed names of the investments drawn as cards under the answer, so rows that only repeat them are left out */
 export function answerBlocks(text: string, known: string[], raw = false, listed: string[] = [], extras?: Record<string, string>): Block[] {
   const lines = (raw ? String(text || '') : structureAnswer(text, known)).split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  const blocks: (Block | { p: string })[] = [];
+  const blocks: (Block | { p: string; after?: boolean })[] = [];
   let buf: string[] = [];
-  const paras = (s: string) => shortParas(s).forEach((p) => blocks.push({ p }));
+  let later = false;
+  const paras = (s: string) => shortParas(s).forEach((p) => blocks.push(later ? { p, after: true } : { p }));
+  const listAt = (items: string[]): Block => (later ? { ...listOf(items), after: true } : listOf(items));
   const dropped = (items: string[]) => {
+    const gone = drops(items);
+    if (gone) later = true;
+    return gone;
+  };
+  const drops = (items: string[]) => {
     if (listed.length < 2 || items.length < 2) return false;
     if (items.every((i) => repeatsCard(i, listed))) return true;
     if (!extras) return false;
@@ -367,16 +374,16 @@ export function answerBlocks(text: string, known: string[], raw = false, listed:
     if (distinct.size > 1 || found.filter((f) => f.extra).length === 1) found.forEach((f) => { if (f.extra) extras[f.name] = f.extra; });
     return true;
   };
-  const flush = () => { if (buf.length) { if (!dropped(buf)) blocks.push(listOf(buf)); buf = []; } };
+  const flush = () => { if (buf.length) { if (!dropped(buf)) blocks.push(listAt(buf)); buf = []; } };
 
   for (const l of lines) {
     if (BULLET.test(l)) { buf.push(l.replace(/^[-•*]\s+/, '')); continue; }
     flush();
     const cl = raw ? null : commaList(l);
     if (cl) {
-      if (dropped(cl.items)) { paras(cl.lead); if (cl.tail) paras(cl.tail); continue; }
+      if (drops(cl.items)) { paras(cl.lead); later = true; if (cl.tail) paras(cl.tail); continue; }
       paras(cl.lead);
-      blocks.push(listOf(cl.items));
+      blocks.push(listAt(cl.items));
       if (cl.tail) paras(cl.tail);
       continue;
     }
@@ -394,7 +401,7 @@ export function answerBlocks(text: string, known: string[], raw = false, listed:
     }
     const kept = items.map((i) => i.replace(/\.$/, ''));
     paras(l.slice(0, colon + 1));
-    if (!dropped(kept)) blocks.push(listOf(kept));
+    if (!dropped(kept)) blocks.push(listAt(kept));
     if (tail) paras(tail);
   }
   flush();
@@ -414,7 +421,7 @@ export function answerBlocks(text: string, known: string[], raw = false, listed:
     }
     lead = 0;
   }
-  return blocks.map((b, i) => ('tag' in b ? b : { tag: 'p', className: i === lead ? ((b as { p: string }).p.length > 220 ? 'alead soft' : 'alead') : undefined, html: i === lead ? boldFigures(inl(b.p)) : inl(b.p) }));
+  return blocks.map((b, i) => ('tag' in b ? b : { tag: 'p', className: i === lead ? ((b as { p: string }).p.length > 220 ? 'alead soft' : 'alead') : undefined, html: i === lead ? boldFigures(inl(b.p)) : inl(b.p), ...(b.after ? { after: true } : {}) }));
 }
 
 export const fmtAnswer = (text: string, known: string[], raw = false, listed: string[] = []): string =>

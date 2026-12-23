@@ -13,6 +13,7 @@ const PREFIX = 'kfm:';
 /** Set while this browser holds a change the account has not received, such as one cut off by a reload. */
 const UNSENT = PREFIX + 'unsent';
 export const markUnsent = () => window.localStorage.setItem(UNSENT, '1');
+export const SIGNED_IN = PREFIX + 'signin';
 /** Set by tests so that one run cannot change what the next one sees. */
 const off = () => window.localStorage.getItem('kfm:nosync') === '1';
 

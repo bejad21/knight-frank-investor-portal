@@ -7,7 +7,7 @@ import { LONG } from '@/lib/format';
 import { areaIn, areaName, incomeOf, priceOf } from '@/lib/money';
 import type { Property } from '@/lib/types';
 import { dataRoomPdf, ndaPdf } from '@/lib/kfdocs';
-import { imWhenShort, tenancyCsv, download, fileName } from './files';
+import { imWhenShort, cashFlowCsv, tenancyCsv, download, fileName } from './files';
 import { recordNdaRequest } from '@/lib/records';
 
 export const NDA_CLAUSES: ReadonlyArray<readonly [string, string]> = [
@@ -56,7 +56,8 @@ export function useRoomFiles(p: Property) {
       const doc = g?.[2].find((d) => d[0] === no);
       if (!g || !doc) return;
       const csv = doc[3] === 'csv';
-      download(fileName(p, doc[1], csv ? 'csv' : 'pdf'), csv ? tenancyCsv(p, areaName(settings), (n) => areaIn(n, settings)) : await dataRoomPdf(p, doc[1], no, g[1], nd, ctx));
+      const sheet = () => (no === '5.2' ? cashFlowCsv(p) : tenancyCsv(p, areaName(settings), (n) => areaIn(n, settings)));
+      download(fileName(p, doc[1], csv ? 'csv' : 'pdf'), csv ? sheet() : await dataRoomPdf(p, doc[1], no, g[1], nd, ctx));
       note(`you downloaded ${no} ${doc[1]}`);
       if (no === '5.1') recordIm(p.slug);
       else logAct(`Downloaded ${doc[1]} for ${p.confidential ? p.ref : p.name}`);
@@ -144,7 +145,7 @@ export function DataRoom({ p }: { p: Property }) {
           </li>
         ))}
       </ol>
-      <p className="wm">Every file is stamped with your name, company and the date. Knight Frank sees who opened what.</p>
+      <p className="vdr-note">Every file is stamped with your name, company and the date. Knight Frank sees who opened what.</p>
       <ul className="log">
         {(log[p.slug] || []).map((l, i) => <li key={`${i}-${l}`}>{l}</li>)}
         {signedIt && nd && <li>{nd.at}: you signed the NDA</li>}

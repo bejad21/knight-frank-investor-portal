@@ -3,17 +3,23 @@
 /** Fetches the investor's saved records when a page opens, then sends each change a moment after it happens. */
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { SYNCED, markUnsent, pull, push } from '@/lib/sync';
+import { usePortal } from '@/features/shell/portal';
+import { SIGNED_IN, SYNCED, markUnsent, pull, push } from '@/lib/sync';
 
 export function AccountSync() {
   const path = usePathname();
+  const { logAct } = usePortal();
   const signedInPage = path.split('/').length > 2;
   // Nothing is sent until the account's copy has arrived, or this browser's older one would replace it.
   const pulled = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     if (!signedInPage) { pulled.current = null; return; }
-    pulled.current ??= pull();
+    pulled.current ??= pull().finally(() => {
+      if (!window.sessionStorage.getItem(SIGNED_IN)) return;
+      window.sessionStorage.removeItem(SIGNED_IN);
+      logAct('Signed in', true);
+    });
     let timer: ReturnType<typeof setTimeout>;
     let waiting = false;
     const send = () => { waiting = false; void pulled.current?.then(() => push()); };
@@ -33,7 +39,7 @@ export function AccountSync() {
       clearTimeout(timer);
       if (waiting) send();
     };
-  }, [signedInPage]);
+  }, [signedInPage, logAct]);
 
   return null;
 }

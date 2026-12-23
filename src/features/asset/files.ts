@@ -1,12 +1,14 @@
+import { model, type Assumptions } from '@/lib/returns';
 import type { Property } from '@/lib/types';
+import { sep } from '@/lib/format';
 
 /** Short date for a download, such as "8 Dec". */
-export const imWhenShort = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+export const imWhenShort = (iso: string): string => sep(new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
 
 // A PDF text string can only hold basic Latin characters, so typographic marks are swapped for plain ones and the rest are escaped.
 const ansi = (s: string): string =>
   String(s)
-    .replace(/[\u00a0\u202f]/g, ' ').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
+    .replace(/\u20C3/g, 'AED').replace(/\u2212/g, '-').replace(/[\u00a0\u202f]/g, ' ').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
     .replace(/£/g, '\\243').replace(/€/g, '\\200')
     .replace(/[()\\]/g, (c) => (c === '\\' ? c : '\\' + c))
     .replace(/[^\x20-\x7e]/g, (c) => (c.charCodeAt(0) < 256 ? '\\' + c.charCodeAt(0).toString(8).padStart(3, '0') : '?'));
@@ -64,6 +66,26 @@ export function tenancyCsv(p: Property, areaName: string, areaIn: (sqm: number) 
     rows.push([`Unit ${i + 1}`, `Occupier ${String.fromCharCode(65 + i)}`, Math.round(areaIn(a)), rent ? `${p.currency} ${rent.toLocaleString('en-GB')}` : 'n/a', `${2028 + (seed(p.slug + 'x' + i) % 9)}-0${1 + (i % 9)}-28`, i % 3 === 0 ? 'Yes' : 'No']);
   }
   return new Blob([rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv' });
+}
+
+const csvOf = (rows: (string | number)[][]): Blob =>
+  new Blob([rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv' });
+
+export function cashFlowCsv(p: Property): Blob {
+  const { asking_price: price, net_income: inc, yield_pct: y } = p;
+  const head = ['Year', 'Net income (sample)', 'Loan interest', 'Income after interest', 'Sale, after costs and loan', 'Cash flow to equity'];
+  if (!price || !inc || y == null) return csvOf([head, ['Not disclosed', 'The price or income is not disclosed, so no cash flow can be shown.']]);
+  const o: Assumptions = { ltv: 50, rate: 5, hold: 5, g: 2, exit: Math.min(y + 2, Math.max(3, y - 2, Math.round(y * 4) / 4 + 0.25)) };
+  const m = model(p, o);
+  const loan = (price * o.ltv) / 100;
+  const amt = (v: number) => `${p.currency} ${Math.round(v).toLocaleString('en-GB')}`;
+  const rows: (string | number)[][] = [head, ['Purchase', '', '', '', '', amt(-m.equity)]];
+  for (let t = 1; t <= o.hold; t++) {
+    const noi = inc * (1 + o.g / 100) ** (t - 1);
+    rows.push([`Year ${t}`, amt(noi), amt(-(loan * o.rate) / 100), amt(m.income[t - 1]), t === o.hold ? amt(m.sale) : '', amt(m.flows[t])]);
+  }
+  rows.push([], ['Sample data, fictional figures. A modelled illustration, not a forecast.'], [`Assumptions: loan of ${o.ltv}% of the price at ${o.rate}% interest, held ${o.hold} years, income growing ${o.g}% a year, exit yield ${o.exit.toFixed(2)}%, 2% sale costs.`]);
+  return csvOf(rows);
 }
 
 export function download(name: string, blob: Blob): void {

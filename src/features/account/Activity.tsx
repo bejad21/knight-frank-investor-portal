@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { useRoomFiles } from '@/features/asset/DataRoom';
 import { Photo } from '@/features/shell/Photo';
 import { usePortal } from '@/features/shell/portal';
+import { useScrollRow } from '@/features/shell/useScrollRow';
 import { buildEvents, dayLabel, FILTER_OF, namesOf, type Event, type Filter, type Kind, type Message } from '@/lib/activity';
 import { ALL } from '@/lib/domain';
 import { kind, place } from '@/lib/format';
@@ -42,7 +43,7 @@ function Card({ e, root }: { e: Event; root: string }) {
   const p = e.p;
   const href = p ? `${root}/asset/${p.slug}` : '';
   const link = p && <Link href={href}>{nameOf(p)}</Link>;
-  const time = <time>{e.time}</time>;
+  const time = e.time ? <time>{e.time}</time> : null;
   if (e.t === 'im' && p) {
     return (
       <>
@@ -98,6 +99,7 @@ export function Activity() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const set = useRef<HTMLDivElement>(null);
+  const setRow = useScrollRow(filter, set);
   const feed = useRef<HTMLDivElement>(null);
 
   const events = buildEvents({ log: acts, ims, ndas, messages }, ALL);
@@ -163,7 +165,7 @@ export function Activity() {
             <Ic k="search" />
             <input type="search" placeholder="Search your activity" aria-label="Search your activity" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
-          <div className="av-set" role="group" aria-label="Filter activity" ref={set}>
+          <div className="av-set" role="group" aria-label="Filter activity" ref={setRow}>
             <i className="av-mark" aria-hidden="true" />
             {FILTERS.map(([k, label, icon, id]) => (
               <button key={k} type="button" className="av-f" id={id} data-avf={k} aria-pressed={k === filter} onClick={() => setFilter(k)}>

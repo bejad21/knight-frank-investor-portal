@@ -1,4 +1,5 @@
-﻿import { ALL, NEWEST, REGIONS, SECTORS, STRATEGIES, labelOf } from './domain';
+﻿import { ALL, FX, NEWEST, REGIONS, SECTORS, SORTS, STRATEGIES, labelOf } from './domain';
+import { SECTOR_SHORT } from './mandate';
 import { convert, money, yieldNum } from './money';
 import type { Filters, Mandate, Property, Settings } from './types';
 import { subLabel, subMatch } from './understand';
@@ -33,7 +34,22 @@ const NUMERIC: ReadonlyArray<keyof Filters> = [
   'minP', 'maxP', 'minY', 'maxY', 'n', 'minOcc', 'maxOcc', 'minLease', 'maxLease', 'minSize', 'maxSize', 'fitMin', 'newDays', 'pg',
 ];
 
-/** Reads filters from a query string. Numbers that do not parse are dropped rather than becoming NaN. */
+const keys = (list: ReadonlyArray<readonly [string, ...string[]]>) => list.map(([k]) => k);
+
+const OPTIONS: Record<string, () => string[]> = {
+  region: () => keys(REGIONS),
+  sector: () => keys(SECTORS),
+  strategy: () => keys(STRATEGIES),
+  sort: () => keys(SORTS),
+  tenure: () => ['freehold', 'leasehold'],
+  status: () => ['available', 'under_offer'],
+  nda: () => ['open', 'required', 'signed'],
+  view: () => ['split', 'cards', 'table', 'map'],
+  basis: () => ['quoted', 'net'],
+  pcur: () => Object.keys(FX),
+};
+
+/** Reads filters from a query string. Numbers that do not parse, and values that are not options, are dropped. */
 export function readFilters(query: URLSearchParams | string): Filters {
   const params = typeof query === 'string' ? new URLSearchParams(query) : query;
   const out: Record<string, string | number> = {};
@@ -41,7 +57,7 @@ export function readFilters(query: URLSearchParams | string): Filters {
     if ((NUMERIC as string[]).includes(k)) {
       const n = Number(v);
       if (Number.isFinite(n)) out[k] = n;
-    } else out[k] = v;
+    } else if (!OPTIONS[k] || OPTIONS[k]().includes(v)) out[k] = v;
   });
   return out as Filters;
 }
@@ -63,6 +79,17 @@ export const filtersToQuery = (f: Filters): string => {
 };
 
 const STOP = new Set(['in', 'the', 'a', 'of', 'and', 'for']);
+
+export const norm = (s: unknown): string =>
+  String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+export function startsWords(text: string, typed: string[]): boolean {
+  const words = norm(text).split(/[^a-z0-9-]+/).flatMap((w) => (w.includes('-') ? [w, ...w.split('-')] : [w]));
+  return typed.every((t) => words.some((w) => w.startsWith(t)));
+}
+
+export const haystack = (p: Property, withSummary = true): string =>
+  `${p.name} ${p.city} ${p.country} ${p.subtype} ${p.ref} ${labelOf(REGIONS, p.region)} ${SECTOR_SHORT[p.asset_class] ?? ''}${withSummary ? ' ' + p.summary : ''}`;
 
 export interface SearchContext {
   settings: Settings;
@@ -106,9 +133,8 @@ export function search(f: Filters, ctx: SearchContext): SearchResult {
     }
     if ((f.minOcc && p.occupancy_pct! < f.minOcc) || (f.maxOcc && p.occupancy_pct! > f.maxOcc) || (f.minLease && p.wault_years! < f.minLease) || (f.maxLease && p.wault_years! > f.maxLease)) return false;
     if (f.text) {
-      const hay = `${p.name} ${p.city} ${p.country} ${p.subtype} ${p.ref} ${labelOf(REGIONS, p.region)} ${labelOf(SECTORS, p.asset_class)} ${p.summary}`.toLowerCase();
-      const words = f.text.toLowerCase().split(/[\s,]+/).filter((w) => w && !STOP.has(w));
-      if (!words.every((w) => hay.includes(w))) return false;
+      const words = norm(f.text).split(/[\s,]+/).filter((w) => w && !STOP.has(w));
+      if (!startsWords(haystack(p), words)) return false;
     }
     const price = p.asking_price == null ? null : convert(p.asking_price, p.currency, priceCur) / 1e6;
     const y = yieldNum(p, settings);
@@ -120,12 +146,17 @@ export function search(f: Filters, ctx: SearchContext): SearchResult {
     }
     return true;
   });
-  const usd = (p: Property) => fit(p, mandate).usd ?? 0;
+  const usd = (p: Property) => fit(p, mandate).usd;
+  const byPrice = (dir: 1 | -1) => (a: Property, b: Property) => {
+    const x = usd(a);
+    const y = usd(b);
+    return x == null || y == null ? Number(x == null) - Number(y == null) : dir * (x - y);
+  };
   const order: Record<string, (a: Property, b: Property) => number> = {
     fit: (a, b) => fit(b, mandate).met - fit(a, mandate).met || (b.yield_pct ?? 0) - (a.yield_pct ?? 0),
     yield: (a, b) => (yieldNum(b, settings) ?? 0) - (yieldNum(a, settings) ?? 0),
-    price: (a, b) => usd(a) - usd(b),
-    price_desc: (a, b) => usd(b) - usd(a),
+    price: byPrice(1),
+    price_desc: byPrice(-1),
     new: (a, b) => b.listed_on.localeCompare(a.listed_on),
   };
   hits = [...hits].sort(order[f.sort ?? ''] ?? order.fit);

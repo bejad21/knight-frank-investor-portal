@@ -8,6 +8,7 @@ import { Dropdown, type Choice } from '@/features/search/Dropdown';
 import { Seg } from '@/features/search/SearchPageA';
 import { Photo } from '@/features/shell/Photo';
 import { usePortal } from '@/features/shell/portal';
+import { useScrollRow } from '@/features/shell/useScrollRow';
 import { allListings, applyAdmin, interestOf, readAdmin, saveAdmin, statusOf, withLog, type AdminData, type AdminStatus, type Listing } from '@/lib/admin';
 import { REGIONS, SECTORS, labelOf } from '@/lib/domain';
 import { SECTOR_SHORT } from '@/lib/mandate';
@@ -39,6 +40,7 @@ export function StaffList() {
   // Another tab, or the form on the way here, may have changed the records.
   useEffect(() => { setAdm(readAdmin()); }, [ready]);
   useEffect(() => () => clearTimeout(typing.current), []);
+  const tabRow = useScrollRow<HTMLElement>(params.get('s') || 'all');
 
   if (!ready) return <main id="main" className="adm" />;
 
@@ -271,7 +273,7 @@ export function StaffList() {
           <div className="pact"><Link className="btn" href={`${root}/new`}><AdmIcon k="plus" /><span>Add investment</span></Link></div>
         </div>
         <div className="admtools">
-          <nav className="admtabs" aria-label="Filter by status">
+          <nav className="admtabs" aria-label="Filter by status" ref={tabRow}>
             {TABS.map(([k, label]) => <Link key={k} href={href({ s: k })} scroll={false} aria-current={s === k ? 'true' : undefined}>{label} <b>{n[k]}</b></Link>)}
           </nav>
           <div className="admright">

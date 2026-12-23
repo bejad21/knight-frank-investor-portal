@@ -72,6 +72,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
 .ask .btn { min-width: 8rem; }
 .eg { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-top: .9rem; font-size: var(--t-14); }
 .eg .link { padding-block: .2rem; }
+.qa .eg { align-items: baseline; row-gap: 0; }
 .save { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-width: 2.75rem; min-height: 2.75rem; font-size: var(--t-14); font-weight: 600; }
 .save svg { width: 1rem; fill: transparent; stroke: var(--ink); stroke-width: 1.5; transition: fill var(--fast), stroke var(--fast); }
 .save:hover svg { stroke: var(--red); }

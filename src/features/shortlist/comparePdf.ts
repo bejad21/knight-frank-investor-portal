@@ -7,7 +7,7 @@ import { CP_GROUPS, CP_ROWS, cpBest, cpDelta } from './Compare';
 
 const GREEN = [0.114, 0.416, 0.263] as const;
 
-export const kfDate = () => new Date('2026-12-10T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+export const kfDate = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const plainText = (h: string) => h.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 

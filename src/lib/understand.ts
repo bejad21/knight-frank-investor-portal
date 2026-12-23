@@ -17,7 +17,7 @@ export const REGION_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
   ['middle_east', /middle east|gulf|gcc/],
   ['rest_of_world', /rest of (the )?world/],
   ['europe', /europe/],
-  ['uk', /\buk\b|united kingdom|britain/],
+  ['uk', /\buk\b|united kingdom|britain|england/],
   ['usa', /\busa\b|united states|america/],
   ['asia', /\basia/],
   ['africa', /\bafrica\b/],

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { mandateText } from '@/lib/mandate';
-import { portfolioMoney } from '@/lib/money';
+import { budgetMoney, portfolioCurrency, portfolioMoney } from '@/lib/money';
 import { Tav, contactFor, copyText, telHref, whatsappHref } from '@/features/shell/Contact';
 import { BrandPlate } from '@/features/shell/Header';
 import { Pico } from '@/features/shell/icons';
@@ -65,7 +65,7 @@ export function TeamPage() {
           <div className="sh-top"><img src={`/assets/knight-frank-logo.svg`} alt="Knight Frank" width={112} height={46} /><BrandPlate profile={pr} size="md" /></div>
           <p className="sh-for">Prepared for</p><p className="sh-name">{pr.org}</p>
           <p className="sh-p">This portal is set up for you by your Knight Frank team. The investments you see, the way they are ranked and the documents you can open follow your mandate and your agreements with us.</p>
-          <dl className="sh-dl"><div><dt>Client since</dt><dd>{pr.since}</dd></div><div><dt>Type</dt><dd>{b.kind}</dd></div><div><dt>People with access</dt><dd>{b.seats}</dd></div><div><dt>Mandate</dt><dd>{mandateText(mandate, (v) => portfolioMoney(v, settings))}</dd></div></dl>
+          <dl className="sh-dl"><div><dt>Client since</dt><dd>{pr.since}</dd></div><div><dt>Type</dt><dd>{b.kind}</dd></div><div><dt>People with access</dt><dd>{b.seats}</dd></div><div><dt>Mandate</dt><dd>{mandateText(mandate, (v) => budgetMoney(v, 'USD', portfolioCurrency(settings)))}</dd></div></dl>
           <p className="sh-foot">Logo, team and contact are managed by Knight Frank. <Link className="link" href={`${design.root}/account?tab=mand`}>Edit your mandate</Link></p>
         </aside>
       </div>

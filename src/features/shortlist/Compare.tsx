@@ -11,6 +11,7 @@ import { bySlug, labelOf, REGIONS, SECTORS, STRATEGIES } from '@/lib/domain';
 import { date, place, tenureOf } from '@/lib/format';
 import { afterCosts, incomeOf, money, pct, priceOf, sqm } from '@/lib/money';
 import { fit } from '@/lib/search';
+import { hotelTerms } from '@/lib/specifics';
 import type { Mandate, Property, Settings } from '@/lib/types';
 
 export const CP_GROUPS = [['money', 'Price and income'], ['prop', 'The property'], ['sec', 'Income security'], ['fit', 'Fit and timing']] as const;
@@ -33,6 +34,8 @@ export interface Row {
   eps?: number;
 }
 
+const leaseTerm = (p: Property) => (p.wault_years ? p.wault_years + ' years' : hotelTerms(p)?.lease ?? 'Not disclosed');
+const occupancy = (p: Property) => (p.occupancy_pct ? p.occupancy_pct + '%' : hotelTerms(p)?.occupancy ?? 'Not disclosed');
 const strategy = (p: Property) => labelOf(STRATEGIES, p.strategy);
 const fitPlain = (p: Property, c: Ctx) => { const f = fit(p, c.m); return f.miss.length === 0 ? `Meets ${f.met} of 5` : `Meets ${f.met} of 5. ${f.miss[0]}`; };
 
@@ -47,8 +50,8 @@ export const CP_ROWS: Row[] = [
   { g: 'prop', t: 'Size', s: 'size', v: (p) => p.size_sqm, f: (p, c) => `${sqm(p.size_sqm, c.s)} ${p.size_basis}`, plain: (p, c) => `${sqm(p.size_sqm, c.s)} ${p.size_basis}`, best: 'high', d: (x, c) => sqm(Math.abs(x), c.s), dw: ['larger', 'smaller'], n: true },
   { g: 'prop', t: 'Tenure', f: (p) => tenureOf(p), plain: (p) => tenureOf(p) },
   { g: 'prop', t: 'People within 5 km', s: 'catchment', v: (p) => areaPop(p)?.[1], f: (p) => { const a = areaPop(p); return a ? short(a[1]) : 'Not available yet'; }, plain: (p) => { const a = areaPop(p); return a ? short(a[1]) : 'Not available yet'; }, best: 'high', d: (x) => short(Math.abs(x)), dw: ['more', 'fewer'], n: true },
-  { g: 'sec', t: 'Average unexpired lease term', s: 'lease term', v: (p) => p.wault_years || null, f: (p) => (p.wault_years ? p.wault_years + ' years' : 'Operated'), plain: (p) => (p.wault_years ? p.wault_years + ' years' : 'Operated'), best: 'high', d: (x) => Math.abs(x).toFixed(1) + ' years', dw: ['longer', 'shorter'], n: true },
-  { g: 'sec', t: 'Occupancy', s: 'occupancy', v: (p) => p.occupancy_pct || null, f: (p) => (p.occupancy_pct ? p.occupancy_pct + '%' : 'Operated'), plain: (p) => (p.occupancy_pct ? p.occupancy_pct + '%' : 'Operated'), best: 'high', d: (x) => Math.abs(x) + ' pts', dw: ['higher', 'lower'], n: true },
+  { g: 'sec', t: 'Average unexpired lease term', s: 'lease term', v: (p) => p.wault_years || hotelTerms(p)?.years || null, f: leaseTerm, plain: leaseTerm, best: 'high', d: (x) => Math.abs(x).toFixed(1) + ' years', dw: ['longer', 'shorter'], n: true },
+  { g: 'sec', t: 'Occupancy', s: 'occupancy', v: (p) => p.occupancy_pct || null, f: occupancy, plain: occupancy, best: 'high', d: (x) => Math.abs(x) + ' pts', dw: ['higher', 'lower'], n: true },
   { g: 'fit', t: 'Strategy', f: (p) => strategy(p), plain: (p) => strategy(p) },
   { g: 'fit', t: 'Your mandate', s: 'mandate', v: (p, c) => fit(p, c.m).met, f: (p) => <FitText p={p} />, plain: fitPlain, best: 'high', d: (x) => Math.abs(x) + (Math.abs(x) === 1 ? ' criterion' : ' criteria'), dw: ['more', 'fewer'] },
   { g: 'fit', t: 'Offers due', f: (p) => (p.offers_due ? date(p.offers_due) : 'No date set'), plain: (p) => (p.offers_due ? date(p.offers_due) : 'No date set') },
@@ -216,7 +219,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
                     const top = !!m.v && m.v(p, c) === bests[i];
                     return (
                       <dl key={m.t} className={`cp-r${top ? ' cp-best' : ''}`}>
-                        <dt>{m.t}</dt>
+                        <dt>{m.t}{top && <span className="cp-top">Best</span>}</dt>
                         <dd className={m.n ? 'cp-n' : ''}>{m.f(p, c)}</dd>
                         {d && <span className={`cp-d cp-${d.dir}`} title={d.words || 'Level with ' + lead.name}><Sic k={d.icon} />{d.txt}</span>}
                       </dl>
@@ -229,7 +232,7 @@ export function Compare({ ids, onUrl, onPdf }: { ids: string[]; onUrl: (ids: str
           );
         })}
       </div>
-      <p className="note" style={{ marginTop: '1.5rem' }}>Sample data. Yield after buying costs includes sample taxes and fees for each country. A red square marks the best figure in a row.</p>
+      <p className="note" style={{ marginTop: '1.5rem' }}>Sample data. Yield after buying costs includes sample taxes and fees for each country. Best marks the strongest figure in each row.</p>
     </div>
   );
 }

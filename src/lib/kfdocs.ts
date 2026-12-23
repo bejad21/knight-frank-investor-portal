@@ -11,7 +11,7 @@ import type { Property, Settings } from './types';
 
 const ABOUT = about as unknown as Record<string, [string, string[]]>;
 
-export const kfDate = () => new Date('2026-12-10T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+export const kfDate = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export interface Signer { name: string; role: string; org: string; at: string }
 export const stampOf = (nd: Signer) => `Prepared for ${nd.name}, ${nd.org}, ${nd.at}`;

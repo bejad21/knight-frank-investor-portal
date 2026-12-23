@@ -135,7 +135,7 @@
 .folder .doc { justify-self: end; }
 .vdr .log { margin-top: 1.5rem; font-size: var(--t-14); color: var(--grey); }
 .vdr .log li { padding: .35rem 0; }
-.vdr .wm { margin-top: 1rem; font-size: var(--t-14); color: var(--ink-2); }
+.vdr .vdr-note { margin-top: 1rem; font-size: var(--t-14); color: var(--ink-2); }
 
 .compare { padding-block: 2rem 5rem; }
 .compare .phead { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--ink); }
@@ -206,6 +206,7 @@ body.ai-open { --open: 1; }
 }
 @media (max-width: 60rem) {
   .views { left: .5rem; right: .5rem; bottom: .5rem; overflow-x: auto; }
+  .views button { flex: 1 1 0; justify-content: center; }
   .allph { top: .5rem; bottom: auto; right: .5rem; }
   .area .grid3 { grid-template-columns: 1fr; }
   .area .grid3 > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
@@ -585,7 +586,8 @@ body.ai-open { --open: 1; }
 @media (max-width: 60rem) { .glance dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .glance dl > div { display: block; }
 .glance dd { white-space: normal; text-align: left; }
-.glance .lead dd { font-size: var(--t-22); }
+.glance .lead dd { font-size: var(--t-22); overflow-wrap: break-word; }
+@media (max-width: 24rem) { .glance .lead dd { font-size: var(--t-18); } }
 .glance dl { gap: 0; grid-auto-rows: auto; align-content: start; }
 .glance dl > div { min-height: 0; height: auto; margin: 0; }
 
@@ -806,6 +808,8 @@ body.ai-open { --open: 1; }
 .where .ta-form { width: 100%; }
 .where .ta-field input { min-height: 3rem; font-size: var(--t-16); }
 .where .ta-panel { left: auto; right: 0; width: min(36rem, 92vw); }
+.invbar .where .ta-panel { left: 0; right: auto; }
+@media (max-width: 40rem) { .where .ta-panel { left: 0; right: 0; width: auto; } }
 .ta-field input::placeholder { color: var(--ink-2); opacity: 1; }
 
 .place .mosaic.m5 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }

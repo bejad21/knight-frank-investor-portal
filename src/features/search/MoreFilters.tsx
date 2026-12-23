@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePortal } from '@/features/shell/portal';
 import { search } from '@/lib/search';
 import type { Filters, Property } from '@/lib/types';
-import { EXTRA_KEYS, MI, moreGroups, type OneGroup, type RangeGroup } from './more';
+import { EXTRA_KEYS, MI, moreGroups, priceCurrency, rangeNote, type OneGroup, type RangeGroup } from './more';
 import { useSearchContext } from './useSearch';
 
 type Value = string | number;
@@ -29,6 +29,11 @@ export function MoreFilters({ f, onApply, onClose }: { f: Filters; onApply: (pat
   // The text a number box shows while it is being typed in, which can differ from the clamped value it stores.
   const [typed, setTyped] = useState<Record<string, string | undefined>>({});
   const groups = moreGroups(f, settings);
+  const choices = (): Partial<Filters> => {
+    const out = Object.fromEntries(EXTRA_KEYS.map((k) => [k, st[k]])) as Partial<Filters>;
+    if (st.minP !== '' || st.maxP !== '') out.pcur = priceCurrency(f, settings);
+    return out;
+  };
 
   useEffect(() => {
     opener.current = document.activeElement;
@@ -83,7 +88,7 @@ export function MoreFilters({ f, onApply, onClose }: { f: Filters; onApply: (pat
       onKeyDown={(e) => {
         if (e.key === 'Enter' && (e.target as HTMLElement).matches('[data-rn]')) {
           e.preventDefault();
-          onApply(Object.fromEntries(EXTRA_KEYS.map((k) => [k, st[k]])) as Partial<Filters>);
+          onApply(choices());
           close();
         }
       }}
@@ -127,7 +132,7 @@ export function MoreFilters({ f, onApply, onClose }: { f: Filters; onApply: (pat
                 hi={num(st[g.hi])}
                 st={st}
                 typed={typed}
-                pool={facet({ [g.lo]: '', [g.hi]: '' }).filter((p) => g.val(p) != null)}
+                all={facet({ [g.lo]: '', [g.hi]: '' })}
                 onEnd={setEnd}
                 onType={(key, text) => setTyped((t) => ({ ...t, [key]: text }))}
                 onBand={takeBand}
@@ -144,7 +149,7 @@ export function MoreFilters({ f, onApply, onClose }: { f: Filters; onApply: (pat
         <button
           type="button"
           className="btn"
-          onClick={() => { onApply(Object.fromEntries(EXTRA_KEYS.map((k) => [k, st[k]])) as Partial<Filters>); close(); }}
+          onClick={() => { onApply(choices()); close(); }}
         >
           Show {n} {n === 1 ? 'result' : 'results'}
         </button>
@@ -153,19 +158,21 @@ export function MoreFilters({ f, onApply, onClose }: { f: Filters; onApply: (pat
   );
 }
 
-function RangePanel({ g, lo, hi, st, typed, pool, onEnd, onType, onBand }: {
+function RangePanel({ g, lo, hi, st, typed, all, onEnd, onType, onBand }: {
   g: RangeGroup;
   lo: number | null;
   hi: number | null;
   st: State;
   typed: Record<string, string | undefined>;
-  pool: Property[];
+  all: Property[];
   onEnd: (g: RangeGroup, end: 'lo' | 'hi', raw: string, slider: boolean) => void;
   onType: (key: string, text: string | undefined) => void;
   // Typing and the clamped value are separate so a half-typed number is not rewritten under the cursor.
   onBand: (g: RangeGroup, i: number) => void;
 }) {
   const [a, b] = g.dom;
+  const pool = all.filter((p) => g.val(p) != null);
+  const missing = rangeNote(g, all);
   const from = lo ?? a;
   const to = hi ?? b;
   const nb = bins(g);
@@ -221,7 +228,7 @@ function RangePanel({ g, lo, hi, st, typed, pool, onEnd, onType, onBand }: {
         <b aria-hidden="true">to</b>
         <label><span>To</span><span className="rin">{box('hi')}<i>{g.unit}</i></span></label>
       </div>
-      <p className="rcount" aria-live="polite"><b>{inRange}</b> of {pool.length} {noun(pool.length)} sit in this range</p>
+      <p className="rcount" aria-live="polite"><b>{inRange}</b> of {pool.length} {noun(pool.length)} sit in this range{missing && <span className="rmiss">. {missing}</span>}</p>
     </div>
   );
 }

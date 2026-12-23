@@ -145,7 +145,7 @@ export function AssetPageA({ p }: { p: Property }) {
         <aside className="side">
           <dl>
             <div className="big"><dt>Asking price</dt><dd>{priceOf(p, settings)}</dd></div>
-            <div><dt>Yield, {settings.basis === 'net' ? 'after buying costs' : 'as quoted'}</dt><dd>{yieldOf(p, settings)}</dd></div>
+            <div><dt>Yield, <span className="nobr">{settings.basis === 'net' ? 'after buying costs' : 'as quoted'}</span></dt><dd>{yieldOf(p, settings)}</dd></div>
             <div><dt>Net income</dt><dd>{incomeOf(p, settings)}</dd></div>
             <div><dt>Tenure</dt><dd>{tenureOf(p)}</dd></div>
           </dl>

@@ -18,14 +18,26 @@ describe('activity feed', () => {
       ...none,
       log: [
         { text: 'Viewed Albion Wharf', at: '11:00', on: '2026-12-10T11:00:00' },
-        { text: 'Signed in', at: 'Earlier today' },
+        { text: 'Saved Albion Wharf to your shortlist', at: '10:00' },
         { text: 'Changed your mandate', at: '09:00' },
       ],
       ims: { hub: { n: 2, last: '2026-12-12T10:00:00' } },
     }, ALL);
-    expect(events.map((e) => e.t)).toEqual(['im', 'view', 'other', 'mand']);
+    expect(events.map((e) => e.t)).toEqual(['im', 'view', 'save', 'mand']);
+    expect(events.slice(2).map((e) => e.time)).toEqual(['', '']);
     expect(events[0].downloads).toBe(2);
     expect(events[1].p?.slug).toBe('wharf');
+  });
+
+  it('leaves out the placeholder sign-in older accounts were given, and keeps a dated one', () => {
+    const events = buildEvents({
+      ...none,
+      log: [
+        { text: 'Signed in', at: '08:30', on: '2026-12-12T08:30:00' },
+        { text: 'Signed in', at: 'Earlier today' },
+      ],
+    }, ALL);
+    expect(events.map((e) => [e.text, e.time])).toEqual([['Signed in', '08:30']]);
   });
 
   it('shows a download and a signature once, with the time from the log', () => {

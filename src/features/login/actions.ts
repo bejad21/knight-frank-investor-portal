@@ -2,16 +2,17 @@
 
 import { redirect } from 'next/navigation';
 import { serverDb } from '@/lib/supabase/server';
+import { afterSignIn, rootOf } from './next';
 
-const rootOf = (value: FormDataEntryValue | string | null) => (value === '/b' || value === '/c' ? value : '/a');
+export interface SignInState { error?: string; tries?: number }
 
-export async function signIn(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
+export async function signIn(prev: SignInState, form: FormData): Promise<SignInState> {
   const email = String(form.get('email') ?? '').trim();
   const password = String(form.get('pw') ?? '');
   const db = await serverDb();
   const { error } = await db.auth.signInWithPassword({ email, password });
-  if (error) return { error: 'That did not sign you in. Check the email and password.' };
-  redirect(`${rootOf(form.get('root'))}/home`);
+  if (error) return { error: 'Check the email and password, then try again.', tries: (prev.tries ?? 0) + 1 };
+  redirect(afterSignIn(form.get('next'), form.get('root')));
 }
 
 export async function signOut(root: string): Promise<void> {

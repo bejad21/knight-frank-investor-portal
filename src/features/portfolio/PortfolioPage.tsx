@@ -9,12 +9,13 @@ import { rowsOf } from '@/features/plus/chart-style';
 
 const PlusChart = dynamic(() => import('@/features/plus/chart').then((m) => m.PlusChart));
 import { usePortal } from '@/features/shell/portal';
+import { useScrollRow } from '@/features/shell/useScrollRow';
 import { labelOf, REGIONS, SECTORS } from '@/lib/domain';
 import { mandateText } from '@/lib/mandate';
 import { date } from '@/lib/format';
 import { kfDate, portfolioPdf } from '@/lib/kfdocs';
 import { download } from '@/features/asset/files';
-import { pct, portfolioCurrency, portfolioMoney } from '@/lib/money';
+import { budgetMoney, pct, portfolioCurrency, portfolioMoney } from '@/lib/money';
 import { portfolioModel, type PortfolioModel, type Share } from '@/lib/portfolio';
 import { exposureChart, gainChart, ladderChart, sourceChart, twoBarsChart } from './charts';
 
@@ -39,11 +40,12 @@ export function PortfolioPage() {
   const tabParam = params.get('tab');
   const TABS: [Tab, string][] = [['perf', 'Performance'], ['lease', 'Income and leases'], ['exp', 'Exposure'], ['mand', 'Your mandate'], ['hold', 'Holdings']];
   const on: Tab = TABS.some(([k]) => k === tabParam) ? (tabParam as Tab) : 'perf';
+  const tabRow = useScrollRow<HTMLDivElement>(on);
   const sig = `${cur}|${addSlug}|${mandate.y}`;
 
   const pdf = () => {
     toast('Preparing your PDF');
-    portfolioPdf(portfolioModel(saved, mandate, null), { usd: pf, currencyName: name, who: `${profile.contact}, ${profile.org}`, mandate: mandateText(mandate, pf) }).then((b) => {
+    portfolioPdf(portfolioModel(saved, mandate, null), { usd: pf, currencyName: name, who: `${profile.contact}, ${profile.org}`, mandate: mandateText(mandate, (v) => budgetMoney(v, 'USD', portfolioCurrency(settings))) }).then((b) => {
       download('knight-frank-portfolio-report.pdf', b);
       logAct('Downloaded the portfolio report');
       toast('Downloaded. Check your downloads folder');
@@ -63,7 +65,7 @@ export function PortfolioPage() {
         </div>
       </div>
       <Ledger m={m} pf={pf} />
-      <div className="tablist pftabs" role="tablist" aria-label="Portfolio">
+      <div className="tablist pftabs" role="tablist" aria-label="Portfolio" ref={tabRow}>
         {TABS.map(([k, t]) => (
           <button key={k} role="tab" id={`pt-${k}`} aria-controls={`pp-${k}`} aria-selected={k === on} tabIndex={k === on ? 0 : -1} data-pt={k}
             onClick={() => history.replaceState(null, '', `${location.pathname}?tab=${k}${addSlug ? '&add=' + addSlug : ''}`)}>{t}</button>

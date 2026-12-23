@@ -70,8 +70,8 @@ export function buildEvents(
     events.push({ t: 'msg', p: m.slug ? find(m.slug) : undefined, message: m, when, time: when ? clock(when) : m.at, text: `To ${m.to}` });
   }
   for (const a of log) {
-    if (taken.has(a)) continue;
-    events.push({ t: kindOf(a.text), p: all.find((p) => namesOf(p).some((n) => a.text.includes(n))), when: a.when, time: a.at, text: a.text });
+    if (taken.has(a) || (!a.when && a.at === 'Earlier today')) continue;
+    events.push({ t: kindOf(a.text), p: all.find((p) => namesOf(p).some((n) => a.text.includes(n))), when: a.when, time: a.when ? a.at : '', text: a.text });
   }
   // Entries from before dates were kept have none: they follow the dated ones, in the order they were logged.
   const stamp = (e: Event) => e.when?.getTime() ?? -1;
@@ -82,5 +82,5 @@ export function dayLabel(when: Date | null, today = new Date()): string {
   if (!when) return 'Earlier';
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const ago = Math.round((start(today) - start(when)) / 864e5);
-  return ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : when.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  return ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : when.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '').replace(/\bSept\b/, 'Sep');
 }

@@ -50,6 +50,8 @@ export interface RangeGroup {
   step: number;
   val: (p: Property) => number | null | undefined;
   fmt: (x: number) => string;
+  none: string;
+  cur?: string;
   hint?: string;
 }
 
@@ -61,16 +63,19 @@ const niceW = (rough: number): number => {
   return [1, 2, 2.5, 5, 10].map((m) => m * pw).find((w) => w >= rough * 0.999) ?? pw;
 };
 
+export const priceCurrency = (f: Filters, s: Settings): string =>
+  (f.minP || f.maxP) && f.pcur ? f.pcur : s.cur === 'local' ? 'USD' : s.cur;
+
 /** Price bands depend on the currency the page is showing prices in. */
-function priceGroup(f: Filters): RangeGroup {
-  const c = f.pcur || 'USD';
+function priceGroup(f: Filters, s: Settings): RangeGroup {
+  const c = priceCurrency(f, s);
   const v = (p: Property) => (p.asking_price == null ? null : convert(p.asking_price, p.currency, c) / 1e6);
   const top = Math.max(...ALL.map(v).filter((x): x is number => x != null));
   const w = niceW(top / 12);
   const bins = Math.ceil(top / w);
   return {
     id: 'price', kind: 'range', lo: 'minP', hi: 'maxP', title: `Price, ${c} millions`, icon: 'price', unit: 'm',
-    dom: [0, bins * w], w, step: Math.max(1, w / 5), val: v, fmt: (x) => money(x * 1e6, c),
+    dom: [0, bins * w], w, step: Math.max(1, w / 5), val: v, fmt: (x) => money(x * 1e6, c), none: 'price on application', cur: c,
   };
 }
 
@@ -85,17 +90,22 @@ export function moreGroups(f: Filters, s: Settings): Group[] {
     { id: 'listed', kind: 'one', key: 'newDays', title: 'Recently listed', icon: 'listed', opts: [['', 'Any'], [14, 'Last 2 weeks'], [30, 'Last 30 days'], [60, 'Last 60 days']] },
   ];
   const range: RangeGroup[] = [
-    priceGroup(f),
-    { id: 'yield', kind: 'range', lo: 'minY', hi: 'maxY', title: 'Yield', icon: 'yield', unit: '%', dom: [3, 11], w: 0.5, step: 0.1, val: (p) => p.yield_pct, fmt: (x) => x + '%' },
+    priceGroup(f, s),
+    { id: 'yield', kind: 'range', lo: 'minY', hi: 'maxY', title: 'Yield', icon: 'yield', unit: '%', dom: [3, 11], w: 0.5, step: 0.1, val: (p) => p.yield_pct, fmt: (x) => x + '%', none: 'yield not disclosed' },
     {
       id: 'size', kind: 'range', lo: 'minSize', hi: 'maxSize', title: 'Size, square metres', icon: 'size', unit: 'sq m', dom: [0, 140000], w: 10000, step: 1000,
       hint: s.unit === 'sqft' ? 'Filtered in square metres: 1 sq m is 10.76 sq ft.' : undefined,
-      val: (p) => p.size_sqm, fmt: (x) => x.toLocaleString('en') + ' sq m',
+      val: (p) => p.size_sqm, fmt: (x) => x.toLocaleString('en') + ' sq m', none: 'size not disclosed',
     },
-    { id: 'lease', kind: 'range', lo: 'minLease', hi: 'maxLease', title: 'Average unexpired lease term', icon: 'lease', unit: 'years', dom: [3, 12], w: 1, step: 0.5, val: (p) => p.wault_years, fmt: (x) => x + ' years' },
-    { id: 'occ', kind: 'range', lo: 'minOcc', hi: 'maxOcc', title: 'Occupancy', icon: 'occ', unit: '%', dom: [80, 100], w: 2, step: 1, val: (p) => p.occupancy_pct, fmt: (x) => x + '%' },
+    { id: 'lease', kind: 'range', lo: 'minLease', hi: 'maxLease', title: 'Average unexpired lease term', icon: 'lease', unit: 'years', dom: [3, 12], w: 1, step: 0.5, val: (p) => p.wault_years, fmt: (x) => x + ' years', none: 'lease term not reported' },
+    { id: 'occ', kind: 'range', lo: 'minOcc', hi: 'maxOcc', title: 'Occupancy', icon: 'occ', unit: '%', dom: [80, 100], w: 2, step: 1, val: (p) => p.occupancy_pct, fmt: (x) => x + '%', none: 'occupancy not reported' },
   ];
   return [...range, ...one];
+}
+
+export function rangeNote(g: RangeGroup, all: Property[]): string {
+  const missing = all.filter((p) => g.val(p) == null).length;
+  return missing ? `${missing} not shown: ${g.none}` : '';
 }
 
 /** Every filter key the More filters dialog edits. */

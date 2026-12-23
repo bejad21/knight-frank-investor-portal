@@ -51,7 +51,7 @@ export function ShortlistPage({ initialTab }: { initialTab?: Tab }) {
     <main id="main" className="wrap sl">
       <div className="slhead">
         <h1>Shortlist</h1>
-        <button className="btn ghost" data-dialog="enquire" onClick={() => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'enquire' } }))}>Send to Knight Frank</button>
+        <button className="btn ghost" data-dialog="enquire" onClick={() => window.dispatchEvent(new CustomEvent('kf:dialog', { detail: { name: 'enquire', title: 'Send to Knight Frank' } }))}>Send to Knight Frank</button>
       </div>
       <Switch on={on} mine={mine} />
       <div className="slp" role="tabpanel" id="pp-saved" aria-labelledby="pt-saved" hidden={on !== 'saved'}>

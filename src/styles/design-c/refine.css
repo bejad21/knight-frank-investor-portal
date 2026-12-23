@@ -28,7 +28,7 @@
 .folder .doc:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .folder .st { padding: .2rem .6rem; border: 1px solid var(--line-dark); background: var(--white); }
 .vdr .signed { padding: 1rem 1.25rem; border: 1px solid var(--line-dark); background: var(--surface); }
-.vdr .wm { max-width: 62ch; }
+.vdr .vdr-note { max-width: 62ch; }
 @media (max-width: 40rem) {
   .folder ul li { grid-template-columns: 2.25rem minmax(0, 1fr) auto; padding: .7rem .85rem; }
   .folder .doc { padding: 0 .65rem; }
@@ -102,7 +102,7 @@
 .portfolio { container: pf / inline-size; }
 .tabsx .spec-t dd { white-space: normal; overflow-wrap: anywhere; hyphens: auto; font-size: clamp(1.0625rem, 5.4cqw, 1.375rem); }
 @container spec (max-width: 46rem) { .tabsx .spec-g { grid-template-columns: 1fr; } .tabsx .spec-g > .sc { border-left: 0; border-top: 1px solid var(--line-dark); } }
-@container spec (max-width: 24rem) { .tabsx .spec-t { grid-template-columns: 1fr; grid-template-rows: none; } .tabsx .spec-t > div:nth-child(even) { border-left: 0; padding-left: 1.6rem; } .tabsx .spec-t > div:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
+@container spec (max-width: 24rem) { .tabsx .spec-t { grid-template-columns: 1fr; grid-template-rows: none; } .tabsx .spec-t > div:nth-child(n) { border-left: 0; padding-inline: 1rem; } .tabsx .spec-t > div:nth-last-child(2) { border-bottom: 1px solid var(--line); } }
 @container glance (max-width: 40rem) { .glance dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container glance (max-width: 20rem) { .glance dl { grid-template-columns: 1fr; } }
 @container pf (max-width: 60rem) { .portfolio .ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ledger > div:nth-child(4) { padding-left: 0; border-left: 0; } }

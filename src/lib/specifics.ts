@@ -1,5 +1,5 @@
 import { SECTORS, labelOf } from './domain';
-import { money } from './money';
+import { money, moneyFull } from './money';
 import type { Property } from './types';
 
 /*
@@ -38,10 +38,13 @@ export type SpecChart =
   | { kind: 'split'; title: string; parts: [string, number, string][]; unit: string; note: string }
   | { kind: 'index'; title: string; value: number; note: string };
 
+export interface HotelDeal { kind: 'Management agreement' | 'Lease to the operator' | 'Franchise'; years: number; occ: number }
+
 export interface Spec {
   noun: string;
   tiles: SpecTile[];
   chart: SpecChart | null;
+  deal?: HotelDeal;
 }
 
 /** Income falling due, by years from now, for let assets; the shape follows the average lease term. */
@@ -63,6 +66,15 @@ const energy = (rnd: Rnd, p: Property): string => {
   const r = rnd();
   return p.region === 'europe' || p.region === 'uk' ? (r < 0.3 ? 'A' : r < 0.7 ? 'B' : r < 0.9 ? 'C' : 'D') : r < 0.5 ? 'Green certified' : 'Not certified';
 };
+
+const isUk = (p: Property): boolean => p.region === 'uk' || p.country === 'United Kingdom';
+
+export function energyNote(rating: string, p: Property): [string, string] {
+  const weak = rating === 'C' || rating === 'D' || rating === 'Not certified';
+  if (isUk(p)) return weak ? ['Below the B standard proposed for rented UK offices from 2031', 'warn'] : ['Meets the B standard proposed for rented UK offices from 2031', ''];
+  if (/^[A-G]$/.test(rating)) return weak ? ['Likely to need upgrades as EU energy rules for buildings tighten', 'warn'] : ['A strong rating on the EU energy certificate, which tenants and lenders favour', ''];
+  return weak ? ['No green building certificate; many tenants and lenders now ask for one', 'warn'] : ['Holds a recognised green building certificate, which tenants and lenders favour', ''];
+}
 
 const cache = new Map<string, Spec>();
 
@@ -111,10 +123,10 @@ export function specOf(p: Property): Spec {
     s.chart = ladder();
   } else if (cls === 'offices') {
     const e = energy(rnd, p);
-    const weak = e === 'C' || e === 'D';
+    const [note, tone] = energyNote(e, p);
     s.noun = 'offices';
     s.tiles = [
-      ['Energy rating', e, weak ? 'Below the B standard proposed for rented UK offices from 2031' : 'Meets the B standard proposed for rented UK offices from 2031', weak ? 'warn' : ''],
+      ['Energy rating', e, note, tone],
       ['Rent against market', `${rev}% ${rnd() < 0.7 ? 'below' : 'above'} market`, 'Where rent sits against what a new letting would achieve'],
       ['Largest tenant', `${tenantShare}% of rent`, 'How much rests on one name'],
       lease,
@@ -127,13 +139,14 @@ export function specOf(p: Property): Spec {
     const revpar = Math.round(ppk * between(rnd, 0.00042, 0.00062, 5));
     const adr = Math.round(revpar / (occ / 100));
     const idx = between(rnd, 94, 121, 0);
-    const deal = choose<[string, number]>(rnd, [['Management agreement', 20], ['Lease to the operator', 25], ['Franchise', 15]]);
+    const deal = choose<[HotelDeal['kind'], number]>(rnd, [['Management agreement', 20], ['Lease to the operator', 25], ['Franchise', 15]]);
     s.noun = 'hotels';
+    s.deal = { kind: deal[0], years: deal[1], occ };
     s.tiles = [
       ['Rooms', String(keys), 'The unit hotels are priced and compared by'],
       ['Price per room', money(Math.round(ppk), cur), 'Asking price divided by rooms'],
-      ['Revenue per room (RevPAR)', `${cur} ${revpar.toLocaleString('en-GB')}`, 'Room rate multiplied by occupancy'],
-      ['Average room rate', `${cur} ${adr.toLocaleString('en-GB')}`, `At ${occ}% occupancy`],
+      ['Revenue per room (RevPAR)', moneyFull(revpar, cur), 'Room rate multiplied by occupancy'],
+      ['Average room rate', moneyFull(adr, cur), `At ${occ}% occupancy`],
       ['Contract', `${deal[0]}, ${deal[1]} years`, deal[0] === 'Lease to the operator' ? 'The operator carries the trading risk' : 'The owner carries the trading risk and pays the operator fees'],
       ['Profit margin (GOP)', `${between(rnd, 31, 46, 0)}%`, 'Profit before owner costs, on revenue'],
     ];
@@ -167,4 +180,15 @@ export function specOf(p: Property): Spec {
   }
   cache.set(p.slug, s);
   return s;
+}
+
+export function hotelTerms(p: Property): { lease: string; years: number | null; occupancy: string } | null {
+  const d = p.asset_class === 'hotels' ? specOf(p).deal : undefined;
+  if (!d) return null;
+  const leased = d.kind === 'Lease to the operator';
+  return {
+    lease: leased ? `${d.years} years, lease to the operator` : `No lease, ${d.kind.toLowerCase()}`,
+    years: leased ? d.years : null,
+    occupancy: `${d.occ}% of rooms`,
+  };
 }

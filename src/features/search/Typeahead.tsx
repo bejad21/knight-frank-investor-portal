@@ -8,8 +8,9 @@ import { useDefaultView } from '@/features/shell/useDefaultView';
 import { REGIONS, SECTORS } from '@/lib/domain';
 import { opportunities } from '@/lib/mandate';
 import { money } from '@/lib/money';
+import { useFitHint } from '@/features/shell/useFitHint';
 import { filtersToQuery, search } from '@/lib/search';
-import { TA_SHORT, taNorm, taSearch, taSmart } from '@/lib/typeahead';
+import { TA_SHORT, taBest, taNorm, taSearch } from '@/lib/typeahead';
 import { useSearchContext } from './useSearch';
 
 const Arrow = () => (
@@ -43,6 +44,8 @@ interface Row { key: string; href: string; className: string; body: ReactNode }
  * The search field with live suggestions: regions, countries, asset classes and investments, or "best match"
  * when the words read as filters. `small` is the compact version used above the results.
  */
+const TA_HINTS = ['Search by name, city, country or asset type', 'Name, city or country', 'City or country', 'Name or city', 'City'];
+
 export function Typeahead({ initial = '', small = false, onSubmitText, after }: { initial?: string; small?: boolean; onSubmitText: (q: string) => void; after?: ReactNode }) {
   const router = useRouter();
   const { design } = usePortal();
@@ -51,6 +54,7 @@ export function Typeahead({ initial = '', small = false, onSubmitText, after }: 
   const id = 'ta' + useId().replace(/[^a-z0-9]/gi, '');
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [hint, inputRef] = useFitHint(TA_HINTS, input);
   const [q, setQ] = useState(initial);
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
@@ -60,10 +64,11 @@ export function Typeahead({ initial = '', small = false, onSubmitText, after }: 
 
   const text = q.trim();
   const r = taSearch(text);
-  const smart = r.toks.length ? taSmart(text, ctx) : null;
+  const smart = r.toks.length ? taBest(text, ctx) : null;
   // What the results page will show for these words.
   const total = r.toks.length ? search({ text }, ctx).hits.length : 0;
   const link = (path: string) => `${root}${path}`;
+  const bestHref = smart ? link(`/search${filtersToQuery({ ...smart.f, view })}`) : '';
 
   const rows: Row[] = [];
   let body: ReactNode;
@@ -95,7 +100,7 @@ export function Typeahead({ initial = '', small = false, onSubmitText, after }: 
     };
     if (smart) {
       push({
-        key: 'smart', href: link(`/search${filtersToQuery({ ...smart.f, view })}`), className: 'ta-i ta-smart' + (smart.n ? '' : ' none'),
+        key: 'smart', href: bestHref, className: 'ta-i ta-smart' + (smart.n ? '' : ' none'),
         body: (
           <>
             <span className="ta-sn" aria-hidden="true">{smart.n}</span>
@@ -106,12 +111,12 @@ export function Typeahead({ initial = '', small = false, onSubmitText, after }: 
       }, 'Best match');
     }
     const named = (title: string, items: { k?: string; n: string; c: number; href: string }[]) =>
-      items.forEach((x, n) =>
+      items.filter((x) => x.href !== bestHref).forEach((x, n) =>
         push({ key: title + x.n, href: x.href, className: 'ta-i ta-r', body: <><span className="ta-n"><Marked text={x.n} toks={r.toks} /></span><span className="ta-c">{x.c}</span></> }, n === 0 ? title : undefined),
       );
-    named('Regions', r.regions.map((x) => ({ ...x, href: link(`/search?region=${x.k}&view=${view}`) })));
-    named('Countries', r.countries.map((x) => ({ ...x, href: link(`/search?country=${encodeURIComponent(x.n)}&view=${view}`) })));
-    named('Asset classes', r.sectors.map((x) => ({ ...x, href: link(`/search?sector=${x.k}&view=${view}`) })));
+    named('Regions', r.regions.map((x) => ({ ...x, href: link(`/search${filtersToQuery({ region: x.k, view })}`) })));
+    named('Countries', r.countries.map((x) => ({ ...x, href: link(`/search${filtersToQuery({ country: x.n, view })}`) })));
+    named('Asset classes', r.sectors.map((x) => ({ ...x, href: link(`/search${filtersToQuery({ sector: x.k, view })}`) })));
     r.opps.slice(0, 5).forEach((p, n) =>
       push({
         key: p.slug, href: link(`/asset/${p.slug}`), className: 'ta-i ta-o',
@@ -161,11 +166,11 @@ export function Typeahead({ initial = '', small = false, onSubmitText, after }: 
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>
         <input
           id="kw"
-          ref={input}
+          ref={inputRef}
           name="q"
           autoComplete="off"
           value={q}
-          placeholder="Search by name, city, country or asset type"
+          placeholder={hint}
           role="combobox"
           aria-autocomplete="list"
           aria-controls={id}

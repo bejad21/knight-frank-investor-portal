@@ -109,7 +109,7 @@ export function HomeA() {
       </section>
       <section className="wrap recent">
         <div className="head"><h2>Recently viewed</h2></div>
-        <ul>
+        <ul key={recent.slice(0, 4).join()}>
           {recent.slice(0, 4).map(bySlug).filter((p) => !!p).map((p) => (
             <li key={p!.slug}>
               <Link href={`${root}/asset/${p!.slug}`} data-hero>

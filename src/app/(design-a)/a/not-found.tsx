@@ -1,5 +1,5 @@
-import { NotFound } from '@/features/shell/NotFound';
+import { Missing } from '@/features/routes/Missing';
 
 export default function Page() {
-  return <NotFound root="/a" />;
+  return <Missing root="/a" />;
 }

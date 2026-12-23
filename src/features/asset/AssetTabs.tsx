@@ -7,11 +7,13 @@ import { usePortal } from '@/features/shell/portal';
 import { STRATEGIES, SECTORS, labelOf } from '@/lib/domain';
 import { askAsset, qaSuggest, type Answer } from '@/lib/ask';
 import { facts } from '@/lib/facts';
-import { LONG, date, kind, tenureOf } from '@/lib/format';
+import { LONG, date, kind, stationLabel, tenureOf } from '@/lib/format';
 import { afterCosts, areaIn, areaName, convert, money, moneyFull, moneyIn, pct, shownCurrency } from '@/lib/money';
 import { SCEN, TARGET_IRR, model, solveExit, type Assumptions } from '@/lib/returns';
 import { specOf, type SpecChart } from '@/lib/specifics';
 import type { Property } from '@/lib/types';
+import { useFitHint } from '@/features/shell/useFitHint';
+import { useScrollRow } from '@/features/shell/useScrollRow';
 import { DataRoom } from './DataRoom';
 import { Sic } from './Sic';
 
@@ -31,7 +33,6 @@ export type TabKey = (typeof TABS)[number][0];
 /** 1.2m, 340k: a count of people in the fewest characters. */
 export const short = (n: number | null | undefined) => (n == null ? 'Undisclosed' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'm' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n));
 // A station name is shown only in Latin letters; a name in another script is left out rather than shown out of place.
-const isLatin = (s?: string) => !/[^\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}]/u.test(s || '');
 const km = (v: number) => (v < 1 ? Math.round(v * 1000) + ' m' : v.toFixed(1) + ' km');
 
 export function useFacts(p: Property) {
@@ -44,9 +45,10 @@ export function MoreTabs({ p, tab, onTab }: { p: Property; tab: TabKey; onTab: (
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const keys = TABS.map(([k]) => k);
   const move = (to: number) => { const k = keys[(to + keys.length) % keys.length]; onTab(k); refs.current[k]?.focus(); };
+  const row = useScrollRow<HTMLDivElement>(tab);
   return (
     <section className="tabsx" aria-label={`More about ${p.name}`}>
-      <div className="tablist" role="tablist" aria-label="More about this investment">
+      <div className="tablist" role="tablist" aria-label="More about this investment" ref={row}>
         {TABS.map(([k, t], i) => (
           <button
             key={k}
@@ -150,7 +152,16 @@ function SpecChartView({ c }: { c: SpecChart }) {
   );
 }
 
+function stationLine(rail: { name?: string; within1?: number }, hidden: boolean): string {
+  const label = stationLabel(rail.name, hidden);
+  const n = rail.within1 || 0;
+  const near = !n ? 'None within 1 km' : !label ? `${n} within 1 km` : n === 1 ? 'The only one within 1 km' : `${n - 1} more within 1 km`;
+  return label ? `${label}. ${near}` : near;
+}
+
 function Area({ p }: { p: Property }) {
+  const { ndas } = usePortal();
+  const hidden = p.confidential && !ndas[p.slug];
   const fixed = AREA[p.slug];
   const same = fixed && fixed.at && fixed.at[0] === p.latitude && fixed.at[1] === p.longitude;
   if (!same) return <section className="area" id="area"><h2>The area</h2><p className="src">The area figures for this investment have not been worked out yet.</p></section>;
@@ -176,7 +187,7 @@ function Area({ p }: { p: Property }) {
           <dt>Nearest rail or metro station</dt>
           <dd>
             {rail && rail.km != null ? km(rail.km) : 'Not available'}
-            <small>{rail && rail.km != null ? `${rail.name && isLatin(rail.name) ? rail.name + '. ' : ''}${rail.within1 ? rail.within1 + ' within 1 km' : 'None within 1 km'}` : 'The map service did not answer'}</small>
+            <small>{rail && rail.km != null ? stationLine(rail, hidden) : 'The map service did not answer'}</small>
           </dd>
         </div>
         <div>
@@ -413,8 +424,11 @@ function NoReturns({ p }: { p: Property }) {
 
 const toAskAi = (q?: string) => window.dispatchEvent(new CustomEvent('kf:ask', { detail: { q } }));
 
+const QA_HINTS = ['Ask anything in this record, for example: how much is vacant?', 'For example: how much is vacant?', 'How much is vacant?'];
+
 function Ask({ p, onTab }: { p: Property; onTab: (k: TabKey) => void }) {
   const { settings, mandate, ndas } = usePortal();
+  const [hint, qaRef] = useFitHint(QA_HINTS);
   const ctx = useMemo(() => ({ mandate, nda: !!ndas[p.slug] }), [mandate, ndas, p.slug]);
   const [q, setQ] = useState('');
   const [asked, setAsked] = useState<{ q: string; a: Answer } | null>(null);
@@ -434,7 +448,7 @@ function Ask({ p, onTab }: { p: Property; onTab: (k: TabKey) => void }) {
       <h2>Ask about this investment</h2>
       <form onSubmit={submit}>
         <label className="sr" htmlFor="qa">Your question</label>
-        <input id="qa" name="q" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask anything in this record, for example: how much is vacant?" />
+        <input id="qa" name="q" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder={hint} ref={qaRef} />
         <button className="btn ghost">Ask</button>
       </form>
       <p className="eg"><span>Try</span>{suggestions.map((e) => <button key={e} className="link" onClick={() => { setQ(e); run(e); }}>{e}</button>)}</p>
